@@ -1,3 +1,9 @@
+wildos-help (0.1.23) trixie; urgency=medium
+
+  * Search finds Settings > Apps > Android apps.
+
+ -- Wild OS Developers <dev@wildos.io>  Fri, 01 Jan 2027 16:30:00 +0000
+
 wildos-help (0.1.22) trixie; urgency=medium
 
   * The newest guides.

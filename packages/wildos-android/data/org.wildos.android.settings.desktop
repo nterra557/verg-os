@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Android apps
+Comment=Turn Android apps on or off
+Exec=wildos-settings --page androidapps
+Icon=phone
+NoDisplay=true
+Terminal=false
+Categories=Settings;

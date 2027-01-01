@@ -1,3 +1,10 @@
+wildos-desktop (0.1.98) trixie; urgency=medium
+
+  * Optional Android apps (wildos-android) are recommended, so the image
+    and later updates install them. They stay off until turned on.
+
+ -- Wild OS Developers <dev@wildos.io>  Fri, 01 Jan 2027 16:00:00 +0000
+
 wildos-desktop (0.1.97) trixie; urgency=medium
 
   * Pictures takes over from Gwenview: pins and default apps move over, and

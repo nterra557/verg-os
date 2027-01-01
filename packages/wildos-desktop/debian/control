@@ -150,6 +150,9 @@ Recommends:
  wildos-camera,
  wildos-pictures,
  wildos-backup,
+# Optional Android apps (Waydroid). Installed, but off until turned on
+# in Settings > Apps > Android apps. No image is downloaded before that.
+ wildos-android,
  wildos-terminal,
  dolphin,
  kwrite,
