@@ -1,3 +1,9 @@
+wildos-ui (0.1.144) trixie; urgency=medium
+
+  * Help for the file manager also matches rustyfiles.
+
+ -- Wild OS Developers <dev@wildos.io>  Fri, 01 Jan 2027 15:30:00 +0000
+
 wildos-ui (0.1.143) trixie; urgency=medium
 
   * A quick click on an open menu's button closes the menu instead of

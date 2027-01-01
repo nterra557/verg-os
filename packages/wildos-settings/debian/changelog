@@ -1,3 +1,10 @@
+wildos-settings (0.1.408) trixie; urgency=medium
+
+  * Super+E and storage pages open rustyfiles. The Files dialog for which
+    personal details to remove is gone with Files.
+
+ -- Wild OS Developers <dev@wildos.io>  Fri, 01 Jan 2027 15:30:00 +0000
+
 wildos-settings (0.1.407) trixie; urgency=medium
 
   * A VPN's private key, preshared key and password can be pasted when

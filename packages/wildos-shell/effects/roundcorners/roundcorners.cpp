@@ -57,6 +57,8 @@ static bool isFramelessWildOSApp(EffectWindow *w)
 {
     static const QStringList apps = {
         QStringLiteral("org.wildos.files"),
+        QStringLiteral("rustyfiles"),
+        QStringLiteral("com.rustyfiles.linux"),
         QStringLiteral("org.wildos.settings"),
         QStringLiteral("org.wildos.store"),
         QStringLiteral("org.wildos.terminal"),

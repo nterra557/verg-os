@@ -55,7 +55,7 @@ const Alias aliases[] = {
     {"powershell", Kind::Terminal, nullptr},
     {"pwsh", Kind::Terminal, nullptr},
     {"wt", Kind::Terminal, nullptr},
-    {"explorer", Kind::App, "org.wildos.files"},
+    {"explorer", Kind::App, "rustyfiles"},
     {"taskmgr", Kind::App, "org.wildos.taskmanager"},
     {"resmon", Kind::App, "org.wildos.taskmanager"},
     {"perfmon", Kind::App, "org.wildos.taskmanager"},
@@ -509,7 +509,7 @@ QString RunApp::startCommand(const QString &text, const QStringList &argv, bool 
             return {};
         case Kind::App:
             // explorer with a folder opens that folder.
-            if (QLatin1String(alias->target) == QLatin1String("org.wildos.files") && !arguments.isEmpty()) {
+            if (QLatin1String(alias->target) == QLatin1String("rustyfiles") && !arguments.isEmpty()) {
                 const QString folder = typedPath(expandVariables(arguments.first()));
                 if (!folder.isEmpty()) {
                     return startPath(text, folder, {}, admin);
@@ -567,7 +567,7 @@ QString RunApp::startPath(const QString &text, const QString &path, const QStrin
             QUrl elevated;
             elevated.setScheme(QStringLiteral("admin"));
             elevated.setPath(info.absoluteFilePath());
-            startApp(text, QStringLiteral("org.wildos.files"), {elevated.toString()}, false);
+            startApp(text, QStringLiteral("rustyfiles"), {elevated.toString()}, false);
         } else {
             openUrl(text, url);
         }

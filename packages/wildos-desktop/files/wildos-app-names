@@ -113,10 +113,12 @@ replaced() {
 mkdir -p "$DST"
 rm -f "$DST"/*.desktop
 
-# Wild OS Files and the Wild OS Store replace Dolphin and Discover. Both stay
-# installed (Dolphin for its file dialogs and services, Discover only until
-# nothing depends on it) but out of menus, so only one of each shows.
-if [ -f "$SRC/org.wildos.files.desktop" ]; then
+# rustyfiles is the file manager. Dolphin stays installed for its services
+# but is hidden so only one file manager shows. Pins that still name Files
+# open rustyfiles.
+if replaced org.wildos.files rustyfiles wildos-files; then
+    hide org.kde.dolphin
+elif [ -f "$SRC/rustyfiles.desktop" ]; then
     hide org.kde.dolphin
 else
     rename org.kde.dolphin "Files" "File manager"

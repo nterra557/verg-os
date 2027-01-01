@@ -149,10 +149,10 @@ PageScroll {
                         sizeText: qsTr("%1 free of %2").arg(System.formatBytes(modelData.free)).arg(System.formatBytes(modelData.total))
                         share: modelData.total > 0 ? (modelData.total - modelData.free) / modelData.total : 0
                         chevron: !modelData.removable
-                        external: modelData.removable && System.hasProgram("wildos-files")
+                        external: modelData.removable && System.hasProgram("rustyfiles")
                         onClicked: {
                             if (modelData.removable) {
-                                System.launch("wildos-files", [modelData.mount]);
+                                System.launch("rustyfiles", [modelData.mount]);
                             } else {
                                 page.drive = modelData;
                             }

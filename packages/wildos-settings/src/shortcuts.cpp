@@ -103,7 +103,7 @@ const Known known[] = {
     {"kwin", "Window One Desktop to the Right", QT_TRANSLATE_NOOP("Shortcuts", "Desktops"),
      QT_TRANSLATE_NOOP("Shortcuts", "Move the window to the desktop on the right"), nullptr},
 
-    {"org.wildos.files.desktop", "_launch", QT_TRANSLATE_NOOP("Shortcuts", "Apps and tools"), QT_TRANSLATE_NOOP("Shortcuts", "Files"), "Meta+E"},
+    {"rustyfiles.desktop", "_launch", QT_TRANSLATE_NOOP("Shortcuts", "Apps and tools"), QT_TRANSLATE_NOOP("Shortcuts", "rustyfiles"), "Meta+E"},
     {"org.wildos.settings.desktop", "_launch", QT_TRANSLATE_NOOP("Shortcuts", "Apps and tools"), QT_TRANSLATE_NOOP("Shortcuts", "Settings"), "Meta+I"},
     {"org.wildos.terminal.desktop", "_launch", QT_TRANSLATE_NOOP("Shortcuts", "Apps and tools"), QT_TRANSLATE_NOOP("Shortcuts", "Terminal"), nullptr},
     {"org.wildos.taskmanager.desktop", "_launch", QT_TRANSLATE_NOOP("Shortcuts", "Apps and tools"), QT_TRANSLATE_NOOP("Shortcuts", "Task Manager"),

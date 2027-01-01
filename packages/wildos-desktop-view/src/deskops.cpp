@@ -524,7 +524,7 @@ void DeskOps::answer(const QString &choice, bool applyToAll)
 // handing them over to this.
 static void showProgress(KJob *job)
 {
-    job->setProperty("desktopFileName", QStringLiteral("org.wildos.files"));
+    job->setProperty("desktopFileName", QStringLiteral("rustyfiles"));
     if (auto tracker = KIO::getJobTracker()) {
         tracker->registerJob(job);
     }
@@ -561,11 +561,11 @@ void DeskOps::open(const QList<QUrl> &urls)
 {
     for (const QUrl &given : urls) {
         const QUrl url = Shortcuts::follow(given);
-        // wildos: addresses (This computer) are pages inside Files, not
-        // places KIO can reach, so they go straight to Files.
+        // wildos: addresses (This computer) were pages inside Files. rustyfiles
+        // has no such pages, so This computer opens the root folder.
         if (url.scheme() == QLatin1String("wildos")) {
             auto job = new KIO::CommandLauncherJob(QStringLiteral("wildos-files"), {url.toString()});
-            job->setDesktopName(QStringLiteral("org.wildos.files"));
+            job->setDesktopName(QStringLiteral("rustyfiles"));
             job->setUiDelegate(delegate());
             job->start();
             continue;
@@ -738,14 +738,14 @@ void DeskOps::openInFiles(const QList<QUrl> &urls)
     if (urls.isEmpty()) {
         return;
     }
-    const KService::Ptr files = KService::serviceByDesktopName(QStringLiteral("org.wildos.files"));
+    const KService::Ptr files = KService::serviceByDesktopName(QStringLiteral("rustyfiles"));
     if (!files) {
         open(urls);
         return;
     }
-    // wildos: addresses are pages inside Files that KIO cannot reach, and
-    // handing one to a launcher job sends it to kioexec to download, which
-    // fails and leaves Files never opening. They go to Files as arguments.
+    // wildos: addresses were pages inside Files that KIO cannot reach.
+    // They go through the wildos-files launcher, which maps them for
+    // rustyfiles.
     QStringList pages;
     for (const QUrl &url : urls) {
         if (url.scheme() == QLatin1String("wildos")) {
@@ -758,7 +758,7 @@ void DeskOps::openInFiles(const QList<QUrl> &urls)
             arguments.append(url.scheme() == QLatin1String("wildos") ? url.toString() : url.toString(QUrl::PreferLocalFile));
         }
         auto job = new KIO::CommandLauncherJob(QStringLiteral("wildos-files"), arguments);
-        job->setDesktopName(QStringLiteral("org.wildos.files"));
+        job->setDesktopName(QStringLiteral("rustyfiles"));
         job->setUiDelegate(delegate());
         job->start();
         return;

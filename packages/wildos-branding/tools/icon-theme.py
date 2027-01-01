@@ -927,7 +927,7 @@ SYMBOLIC_ONLY = {
 # renames (wildos-app-names) or replaces, and the generic names Plasma falls
 # back to. The board draws one set for light and dark.
 DRAWN_APPS = {
-    "wildos-files.svg": ["org.wildos.files", "system-file-manager", "org.kde.dolphin", "dolphin"],
+    "wildos-files.svg": ["rustyfiles", "org.wildos.files", "system-file-manager", "org.kde.dolphin", "dolphin"],
     "wildos-settings.svg": ["org.wildos.settings", "preferences-system", "systemsettings", "org.kde.systemsettings"],
     "wildos-store.svg": ["org.wildos.store", "plasmadiscover", "org.kde.discover", "system-software-install"],
     # Brave and Mullvad Browser keep their own icons; this is for anything

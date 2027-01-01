@@ -163,10 +163,13 @@ _launch=Meta+I
 [services][systemsettings.desktop]
 _launch=none
 
-# Win+E opens Files. Dolphin stays installed for its services but is not the
-# file manager people see.
-[services][org.wildos.files.desktop]
+# Win+E opens rustyfiles. Dolphin stays installed for its services but is not
+# the file manager people see.
+[services][rustyfiles.desktop]
 _launch=Meta+E
+
+[services][org.wildos.files.desktop]
+_launch=none
 
 [services][org.kde.dolphin.desktop]
 _launch=none

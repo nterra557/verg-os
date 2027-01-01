@@ -855,7 +855,7 @@ void OpeningEffect::pressed(const QPointF &at)
     if (const Window *on = input()->findToplevel(at)) {
         const QString name = on->resourceClass().toLower();
         m_pressBar = on->isDock();
-        m_pressPlace = !m_pressBar && (on->isDesktop() || name.contains(QLatin1String("plasmashell")) || name.contains(QLatin1String("wildos.files")) || name.contains(QLatin1String("wildos-files")));
+        m_pressPlace = !m_pressBar && (on->isDesktop() || name.contains(QLatin1String("plasmashell")) || name.contains(QLatin1String("wildos.files")) || name.contains(QLatin1String("wildos-files")) || name.contains(QLatin1String("rustyfiles")));
     }
     noteElsewhere();
 }

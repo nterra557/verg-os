@@ -1,3 +1,9 @@
+wildos-shell (0.1.160) trixie; urgency=medium
+
+  * Window opening and rounded corners treat rustyfiles as the file manager.
+
+ -- Wild OS Developers <dev@wildos.io>  Fri, 01 Jan 2027 15:30:00 +0000
+
 wildos-shell (0.1.159) trixie; urgency=medium
 
   * The taskbar can go without its background.

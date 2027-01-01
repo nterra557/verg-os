@@ -114,6 +114,7 @@ QString Help::pageOf(const QString &desktopFileName)
         {u"org.wildos.disks"_s, u"apps/disks"_s},
         {u"org.wildos.edgewidgets"_s, u"using/widgets"_s},
         {u"org.wildos.files"_s, u"using/files"_s},
+        {u"rustyfiles"_s, u"using/files"_s},
         {u"org.wildos.games"_s, u"apps/games"_s},
         {u"org.wildos.mail"_s, u"using/mail"_s},
         {u"org.wildos.music"_s, u"apps/notes-music-videos-and-archive#music"_s},

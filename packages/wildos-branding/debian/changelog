@@ -1,3 +1,9 @@
+wildos-branding (0.1.391) trixie; urgency=medium
+
+  * Folders, Super+E, Start and the taskbar open rustyfiles.
+
+ -- Wild OS Developers <dev@wildos.io>  Fri, 01 Jan 2027 15:30:00 +0000
+
 wildos-branding (0.1.390) trixie; urgency=medium
 
   * Brave's maximise button shows the snap layouts, like every other

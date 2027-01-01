@@ -1,0 +1,17 @@
+rustyfiles 1.3.5, Linux public beta, x86-64
+
+Official sources only:
+- Project site: https://rustyfiles.com
+- Source and releases: https://github.com/gelenmedya/rustyfiles
+- This package: https://github.com/gelenmedya/rustyfiles/releases/download/v1.3.5/rustyfiles-linux-x86_64.deb
+- Checksums: https://github.com/gelenmedya/rustyfiles/releases/download/v1.3.5/rustyfiles-linux-SHA256SUMS
+
+Do not use rustyfiles.org. That site is not the project and has served a
+copy with a hidden crypto miner.
+
+Pinned SHA-256 of rustyfiles-linux-x86_64.deb:
+db07a72e9d6dbcc4235c48d9936bae36d86751d081bd61a80353f4bd919c5f89
+
+The vendored file is stored as rustyfiles-1.3.5-linux-x86_64.deb. The
+SHA256SUMS file from the same GitHub release names it
+rustyfiles-linux-x86_64.deb.

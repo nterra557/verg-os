@@ -115,7 +115,7 @@ Item {
             iconSize: 19
             stroke: 1.8
             tip: qsTr("Files")
-            onClicked: footer.launcher.launchApp("org.wildos.files.desktop", footer.launcher.homeUrl)
+            onClicked: footer.launcher.launchApp("rustyfiles.desktop", footer.launcher.homeUrl)
             Keys.onPressed: event => footer.arrows(event, userButton, settingsButton)
         }
 
