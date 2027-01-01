@@ -163,7 +163,7 @@ System::System(QObject *parent)
     readProtectionLevel();
     {
         KSharedConfigPtr wildos = KSharedConfig::openConfig(QStringLiteral("wildosrc"));
-        m_taskbarFloating = wildos->group(QStringLiteral("Taskbar")).readEntry("Style", QStringLiteral("floating")) != QLatin1String("docked");
+        m_taskbarFloating = wildos->group(QStringLiteral("Taskbar")).readEntry("Style") == QLatin1String("floating");
         m_taskbarPosition = wildos->group(QStringLiteral("Taskbar")).readEntry("Position", QStringLiteral("bottom"));
         if (!QStringList{QStringLiteral("top"), QStringLiteral("left"), QStringLiteral("right")}.contains(m_taskbarPosition)) {
             m_taskbarPosition = QStringLiteral("bottom");

@@ -62,7 +62,7 @@ PageScroll {
     // Search beside Start: "off", "icon" or "box".
     readonly property string searchLook: {
         revision;
-        return String(System.config("wildosrc", "Taskbar", "Search", "box"));
+        return String(System.config("wildosrc", "Taskbar", "Search", "off"));
     }
     // With Start alone the taskbar leaves the line out whatever is chosen.
     readonly property bool startAlone: searchLook === "off" && !taskbarOption("TaskView", true)

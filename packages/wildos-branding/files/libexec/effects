@@ -16,18 +16,34 @@ case "$mode" in
         ;;
 esac
 
+dbus=
+if command -v qdbus6 >/dev/null 2>&1; then
+    dbus=qdbus6
+elif command -v qdbus >/dev/null 2>&1; then
+    dbus=qdbus
+fi
+
+effect() {
+    [ -n "$dbus" ] || return 0
+    "$dbus" org.kde.KWin /Effects org.kde.kwin.Effects."$1" "$2" >/dev/null 2>&1 || true
+}
+
 if [ "$mode" = off ]; then
     kwriteconfig6 --notify --file kwinrc --group Plugins --key blurEnabled --type bool false
     kwriteconfig6 --notify --file kwinrc --group Plugins --key contrastEnabled --type bool false
     kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 0
+    effect unloadEffect blur
+    effect unloadEffect contrast
 else
     kwriteconfig6 --notify --file kwinrc --group Plugins --key blurEnabled --type bool true
     kwriteconfig6 --notify --file kwinrc --group Plugins --key contrastEnabled --type bool true
     kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 0.5
+    effect loadEffect blur
+    effect loadEffect contrast
 fi
 
-if command -v qdbus6 >/dev/null 2>&1; then
-    qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
-elif command -v qdbus >/dev/null 2>&1; then
-    qdbus org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+if [ -n "$dbus" ]; then
+    "$dbus" org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+    # Plasma redraws glass from the solid theme frames once blur is gone.
+    "$dbus" org.kde.plasmashell /PlasmaShell refreshCurrentShell >/dev/null 2>&1 || true
 fi

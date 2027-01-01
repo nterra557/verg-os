@@ -1,6 +1,7 @@
 wildos-welcome (0.1.23) trixie; urgency=medium
 
-  * First start shows the floating taskbar unless the account chose docked.
+  * First start still treats a missing taskbar Style as docked. New
+    accounts get floating from skel.
 
  -- Wild OS Developers <dev@wildos.io>  Fri, 01 Jan 2027 16:00:00 +0000
 

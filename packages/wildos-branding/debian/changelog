@@ -1,3 +1,11 @@
+wildos-branding (0.1.392) trixie; urgency=medium
+
+  * Tide stays the look for new accounts. Existing accounts keep the
+    earlier fallbacks, and Dawn keeps its misty-lake wallpaper.
+  * wildos-effects is on PATH and unloads blur the way Settings does.
+
+ -- Wild OS Developers <dev@wildos.io>  Fri, 01 Jan 2027 16:20:00 +0000
+
 wildos-branding (0.1.391) trixie; urgency=medium
 
   * New accounts start on the Tide look: pale blue glass, a dark-teal

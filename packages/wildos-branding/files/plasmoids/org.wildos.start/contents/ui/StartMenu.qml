@@ -297,7 +297,7 @@ FocusScope {
         if (view === "apps") {
             return [searchBox, allApps.backButton, allApps.list].concat(footerStops);
         }
-        const stops = [searchBox];
+        const stops = [header.userButton, searchBox];
         if (!home.showAllRecents) {
             stops.push(home.allAppsButton);
             if (home.pinnedGrid.count > 0) {
@@ -310,7 +310,10 @@ FocusScope {
             }
             stops.push(home.recentGrid);
         }
-        return stops.concat(footerStops);
+        if (extras.visible && extras.hasMediaControls) {
+            stops.push(extras.previousButton, extras.playButton, extras.nextButton);
+        }
+        return stops.concat(footer.filesButton, footer.settingsButton, footer.powerButton);
     }
 
     function cycleFocus(step: int): void {
@@ -322,7 +325,7 @@ FocusScope {
             target.enter(false);
         } else if (target === allApps.list) {
             allApps.enter(false);
-        } else {
+        } else if (target) {
             target.forceActiveFocus(step > 0 ? Qt.TabFocusReason : Qt.BacktabFocusReason);
         }
     }
