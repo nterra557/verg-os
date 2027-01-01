@@ -1,3 +1,10 @@
+vergos-base (0.1.72) trixie; urgency=medium
+
+  * The placeholder repository URL is not installed as an apt source.
+    Update checks keep using Debian until the real host is set.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 17:50:00 +0000
+
 vergos-base (0.1.71) trixie; urgency=medium
 
   * Updates come from the VERGOS repository, not the previous distribution.

@@ -1,3 +1,10 @@
+vergos-settings (0.1.412) trixie; urgency=medium
+
+  * Update notes are not fetched while the repository URL is still the
+    placeholder host.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 17:50:00 +0000
+
 vergos-settings (0.1.411) trixie; urgency=medium
 
   * Super+E and storage pages open rustyfiles. The Files dialog for which

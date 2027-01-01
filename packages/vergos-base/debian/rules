@@ -4,31 +4,12 @@
 	dh $@
 
 # The repository URL lives in one file. The apt source and pin are written
-# from it so a later host change is a one-line edit.
+# from it so a later host change is a one-line edit. A .example host is a
+# placeholder, and that source stays uninstalled.
 execute_after_dh_install:
-	url=$$(tr -d '[:space:]' < files/apt/vergos-repo.url); \
-	host=$$(printf '%s\n' "$$url" | sed -E 's|^[a-zA-Z][a-zA-Z0-9+.-]*://([^/]+).*|\1|'); \
-	install -d debian/vergos-base/etc/apt/sources.list.d debian/vergos-base/etc/apt/preferences.d; \
-	printf '%s\n' \
-		'# VERGOS packages. The URL comes from files/apt/vergos-repo.url.' \
-		'Types: deb' \
-		"URIs: $$url" \
-		'Suites: stable' \
-		'Components: main' \
-		'Architectures: amd64' \
-		'Signed-By: /usr/share/keyrings/vergos-archive-keyring.asc' \
-		> debian/vergos-base/etc/apt/sources.list.d/vergos.sources; \
-	printf '%s\n' \
-		'# VERGOS packages win over Debian rebuilds of the same name.' \
-		'Package: *' \
-		"Pin: origin $$host" \
-		'Pin-Priority: 1001' \
-		'' \
-		'# The previous distribution repository must never replace VERGOS packages.' \
-		'Package: *' \
-		'Pin: origin deb.wildos.io' \
-		'Pin-Priority: -1' \
-		> debian/vergos-base/etc/apt/preferences.d/vergos.pref
+	sh files/apt/install-repo.sh files/apt/vergos-repo.url debian/vergos-base
+	# Settings reads the full repository URL from this path.
+	mv debian/vergos-base/usr/share/vergos/vergos-repo.url debian/vergos-base/usr/share/vergos/repo.url
 
 # The build normalises every source file to 0644; grub-mkconfig only runs the
 # scripts in /etc/grub.d that are executable.
@@ -50,4 +31,5 @@ ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
 	sh tests/mount-ntfs3-test.sh
 	sh tests/fstab-cifs-test.sh
 	sh tests/wifi-country-test.sh
+	sh tests/repo-source-test.sh
 endif

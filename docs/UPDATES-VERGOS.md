@@ -20,7 +20,9 @@ https://packages.vergos.example/debian
 
 The real host will be a Cloudflare R2 bucket with a custom domain. After you change that one line, rebuild `vergos-base` (or the ISO). The package build writes `/etc/apt/sources.list.d/vergos.sources` and the apt pin from that URL.
 
-Settings, the Store, and the background updater read the host from the installed source file, so they follow the same URL.
+While the URL host is still under `.example`, `vergos-base` installs the URL file and the pin that blocks the previous distribution, and it does not install `vergos.sources`. An update check then uses Debian's sources only, so Settings does not report that VERGOS's update server could not be reached.
+
+Settings, the Store, and the background updater read the host from the installed source file, so they follow the same URL once that source is installed.
 
 ## What the image installs
 
@@ -79,7 +81,7 @@ Cloudflare:
 - A custom domain on that bucket
 - The custom domain written into `vergos-repo.url` (replacing `https://packages.vergos.example/debian`)
 
-Until those exist, installed systems will look for the placeholder host and will not receive VERGOS package updates. Debian updates still work.
+Until those exist, the placeholder URL stays in `vergos-repo.url` and installed systems do not enable the VERGOS apt source. They will not receive VERGOS package updates. Debian updates still work.
 
 ## Local publish
 

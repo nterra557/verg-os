@@ -233,6 +233,14 @@ QString vergosRepoUrl()
     return QStringLiteral("https://packages.vergos.example/debian");
 }
 
+// A .example host is the documented placeholder. Notes are not fetched
+// from it, and the apt source is not installed while that URL is in use.
+bool placeholderRepo(const QString &url)
+{
+    const QString host = QUrl(url).host().toLower();
+    return host == QLatin1String("example") || host.endsWith(QLatin1String(".example"));
+}
+
 // The servers VERGOS's own packages come from.
 QStringList vergosHosts()
 {
@@ -2056,6 +2064,9 @@ void Updates::readInstalledBuild()
 
 void Updates::fetchNotes()
 {
+    if (placeholderRepo(vergosRepoUrl())) {
+        return;
+    }
     QNetworkRequest request{QUrl(vergosRepoUrl() + QStringLiteral("/notes.json"))};
     request.setTransferTimeout(20000);
     request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
@@ -2085,6 +2096,9 @@ void Updates::fetchNotes()
 // own. Without it, or for a line it lacks, the English stands.
 void Updates::fetchNoteTranslations()
 {
+    if (placeholderRepo(vergosRepoUrl())) {
+        return;
+    }
     const QString language = notesLanguage();
     if (language.isEmpty()) {
         return;
