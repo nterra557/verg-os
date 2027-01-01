@@ -1,6 +1,6 @@
 # Building VERGOS
 
-This is the VERGOS 0.1 image: Debian 13, KDE Plasma 6, Kicksecure hardening, the Tide look, rustyfiles as the file manager, and Wine for `.exe` and `.msi` files.
+This is the VERGOS 0.1 image: Debian 13, KDE Plasma 6, Kicksecure hardening, the Tide look, rustyfiles as the file manager, Wine for `.exe` and `.msi` files, and optional Waydroid Android apps that stay off until turned on.
 
 The ISO is built with Docker. A full build downloads several gigabytes of Debian packages and needs a lot of disk. On the development PC (i5-12400F, 32 GB RAM) that is the intended machine.
 
@@ -63,7 +63,7 @@ The public snapshot omitted `tools/game-lib.sh`, `tools/check-apps.py`, `tools/c
 A cloud VM can install Docker and start the builder image. A full ISO still needs more RAM and time than that VM reliably has, and the user's PC is the machine that should produce the stick image. If a full ISO is missing, build the changed packages with:
 
 ```sh
-VERGOS_ONLY="vergos-wine vergos-base vergos-branding vergos-settings vergos-installer vergos-desktop vergos-store vergos-live vergos-rustyfiles vergos-files" ./build-iso.sh --packages
+VERGOS_ONLY="vergos-wine vergos-android vergos-base vergos-branding vergos-settings vergos-installer vergos-desktop vergos-store vergos-live vergos-rustyfiles vergos-files vergos-help" ./build-iso.sh --packages
 ```
 
 ## Licence and upstream

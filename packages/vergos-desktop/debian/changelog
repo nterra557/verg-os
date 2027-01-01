@@ -1,3 +1,10 @@
+vergos-desktop (0.1.99) trixie; urgency=medium
+
+  * Optional Android apps (vergos-android) are recommended, so the image
+    and later updates install them. They stay off until turned on.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 18:10:00 +0000
+
 vergos-desktop (0.1.98) trixie; urgency=medium
 
   * Wine is installed and is the default handler for .exe and .msi files.

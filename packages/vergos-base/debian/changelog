@@ -1,3 +1,10 @@
+vergos-base (0.1.73) trixie; urgency=medium
+
+  * Waydroid and its binder libraries come from Debian 13 backports, for
+    optional Android apps.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 18:10:00 +0000
+
 vergos-base (0.1.72) trixie; urgency=medium
 
   * The placeholder repository URL is not installed as an apt source.

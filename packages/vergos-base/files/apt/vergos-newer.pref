@@ -28,6 +28,12 @@ Package: src:broadcom-sta
 Pin: release n=sid
 Pin-Priority: 500
 
+# Waydroid and the binder libraries it needs are in Debian 13 backports,
+# not in trixie itself. Same priority as trixie, so the backport wins.
+Package: src:waydroid src:python-gbinder src:libgbinder src:libglibutil
+Pin: release n=trixie-backports
+Pin-Priority: 500
+
 Package: *
 Pin: release n=sid
 Pin-Priority: -1

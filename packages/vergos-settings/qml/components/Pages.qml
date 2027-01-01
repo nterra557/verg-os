@@ -49,6 +49,9 @@ QtObject {
         if (id === "mirroredfolders") {
             return MirroredFolders.installed;
         }
+        if (id === "androidapps") {
+            return AndroidApps.installed;
+        }
         return true;
     }
 

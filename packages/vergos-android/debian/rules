@@ -1,0 +1,13 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	python3 -B tests/android_test.py
+endif
+
+execute_after_dh_fixperms:
+	chmod 0755 debian/vergos-android/usr/bin/vergos-android
+	chmod 0755 debian/vergos-android/usr/libexec/vergos/vergos-android-helper

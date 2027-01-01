@@ -1,3 +1,11 @@
+vergos-settings (0.1.413) trixie; urgency=medium
+
+  * Apps > Android apps turns optional Waydroid support on or off. It is
+    off until chosen, and the page is only there when vergos-android is
+    installed.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 18:10:00 +0000
+
 vergos-settings (0.1.412) trixie; urgency=medium
 
   * Update notes are not fetched while the repository URL is still the

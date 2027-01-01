@@ -1,0 +1,307 @@
+#!/usr/bin/python3
+# Optional Android apps: enable, disable, install an APK, report status.
+# Nothing Android runs until enable. First enable downloads Waydroid's
+# LineageOS vanilla image (no Google apps).
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HELPER = "/usr/libexec/vergos/vergos-android-helper"
+MARKER = Path("/var/lib/vergos/android/enabled")
+WAYDROID_CFG = Path("/var/lib/waydroid/waydroid.cfg")
+NVIDIA_FLAG = Path("/var/lib/vergos/android/nvidia-software")
+
+
+def run(cmd, **kwargs):
+    return subprocess.run(cmd, text=True, **kwargs)
+
+
+def helper(*args, gui=False):
+    del gui  # pkexec shows the password prompt; output is always captured.
+    return run(["pkexec", HELPER, *args], capture_output=True)
+
+
+def helper_status():
+    # status needs no password: the helper only reads state when asked as
+    # root, so the user tool reads what it can without pkexec.
+    enabled = MARKER.is_file()
+    inited = WAYDROID_CFG.is_file()
+    binder = Path("/dev/binder").exists() or Path("/dev/binderfs/binder").exists()
+    nvidia = Path("/proc/driver/nvidia").is_dir() or NVIDIA_FLAG.is_file()
+    if not nvidia:
+        try:
+            out = subprocess.check_output(["lspci", "-nn"], text=True, stderr=subprocess.DEVNULL)
+            nvidia = "10de:" in out.lower() or "nvidia" in out.lower()
+        except (OSError, subprocess.CalledProcessError):
+            nvidia = False
+    session = "STOPPED"
+    container = "STOPPED"
+    if shutil.which("waydroid"):
+        try:
+            text = subprocess.check_output(["waydroid", "status"], text=True, stderr=subprocess.STDOUT)
+            for line in text.splitlines():
+                if "Session:" in line:
+                    session = line.split(":", 1)[1].strip()
+                if "Container:" in line:
+                    container = line.split(":", 1)[1].strip()
+        except (OSError, subprocess.CalledProcessError):
+            pass
+    return {
+        "installed": shutil.which("waydroid") is not None,
+        "enabled": enabled,
+        "initialised": inited,
+        "binder": binder,
+        "nvidia": nvidia,
+        "software_rendering": NVIDIA_FLAG.is_file() or nvidia,
+        "session": session,
+        "container": container,
+        "wayland": bool(os.environ.get("WAYLAND_DISPLAY") or os.environ.get("XDG_SESSION_TYPE") == "wayland"),
+    }
+
+
+def notify(title, body, error=False):
+    icon = "dialog-error" if error else "phone"
+    if shutil.which("notify-send"):
+        subprocess.run(["notify-send", "-i", icon, title, body], check=False)
+
+
+def ask(title, body):
+    if shutil.which("kdialog"):
+        return subprocess.run(["kdialog", "--title", title, "--yesno", body]).returncode == 0
+    print(f"{title}\n{body}", file=sys.stderr)
+    return False
+
+
+def show_error(title, body, gui):
+    notify(title, body, error=True)
+    if gui and shutil.which("kdialog"):
+        subprocess.run(["kdialog", "--title", title, "--error", body], check=False)
+    else:
+        print(f"{title}: {body}", file=sys.stderr)
+
+
+def show_info(title, body, gui):
+    notify(title, body)
+    if gui and shutil.which("kdialog"):
+        subprocess.run(["kdialog", "--title", title, "--msgbox", body], check=False)
+    else:
+        print(body)
+
+
+class Progress:
+    def __init__(self, gui, title):
+        self.gui = gui and bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
+        self.title = title
+        self.proc = None
+        if self.gui and shutil.which("kdialog"):
+            self.proc = subprocess.Popen(
+                ["kdialog", "--title", title, "--progressbar", title, "100"],
+                stdin=subprocess.PIPE,
+                text=True,
+            )
+            self.set(5, title)
+
+    def set(self, value, text):
+        print(text, flush=True)
+        if self.proc and self.proc.stdin:
+            try:
+                self.proc.stdin.write(f"SetProgress {int(value)}\n")
+                self.proc.stdin.write(f"setLabelText {text}\n")
+                self.proc.stdin.flush()
+            except BrokenPipeError:
+                self.proc = None
+
+    def close(self):
+        if self.proc and self.proc.stdin:
+            try:
+                self.proc.stdin.write("SetProgress 100\n")
+                self.proc.stdin.close()
+            except BrokenPipeError:
+                pass
+            self.proc.wait(timeout=5)
+            self.proc = None
+
+
+def wayland_or_fail(gui):
+    if os.environ.get("WAYLAND_DISPLAY") or os.environ.get("XDG_SESSION_TYPE") == "wayland":
+        return True
+    show_error("Android apps need Wayland", "VERGOS's desktop is Wayland. Sign in to the VERGOS session and try again.", gui)
+    return False
+
+
+def start_session():
+    if not shutil.which("waydroid"):
+        return False
+    status = helper_status()
+    if str(status["session"]).upper() == "RUNNING":
+        return True
+    subprocess.Popen(
+        ["waydroid", "session", "start"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    for _ in range(40):
+        time.sleep(0.5)
+        if str(helper_status()["session"]).upper() == "RUNNING":
+            return True
+    return str(helper_status()["session"]).upper() == "RUNNING"
+
+
+def enable(gui=False):
+    if not wayland_or_fail(gui):
+        return 1
+    progress = Progress(gui, "Turning on Android apps")
+    try:
+        progress.set(10, "Checking this PC…")
+        result = helper("prepare", gui=True)
+        if result.returncode in (126, 127):
+            show_error("Android apps stayed off", "The administrator password was not given.", gui)
+            return 1
+        if result.returncode != 0:
+            err = (result.stderr or result.stdout or "Could not prepare Android apps.").strip()
+            show_error("Android apps didn't turn on", err, gui)
+            return 1
+
+        status = helper_status()
+        if not status["initialised"]:
+            progress.set(25, "Downloading the Android system (no Google apps). This can take several minutes…")
+            init = helper("init", gui=True)
+            if init.returncode != 0:
+                err = (init.stderr or init.stdout or "The Android system could not be downloaded.").strip()
+                helper("stop", gui=False)
+                show_error("Android apps didn't turn on", err, gui)
+                return 1
+        else:
+            helper("props", gui=True)
+
+        progress.set(80, "Starting Android…")
+        started = helper("start", gui=True)
+        if started.returncode != 0:
+            err = (started.stderr or started.stdout or "The Android container didn't start.").strip()
+            show_error("Android apps didn't turn on", err, gui)
+            return 1
+        if not start_session():
+            show_error(
+                "Android started, but the session didn't",
+                "The container is running. Open an Android app from Start, or turn Android apps off and on again.",
+                gui,
+            )
+            return 1
+        progress.set(100, "Android apps are on")
+        if helper_status()["nvidia"]:
+            show_info(
+                "Android apps are on",
+                "This PC has NVIDIA graphics, so Android apps use software rendering. Games and other 3D apps will be slow.",
+                gui,
+            )
+        else:
+            notify("Android apps are on", "Double-click an APK to install it. Installed apps appear in Start.")
+        return 0
+    finally:
+        progress.close()
+
+
+def disable(gui=False):
+    progress = Progress(gui, "Turning off Android apps")
+    try:
+        progress.set(20, "Stopping Android apps…")
+        if shutil.which("waydroid"):
+            subprocess.run(["waydroid", "session", "stop"], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        result = helper("stop", gui=True)
+        if result.returncode in (126, 127):
+            show_error("Android apps stayed on", "The administrator password was not given.", gui)
+            return 1
+        if result.returncode != 0:
+            err = (result.stderr or result.stdout or "Could not stop Android apps.").strip()
+            show_error("Android apps didn't turn off", err, gui)
+            return 1
+        progress.set(100, "Android apps are off")
+        notify("Android apps are off", "Nothing Android is running. Installed apps stay until you remove them.")
+        return 0
+    finally:
+        progress.close()
+
+
+def install_apk(path, gui=False):
+    apk = Path(path).expanduser().resolve()
+    if not apk.is_file():
+        show_error("Can't install this file", f"{path} is not an APK file that can be opened.", gui)
+        return 1
+    status = helper_status()
+    if not status["enabled"]:
+        if not ask(
+            "Turn on Android apps?",
+            "Android apps are off. Turn them on to install this APK? The first time, an Android system is downloaded (no Google apps).",
+        ):
+            return 1
+        if enable(gui=True) != 0:
+            return 1
+    elif str(status["session"]).upper() != "RUNNING":
+        if enable(gui=gui) != 0:
+            return 1
+    progress = Progress(gui, "Installing Android app")
+    try:
+        progress.set(30, f"Installing {apk.name}…")
+        result = run(["waydroid", "app", "install", str(apk)], capture_output=True)
+        if result.returncode != 0:
+            err = (result.stderr or result.stdout or "The APK could not be installed.").strip()
+            show_error("The app wasn't installed", err, gui)
+            return 1
+        progress.set(100, "Installed")
+        notify("Android app installed", f"{apk.name} is in Start.")
+        return 0
+    finally:
+        progress.close()
+
+
+def print_status(as_json):
+    data = helper_status()
+    if as_json:
+        json.dump(data, sys.stdout)
+        sys.stdout.write("\n")
+        return 0
+    print("Android apps:", "on" if data["enabled"] else "off")
+    print("Initialised:", "yes" if data["initialised"] else "no")
+    print("Binder:", "yes" if data["binder"] else "no")
+    print("NVIDIA:", "yes" if data["nvidia"] else "no")
+    print("Session:", data["session"])
+    print("Container:", data["container"])
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Optional Android apps through Waydroid")
+    parser.add_argument("command", choices=["status", "enable", "disable", "toggle", "install"])
+    parser.add_argument("apk", nargs="?")
+    parser.add_argument("--gui", action="store_true")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+
+    if args.command == "status":
+        return print_status(args.json)
+    if args.command == "enable":
+        return enable(gui=args.gui)
+    if args.command == "disable":
+        return disable(gui=args.gui)
+    if args.command == "toggle":
+        if helper_status()["enabled"]:
+            return disable(gui=args.gui or True)
+        return enable(gui=args.gui or True)
+    if args.command == "install":
+        if not args.apk:
+            show_error("No APK", "Choose an .apk file to install.", args.gui)
+            return 1
+        return install_apk(args.apk, gui=args.gui or True)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

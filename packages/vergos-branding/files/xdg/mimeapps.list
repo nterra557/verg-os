@@ -233,6 +233,10 @@ application/appxbundle=org.vergos.run.desktop
 # Shortcuts Windows apps put on the shared Desktop open in Windows mode.
 application/x-ms-shortcut=org.vergos.winmode.shortcut.desktop
 
+# Android APKs install into Waydroid. Android apps stay off until turned on;
+# opening an APK then offers to turn them on.
+application/vnd.android.package-archive=org.vergos.android.install.desktop
+
 # AppImages open in their installer, which puts them in Start or runs them
 # once.
 application/vnd.appimage=org.vergos.appimage.desktop

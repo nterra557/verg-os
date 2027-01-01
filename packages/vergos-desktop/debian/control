@@ -153,6 +153,9 @@ Recommends:
  vergos-camera,
  vergos-pictures,
  vergos-backup,
+# Optional Android apps (Waydroid). Installed, but off until turned on
+# in Settings > Apps > Android apps. No image is downloaded before that.
+ vergos-android,
  vergos-terminal,
  dolphin,
  kwrite,

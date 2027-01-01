@@ -163,6 +163,7 @@ Most of what runs on a VERGOS PC is other people's work. VERGOS installs it from
 - **[QEMU](https://www.qemu.org) and [libvirt](https://libvirt.org)**: the virtual machine Windows mode runs in.
 - **[restic](https://restic.net)**: the encrypted backups in Backup.
 - **[Flatpak](https://flatpak.org)** and **[Flathub](https://flathub.org/en)**: apps in the Store beside Debian's.
+- **[Waydroid](https://waydro.id)**: optional Android apps. Off until turned on; the first enable downloads a LineageOS image without Google apps.
 
 ### How changes get made
 
@@ -452,7 +453,7 @@ Thank you to them, and to [everyone else who reported a problem](https://github.
 
 ## Credits
 
-VERGOS stands on the work of [Kicksecure](https://www.kicksecure.com) and the [Whonix](https://www.whonix.org) project, whose security packages it installs from their repository, with one fix to security-misc's emergency shutdown helper. VERGOS is an independent project and is not affiliated with or endorsed by them; Kicksecure is a trademark of its owners. It is built on [Debian](https://www.debian.org), [KDE](https://kde.org), [Calamares](https://calamares.io), [LibreOffice](https://www.libreoffice.org), [QEMU and KVM](https://www.qemu.org), [libvirt](https://libvirt.org), [FreeRDP](https://www.freerdp.com), [Evolution Data Server](https://gitlab.gnome.org/GNOME/evolution-data-server), [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and [restic](https://restic.net). Thank you.
+VERGOS stands on the work of [Kicksecure](https://www.kicksecure.com) and the [Whonix](https://www.whonix.org) project, whose security packages it installs from their repository, with one fix to security-misc's emergency shutdown helper. VERGOS is an independent project and is not affiliated with or endorsed by them; Kicksecure is a trademark of its owners. It is built on [Debian](https://www.debian.org), [KDE](https://kde.org), [Calamares](https://calamares.io), [LibreOffice](https://www.libreoffice.org), [QEMU and KVM](https://www.qemu.org), [libvirt](https://libvirt.org), [FreeRDP](https://www.freerdp.com), [Evolution Data Server](https://gitlab.gnome.org/GNOME/evolution-data-server), [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [restic](https://restic.net) and, for optional Android apps, [Waydroid](https://waydro.id) and the [LineageOS](https://lineageos.org) images it downloads. Thank you.
 
 Terminal's predictions look at your folder, packages, files and Git branches the way [AnduinOS](https://www.anduinos.com)'s [bash-guess-command](https://github.com/AiursoftWeb/AnduinOS-Packages/tree/master/anduinos-bash-guess-command) does, and use its list of popular packages, with the kind permission of Anduin, who makes it.
 

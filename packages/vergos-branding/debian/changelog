@@ -1,3 +1,10 @@
+vergos-branding (0.1.397) trixie; urgency=medium
+
+  * APK files install as Android apps. Quick settings has an Android apps
+    tile, shown when vergos-android is installed.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 18:10:00 +0000
+
 vergos-branding (0.1.396) trixie; urgency=medium
 
   * Tide's Settings description and wallpaper author name say VERGOS.

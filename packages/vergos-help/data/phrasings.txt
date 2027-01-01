@@ -1500,6 +1500,20 @@ eavesdropping between apps
 compatibility for legacy keyboard access
 shortcut in an older app only works when clicked on
 
+[page:androidapps]
+turn on android apps
+install an apk
+run android apps
+waydroid
+google play on this pc
+android games are slow
+apk file
+lineageos android
+optional android support
+double click an apk
+arm only android app
+nvidia android apps slow
+
 [page:windowsapps]
 run a windows program
 open an exe file

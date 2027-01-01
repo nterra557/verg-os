@@ -1,0 +1,18 @@
+#!/bin/sh
+set -e
+
+# Waydroid's container stays off until someone turns Android apps on.
+# The drop-in also refuses to start without the enable marker.
+if [ "$1" = configure ]; then
+	if command -v systemctl >/dev/null 2>&1; then
+		systemctl daemon-reload >/dev/null 2>&1 || true
+		systemctl disable --now waydroid-container.service >/dev/null 2>&1 || true
+	fi
+	if command -v update-desktop-database >/dev/null 2>&1; then
+		update-desktop-database -q /usr/share/applications || true
+	fi
+fi
+
+#DEBHELPER#
+
+exit 0

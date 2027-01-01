@@ -1,0 +1,206 @@
+#!/bin/sh
+# Root helper for optional Android apps. pkexec pins this path
+# (org.vergos.android.manage). Only these requests are accepted:
+#   prepare   load binder, allow the container, write the enable marker
+#   start     start the Waydroid container (prepare first)
+#   stop      stop the container and take the enable marker away
+#   init      download the LineageOS vanilla image (no Google apps)
+#   props     apply NVIDIA software-rendering properties after init
+#   status    print key=value lines for the user tool
+set -eu
+
+MARKER=/var/lib/vergos/android/enabled
+STATE=/var/lib/vergos/android
+SYSCTL=/etc/sysctl.d/99-vergos-android.conf
+MODULES=/etc/modules-load.d/vergos-android.conf
+MODPROBE=/etc/modprobe.d/vergos-android-binder.conf
+LOG=/var/log/vergos/android.log
+
+log() {
+	mkdir -p /var/log/vergos
+	printf '%s %s\n' "$(date -Is)" "$*" >> "$LOG"
+}
+
+need_root() {
+	if [ "$(id -u)" -ne 0 ]; then
+		echo "This helper must run as root." >&2
+		exit 1
+	fi
+}
+
+binder_ready() {
+	[ -e /dev/binderfs/binder ] || [ -e /dev/binder ] || [ -e /dev/binderfs/binder-control ]
+}
+
+load_binder() {
+	# Debian builds binder as binder_linux. Ask for the three nodes Waydroid
+	# looks for, and mount binderfs when the kernel has it.
+	mkdir -p /etc/modprobe.d
+	printf '%s\n' 'options binder_linux devices=binder,hwbinder,vndbinder' > "$MODPROBE"
+	if ! binder_ready; then
+		modprobe binder_linux devices=binder,hwbinder,vndbinder 2>/dev/null \
+			|| modprobe binder_linux 2>/dev/null \
+			|| true
+	fi
+	if grep -qw binder /proc/filesystems 2>/dev/null; then
+		mkdir -p /dev/binderfs
+		if ! mountpoint -q /dev/binderfs 2>/dev/null; then
+			mount -t binder binder /dev/binderfs 2>/dev/null || true
+		fi
+	fi
+	if ! binder_ready; then
+		echo "This kernel has no Android binder device. Debian 13's kernel ships binder as the binder_linux module; if it is missing, Android apps cannot start." >&2
+		log "binder missing after modprobe"
+		return 1
+	fi
+	mkdir -p "$(dirname "$MODULES")"
+	printf '%s\n' binder_linux > "$MODULES"
+	return 0
+}
+
+userns_ok() {
+	# Flatpak already needs user namespaces on VERGOS. If a later hardening
+	# turns them off, Waydroid cannot start; say so rather than silently
+	# undoing the hardening.
+	if [ -r /proc/sys/kernel/unprivileged_userns_clone ]; then
+		[ "$(cat /proc/sys/kernel/unprivileged_userns_clone)" = 1 ] && return 0
+		echo "Unprivileged user namespaces are off, so the Android container cannot start. VERGOS leaves them on because Store apps need them." >&2
+		return 1
+	fi
+	if [ -r /proc/sys/user/max_user_namespaces ]; then
+		[ "$(cat /proc/sys/user/max_user_namespaces)" -gt 0 ] && return 0
+		echo "User namespaces are limited to zero, so the Android container cannot start." >&2
+		return 1
+	fi
+	return 0
+}
+
+nvidia_present() {
+	if [ -d /proc/driver/nvidia ]; then
+		return 0
+	fi
+	if command -v lspci >/dev/null 2>&1; then
+		lspci -nn 2>/dev/null | grep -qiE 'nvidia|\[10de:' && return 0
+	fi
+	return 1
+}
+
+write_forwarding() {
+	# Waydroid's container network NATs through this PC. Forwarding is on
+	# only while Android apps are on.
+	mkdir -p /etc/sysctl.d
+	cat > "$SYSCTL" <<'EOF'
+# Written while Android apps are on. Waydroid's container reaches the
+# internet through this PC, which needs IPv4 forwarding. Turning Android
+# apps off removes this file.
+net.ipv4.ip_forward=1
+EOF
+	sysctl -p "$SYSCTL" >/dev/null 2>&1 || sysctl -w net.ipv4.ip_forward=1 >/dev/null
+}
+
+clear_forwarding() {
+	rm -f "$SYSCTL"
+	# Leave the running value: other services may have turned it on.
+}
+
+prepare() {
+	need_root
+	mkdir -p "$STATE"
+	userns_ok
+	load_binder
+	write_forwarding
+	touch "$MARKER"
+	systemctl daemon-reload >/dev/null 2>&1 || true
+	log "prepared"
+}
+
+start_container() {
+	need_root
+	prepare
+	systemctl start waydroid-container.service
+	log "container started"
+}
+
+stop_container() {
+	need_root
+	systemctl stop waydroid-container.service >/dev/null 2>&1 || true
+	systemctl disable waydroid-container.service >/dev/null 2>&1 || true
+	rm -f "$MARKER" "$MODULES"
+	clear_forwarding
+	systemctl daemon-reload >/dev/null 2>&1 || true
+	log "container stopped"
+}
+
+init_images() {
+	need_root
+	prepare
+	if [ -f /var/lib/waydroid/waydroid.cfg ] && grep -q '^images_path' /var/lib/waydroid/waydroid.cfg 2>/dev/null; then
+		if waydroid status 2>/dev/null | grep -qi 'ERROR'; then
+			:
+		else
+			# Already initialised.
+			if [ -d /var/lib/waydroid/images ] || [ -f /var/lib/waydroid/images/system.img ]; then
+				echo "Android is already initialised."
+				apply_props
+				return 0
+			fi
+		fi
+	fi
+	echo "Downloading the Android system (LineageOS, no Google apps). This can take several minutes."
+	# VANILLA: LineageOS-based image without OpenGApps.
+	waydroid init -s VANILLA
+	apply_props
+	log "initialised VANILLA"
+}
+
+apply_props() {
+	need_root
+	waydroid prop set persist.waydroid.multi_windows true >/dev/null 2>&1 || true
+	if nvidia_present; then
+		# Proprietary NVIDIA (including the GT 730 legacy driver) has no
+		# usable gralloc/EGL for the Android container. Software rendering
+		# is slow, especially in games, but apps can still open.
+		waydroid prop set ro.hardware.gralloc default >/dev/null 2>&1 || true
+		waydroid prop set ro.hardware.egl swiftshader >/dev/null 2>&1 || true
+		mkdir -p "$STATE"
+		touch "$STATE/nvidia-software"
+		echo "NVIDIA graphics detected: Android apps will use software rendering. Games will be slow."
+		log "nvidia software rendering"
+	else
+		rm -f "$STATE/nvidia-software"
+	fi
+}
+
+print_status() {
+	enabled=0
+	[ -f "$MARKER" ] && enabled=1
+	inited=0
+	[ -f /var/lib/waydroid/waydroid.cfg ] && inited=1
+	binder=0
+	binder_ready && binder=1
+	nvidia=0
+	nvidia_present && nvidia=1
+	container=stopped
+	if systemctl is-active --quiet waydroid-container.service 2>/dev/null; then
+		container=running
+	fi
+	printf 'enabled=%s\n' "$enabled"
+	printf 'initialised=%s\n' "$inited"
+	printf 'binder=%s\n' "$binder"
+	printf 'nvidia=%s\n' "$nvidia"
+	printf 'container=%s\n' "$container"
+}
+
+cmd=${1:-}
+case "$cmd" in
+prepare) prepare ;;
+start) start_container ;;
+stop) stop_container ;;
+init) init_images ;;
+props) apply_props ;;
+status) print_status ;;
+*)
+	echo "Usage: vergos-android-helper prepare|start|stop|init|props|status" >&2
+	exit 2
+	;;
+esac

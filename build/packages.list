@@ -4,6 +4,9 @@
 
 vergos-base
 vergos-desktop
+# Optional Android apps (Waydroid). Installed, but the container stays
+# off and no image is downloaded until someone turns them on.
+vergos-android
 
 # Kernel and firmware. dracut is listed explicitly so apt never falls back to
 # initramfs-tools, which Kicksecure's boot setup does not support.
