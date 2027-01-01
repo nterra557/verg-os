@@ -217,7 +217,7 @@ void PcCheck::internet(const QStringList &dnsServers, const QJSValue &done)
         QString portal;
     };
     auto look = std::make_shared<Look>();
-    look->hosts = PcState::updateHosts(readAll(QStringLiteral("/etc/apt/sources.list.d/wildos.sources")),
+    look->hosts = PcState::updateHosts(readAll(QStringLiteral("/etc/apt/sources.list.d/vergos.sources")),
                                        readAll(QStringLiteral("/var/lib/flatpak/repo/config")));
     look->answers.resize(look->hosts.size());
     look->waiting = int(look->hosts.size());

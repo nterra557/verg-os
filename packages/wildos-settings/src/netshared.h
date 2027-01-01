@@ -36,7 +36,7 @@ inline const QString fixedAddressModule = QStringLiteral("/sys/module/wl");
 inline const QString signInAddress = QStringLiteral("http://wildos.io/");
 // Asked only when something else answered there: it answering is
 // proof of the internet. Updates come from it anyway.
-inline const QStringList signInConfirm{QStringLiteral("https://deb.wildos.io/")};
+inline const QStringList signInConfirm{QStringLiteral("https://packages.vergos.example/debian/")};
 // Where both are asked for: an address of the network in front of them, so
 // the check looks no name up. Until the person has signed in, encrypted
 // lookups don't get out, and none goes out in plain text.

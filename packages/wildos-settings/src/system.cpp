@@ -2340,7 +2340,7 @@ void System::refreshUpdatePolicy()
         };
         // The channel is the Suites line of the Wild OS source.
         QString channel = QStringLiteral("stable");
-        QFile sources(QStringLiteral("/etc/apt/sources.list.d/wildos.sources"));
+        QFile sources(QStringLiteral("/etc/apt/sources.list.d/vergos.sources"));
         if (sources.open(QIODevice::ReadOnly)) {
             const auto match = QRegularExpression(QStringLiteral("^Suites:\\s*(\\S+)"), QRegularExpression::MultilineOption)
                                    .match(QString::fromUtf8(sources.readAll()));

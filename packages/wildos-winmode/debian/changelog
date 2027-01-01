@@ -1,3 +1,9 @@
+wildos-winmode (0.3.99) trixie; urgency=medium
+
+  * Setup reads the update channel from the VERGOS package source.
+
+ -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:40:00 +0000
+
 wildos-winmode (0.3.98) trixie; urgency=medium
 
   * Installers made with Windows Installer no longer stop with "Could not

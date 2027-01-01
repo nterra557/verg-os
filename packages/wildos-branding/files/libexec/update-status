@@ -423,8 +423,8 @@ def hosts_in(path):
 
 
 def wildos_hosts():
-    """The servers Wild OS's own packages come from."""
-    return {"deb.wildos.io"} | hosts_in("/etc/apt/sources.list.d/wildos.sources")
+    """The servers VERGOS's own packages come from."""
+    return hosts_in("/etc/apt/sources.list.d/vergos.sources")
 
 
 def own_hosts():

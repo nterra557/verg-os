@@ -3084,7 +3084,7 @@ def about_pc():
                                  capture_output=True, text=True).stdout.strip()
     except OSError:
         version = ""
-    channel = re.search(r"^Suites:\s*(\S+)", _read("/etc/apt/sources.list.d/wildos.sources"), re.M)
+    channel = re.search(r"^Suites:\s*(\S+)", _read("/etc/apt/sources.list.d/vergos.sources"), re.M)
     try:
         with open("/proc/meminfo") as f:
             memory = int(f.readline().split()[1]) * 1024

@@ -30,17 +30,17 @@
 # release, and each .deb against the SHA256 and size in Packages. A failed
 # check stops the build rather than compile around it.
 #
-# WILDOS_REBUILDS_FROM   the repository (https://deb.wildos.io)
+# WILDOS_REBUILDS_FROM   the repository (the URL in packages/wildos-base/files/apt/vergos-repo.url)
 # WILDOS_REBUILDS_PRUNE  1 removes cache entries this checkout doesn't use
 #                        (CI's own cache folder only, never the shared one)
 set -euo pipefail
 
 SRC=/src
 REBUILDS=/rebuilds
-REPO=${WILDOS_REBUILDS_FROM:-https://deb.wildos.io}
+REPO=${WILDOS_REBUILDS_FROM:-$(tr -d '[:space:]' < "$SRC/packages/wildos-base/files/apt/vergos-repo.url")}
 REPO=${REPO%/}
 SUITES="stable beta"
-KEYRING=$SRC/packages/wildos-base/files/apt/wildos-updates-keyring.asc
+KEYRING=$SRC/packages/wildos-base/files/apt/vergos-archive-keyring.asc
 
 say() { printf '==> %s\n' "$*"; }
 die() { echo "fetch-rebuilds: $*" >&2; exit 1; }

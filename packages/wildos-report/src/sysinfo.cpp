@@ -189,7 +189,7 @@ QString version()
 
 QString channel()
 {
-    const QString sources = readFile(QStringLiteral("/etc/apt/sources.list.d/wildos.sources"));
+    const QString sources = readFile(QStringLiteral("/etc/apt/sources.list.d/vergos.sources"));
     const auto match = QRegularExpression(QStringLiteral("^Suites:\\s*(\\S+)"), QRegularExpression::MultilineOption).match(sources);
     return match.hasMatch() ? match.captured(1) : QStringLiteral("stable");
 }

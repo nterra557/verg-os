@@ -72,6 +72,9 @@ grub-mkimage -O i386-pc-eltorito -p /boot/grub -o "$tree/boot/grub/i386-pc/eltor
     find LiveOS/squashfs.img live/vmlinuz live/initrd.img .disk/info pool -type f -print0 2>/dev/null         | sort -z | xargs -0 sha256sum > LiveOS/reset.sha256
 )
 rm -f "$tree/LiveOS/reset.sha256.sig"
+if [ -n "${VERGOS_SIGNING_KEY:-}" ] && [ -z "${WILDOS_UPDATES_KEY:-}" ]; then
+    WILDOS_UPDATES_KEY=$VERGOS_SIGNING_KEY
+fi
 if [ -n "${WILDOS_UPDATES_KEY:-}" ]; then
     command -v gpg >/dev/null || apt-get install -y -q gnupg >/dev/null
     gnupghome=$(mktemp -d)

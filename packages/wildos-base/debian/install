@@ -11,10 +11,8 @@ files/apt/brave.sources etc/apt/sources.list.d/
 files/apt/wildos-brave-keyring.gpg usr/share/keyrings/
 files/apt/mullvad.sources etc/apt/sources.list.d/
 files/apt/mullvad-keyring.asc usr/share/keyrings/
-files/apt/wildos.sources etc/apt/sources.list.d/
-files/apt/wildos-apps.sources etc/apt/sources.list.d/
-files/apt/wildos-updates-keyring.asc usr/share/keyrings/
-files/apt/wildos.pref etc/apt/preferences.d/
+files/apt/vergos-archive-keyring.asc usr/share/keyrings/
+files/apt/vergos-repo.url usr/share/vergos/
 files/apt/wildos-freerdp.pref etc/apt/preferences.d/
 files/apt/wildos-newer.pref etc/apt/preferences.d/
 files/apt/wildos-nvidia.sources etc/apt/sources.list.d/

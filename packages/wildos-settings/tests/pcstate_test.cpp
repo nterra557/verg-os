@@ -96,9 +96,9 @@ private Q_SLOTS:
     void hosts()
     {
         const QString flatpak = QStringLiteral("[remote \"flathub\"]\nurl=https://dl.flathub.org/repo/\n");
-        QCOMPARE(PcState::updateHosts(QStringLiteral("Types: deb\nURIs: https://deb.wildos.io/apt\n"), flatpak),
-                 QStringList({QStringLiteral("deb.wildos.io"), QStringLiteral("dl.flathub.org")}));
-        QVERIFY(PcState::updateHosts(QStringLiteral("URIs: tor+https://deb.wildos.io/apt\n"), QString()).isEmpty());
+        QCOMPARE(PcState::updateHosts(QStringLiteral("Types: deb\nURIs: https://packages.vergos.example/debian\n"), flatpak),
+                 QStringList({QStringLiteral("packages.vergos.example"), QStringLiteral("dl.flathub.org")}));
+        QVERIFY(PcState::updateHosts(QStringLiteral("URIs: tor+https://packages.vergos.example/debian\n"), QString()).isEmpty());
     }
 
     void verdicts_data()
@@ -128,8 +128,8 @@ private Q_SLOTS:
 
     void elsewhere()
     {
-        const QString host = QStringLiteral("deb.wildos.io");
-        QVERIFY(!PcState::answeredElsewhere(301, QStringLiteral("https://deb.wildos.io/"), host));
+        const QString host = QStringLiteral("packages.vergos.example");
+        QVERIFY(!PcState::answeredElsewhere(301, QStringLiteral("https://packages.vergos.example/"), host));
         QVERIFY(PcState::answeredElsewhere(302, QStringLiteral("http://10.0.0.1/login"), host));
         QVERIFY(PcState::answeredElsewhere(302, QStringLiteral("/login"), host));
         QVERIFY(PcState::answeredElsewhere(200, QString(), host));

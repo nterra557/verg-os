@@ -115,12 +115,14 @@ QString noteTranslationsCache(const QString &language)
     return QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/wildos/update-notes-%1.json").arg(language);
 }
 
+QStringList hostsIn(const QString &path);
+
 // The notes come from the update site, so they go the way apt goes there:
 // through Tor when Wild OS's source is a tor+https one, through apt's proxy
 // when it has one, and straight there otherwise.
 QNetworkProxy aptProxy()
 {
-    QFile sources(QStringLiteral("/etc/apt/sources.list.d/wildos.sources"));
+    QFile sources(QStringLiteral("/etc/apt/sources.list.d/vergos.sources"));
     if (sources.open(QIODevice::ReadOnly) && sources.readAll().contains("tor+http")) {
         // apt-transport-tor's own default.
         return QNetworkProxy(QNetworkProxy::Socks5Proxy, QStringLiteral("127.0.0.1"), 9050);
@@ -130,21 +132,34 @@ QNetworkProxy aptProxy()
     if (!config.waitForFinished(3000) || config.exitCode() != 0) {
         return QNetworkProxy(QNetworkProxy::NoProxy);
     }
-    // apt's settings by key: "https", "https::deb.wildos.io", "http", ...
+    // apt's settings by key: "https", "https::<repo host>", "http", ...
     QHash<QString, QString> proxies;
-    static const QRegularExpression line(QStringLiteral("^Acquire::(https?)::Proxy(::deb\\.wildos\\.io)? \"(.*)\";$"));
+    static const QRegularExpression line(QStringLiteral("^Acquire::(https?)::Proxy(?:::([^ ]+))? \"(.*)\";$"));
     const auto lines = QString::fromUtf8(config.readAllStandardOutput()).split(QLatin1Char('\n'));
     for (const QString &text : lines) {
         const auto match = line.match(text);
         if (match.hasMatch()) {
-            proxies.insert(match.captured(1) + match.captured(2), match.captured(3));
+            const QString key = match.captured(2).isEmpty()
+                ? match.captured(1)
+                : match.captured(1) + QStringLiteral("::") + match.captured(2);
+            proxies.insert(key, match.captured(3));
         }
     }
     // A proxy for this one host wins over the one for every https site,
     // which wins over the http one apt also uses for https.
     QString chosen;
-    for (const char *key : {"https::deb.wildos.io", "https", "http::deb.wildos.io", "http"}) {
-        chosen = proxies.value(QString::fromLatin1(key));
+    const QStringList repoHosts = hostsIn(QStringLiteral("/etc/apt/sources.list.d/vergos.sources"));
+    QStringList proxyKeys;
+    for (const QString &host : repoHosts) {
+        proxyKeys << QStringLiteral("https::") + host;
+    }
+    proxyKeys << QStringLiteral("https");
+    for (const QString &host : repoHosts) {
+        proxyKeys << QStringLiteral("http::") + host;
+    }
+    proxyKeys << QStringLiteral("http");
+    for (const QString &key : proxyKeys) {
+        chosen = proxies.value(key);
         if (!chosen.isEmpty()) {
             break;
         }
@@ -202,16 +217,26 @@ QStringList hostsIn(const QString &path)
     return hosts;
 }
 
-// The servers Wild OS's own packages come from.
-QStringList wildosHosts()
+QString vergosRepoUrl()
 {
-    QStringList hosts{QStringLiteral("deb.wildos.io")};
-    for (const QString &host : hostsIn(QStringLiteral("/etc/apt/sources.list.d/wildos.sources"))) {
-        if (!hosts.contains(host)) {
-            hosts << host;
+    QFile urlFile(QStringLiteral("/usr/share/vergos/repo.url"));
+    if (urlFile.open(QIODevice::ReadOnly)) {
+        const QString url = QString::fromUtf8(urlFile.readAll()).trimmed();
+        if (!url.isEmpty()) {
+            return url;
         }
     }
-    return hosts;
+    const QStringList hosts = hostsIn(QStringLiteral("/etc/apt/sources.list.d/vergos.sources"));
+    if (!hosts.isEmpty()) {
+        return QStringLiteral("https://") + hosts.constFirst();
+    }
+    return QStringLiteral("https://packages.vergos.example/debian");
+}
+
+// The servers VERGOS's own packages come from.
+QStringList wildosHosts()
+{
+    return hostsIn(QStringLiteral("/etc/apt/sources.list.d/vergos.sources"));
 }
 
 // Every server the system itself updates from: Wild OS's, and Debian's and
@@ -2031,7 +2056,7 @@ void Updates::readInstalledBuild()
 
 void Updates::fetchNotes()
 {
-    QNetworkRequest request{QUrl(QStringLiteral("https://deb.wildos.io/notes.json"))};
+    QNetworkRequest request{QUrl(vergosRepoUrl() + QStringLiteral("/notes.json"))};
     request.setTransferTimeout(20000);
     request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
     m_network->setProxy(aptProxy());
@@ -2064,7 +2089,7 @@ void Updates::fetchNoteTranslations()
     if (language.isEmpty()) {
         return;
     }
-    QNetworkRequest request{QUrl(QStringLiteral("https://deb.wildos.io/notes/%1.json").arg(language))};
+    QNetworkRequest request{QUrl(vergosRepoUrl() + QStringLiteral("/notes/%1.json").arg(language))};
     request.setTransferTimeout(20000);
     request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
     QNetworkReply *reply = m_network->get(request);

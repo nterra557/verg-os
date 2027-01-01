@@ -219,9 +219,9 @@ QVariantList Sources::list() const
     out << QVariantMap{
         {QStringLiteral("key"), QStringLiteral("@wildos")},
         {QStringLiteral("name"), QStringLiteral("@wildos")},
-        {QStringLiteral("title"), QStringLiteral("Wild OS")},
-        {QStringLiteral("address"), QStringLiteral("deb.wildos.io")},
-        {QStringLiteral("comment"), tr("Wild OS itself, the apps we make and their updates")},
+        {QStringLiteral("title"), QStringLiteral("VERGOS")},
+        {QStringLiteral("address"), QStringLiteral("packages.vergos.example")},
+        {QStringLiteral("comment"), tr("VERGOS itself, its apps and their updates")},
         {QStringLiteral("kind"), QStringLiteral("system")},
         {QStringLiteral("everyone"), true},
         {QStringLiteral("updatable"), true},

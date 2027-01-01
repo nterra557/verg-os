@@ -1,3 +1,9 @@
+wildos-branding (0.1.393) trixie; urgency=medium
+
+  * Update status reads the VERGOS package source.
+
+ -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:40:00 +0000
+
 wildos-branding (0.1.392) trixie; urgency=medium
 
   * .exe and .msi files open with Wine by default.

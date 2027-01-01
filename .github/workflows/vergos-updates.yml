@@ -1,0 +1,52 @@
+name: VERGOS package updates
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      all_packages:
+        description: Build every VERGOS package, not only those changed from main
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install host tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y docker.io reprepro gnupg awscli
+
+      - name: Build changed packages
+        env:
+          WILDOS_ALL: ${{ github.event.inputs.all_packages == 'true' && '1' || '' }}
+        run: |
+          sudo chmod 666 /var/run/docker.sock
+          ./build-iso.sh --packages
+
+      - name: Create and sign the apt repository
+        env:
+          VERGOS_SIGNING_KEY: ${{ secrets.VERGOS_SIGNING_KEY }}
+        run: |
+          test -n "$VERGOS_SIGNING_KEY"
+          tools/publish-vergos-repo.sh out/debs "$RUNNER_TEMP/vergos-repo"
+
+      - name: Upload the repository to Cloudflare R2
+        env:
+          VERGOS_SIGNING_KEY: ${{ secrets.VERGOS_SIGNING_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          tools/publish-vergos-repo.sh out/debs "$RUNNER_TEMP/vergos-repo"

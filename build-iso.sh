@@ -134,6 +134,7 @@ docker run --rm --name "$name" ${rights[@]+"${rights[@]}"} \
     -e WILDOS_PACKAGES_FROM \
     -e WILDOS_PACKAGES_CHANNEL \
     -e WILDOS_BUILD_SLOTS     -e WILDOS_UPDATES_KEY \
+    -e VERGOS_SIGNING_KEY \
     -e WILDOS_CHECKOUT="$PWD" \
     -v "$PWD":/src:ro \
     -v "$PWD/out":/out \

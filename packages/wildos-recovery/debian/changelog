@@ -1,3 +1,9 @@
+wildos-recovery (0.1.30) trixie; urgency=medium
+
+  * Restore points keep the VERGOS package source.
+
+ -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:40:00 +0000
+
 wildos-recovery (0.1.29) trixie; urgency=medium
 
   * Next in Chinese is the next step, not the next song (#916).

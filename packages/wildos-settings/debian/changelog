@@ -1,3 +1,9 @@
+wildos-settings (0.1.410) trixie; urgency=medium
+
+  * Updates and notes come from the VERGOS repository.
+
+ -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:40:00 +0000
+
 wildos-settings (0.1.409) trixie; urgency=medium
 
   * About this PC names VERGOS and credits Wild OS as upstream.
