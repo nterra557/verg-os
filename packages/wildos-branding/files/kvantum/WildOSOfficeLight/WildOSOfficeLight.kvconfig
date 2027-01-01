@@ -25,7 +25,7 @@ tooltip_blur_radius=6
 # The colours the SVG draws the accent with (accent, hover, pressed). The
 # Wild OS Kvantum patch swaps them for the accent picked in Settings.
 # generate.py keeps this line in step with the drawing.
-accent_colors=#0d6b72,#0c636a,#0b5b61
+accent_colors=#3563d8,#315cc8,#2d54b7
 menu_separator_height=9
 splitter_width=5
 scroll_width=8
@@ -39,7 +39,7 @@ slider_handle_width=16
 slider_handle_length=16
 tickless_slider_handle_size=16
 center_toolbar_handle=true
-check_size=18
+check_size=16
 textless_progressbar=false
 progressbar_thickness=8
 menubar_mouse_tracking=true

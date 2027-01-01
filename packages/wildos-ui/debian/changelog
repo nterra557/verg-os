@@ -1,7 +1,7 @@
 wildos-ui (0.1.144) trixie; urgency=medium
 
-  * Light glass is pale blue. A missing theme Id still means Dawn, so an
-    upgrade does not restyle an account that never chose a theme.
+  * Light glass fallbacks stay the earlier grey. Tide's pale blue glass
+    applies only while the theme Id is tide.
 
  -- Wild OS Developers <dev@wildos.io>  Fri, 01 Jan 2027 16:00:00 +0000
 

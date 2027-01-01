@@ -298,17 +298,17 @@ QtObject {
 
     // Floating surfaces (the taskbar pills, the window switcher, on-screen
     // displays) are Mica too, with the same blur as windows.
-    readonly property color glassFloat: contrast ? "#000000" : mica(24, 26, 34, 0.92, 207, 234, 244, 0.88)
+    readonly property color glassFloat: contrast ? "#000000" : mica(24, 26, 34, 0.92, 243, 243, 243, 0.94)
     readonly property color glassBar: glassFloat
     // The taskbar (wildos-shell): docked along the bottom, or the floating
     // pills. A theme can give the docked bar a glass of its own; the pills
     // then take the same colour, as much lighter as the stock pills are.
     readonly property color taskbarDocked: contrast ? "#000000" : barGlass(seeThrough(Theme.hasTaskbarTint ? Theme.taskbarTint
-        : dark ? tinted(18, 20, 28, 0.92) : tinted(207, 234, 244, 0.88)))
+        : dark ? tinted(18, 20, 28, 0.92) : tinted(238, 238, 238, 0.94)))
     // The pills are the floating Mica: the window colour at the taskbar's
     // opacity, so they stay as much lighter than the docked bar as before.
     readonly property color taskbarFloating: contrast ? "#000000"
-        : barGlass(seeThrough(dark ? tinted(24, 26, 34, 0.92) : tinted(207, 234, 244, 0.88)))
+        : barGlass(seeThrough(dark ? tinted(24, 26, 34, 0.92) : tinted(243, 243, 243, 0.94)))
     // The taskbar's glass at the transparency chosen for it: solid at 0, as
     // designed at 25 and at 100 as clear as it can be and still be read.
     function seeThrough(c) {
@@ -348,22 +348,22 @@ QtObject {
         return Qt.rgba(c.r, c.g, c.b, solid(c.a));
     }
     readonly property color taskbarShadow: dark ? tinted(13, 15, 19, 0.35) : Qt.rgba(36 / 255, 38 / 255, 42 / 255, 0.14)
-    readonly property color glassPanel: panel(35, 37, 41, 0.96, 220, 239, 246, 0.90)
-    readonly property color glassWindow: mica(24, 26, 34, 0.95, 231, 244, 248, 0.90)
+    readonly property color glassPanel: panel(35, 37, 41, 0.96, 240, 240, 240, 0.96)
+    readonly property color glassWindow: mica(24, 26, 34, 0.95, 243, 243, 243, 0.96)
     // A window's deeper glass stays as much more opaque than its plain glass
     // as before Mica; dialogs take the window glass.
-    readonly property color glassWindowDeep: mica(24, 26, 34, 0.97, 231, 244, 248, 0.93)
-    readonly property color glassMenu: panel(35, 37, 41, 0.96, 220, 239, 246, 0.90)
-    readonly property color glassDialog: mica(24, 26, 34, 0.95, 231, 244, 248, 0.90)
+    readonly property color glassWindowDeep: mica(24, 26, 34, 0.97, 243, 243, 243, 0.97)
+    readonly property color glassMenu: panel(35, 37, 41, 0.96, 240, 240, 240, 0.96)
+    readonly property color glassDialog: mica(24, 26, 34, 0.95, 243, 243, 243, 0.96)
     // Every right-click menu (MenusShell.dc, MenusApps.dc): rgba(23,25,29,
     // 0.86) behind a 0.12 edge, 12px corners, a 0 20px 50px shadow at 0.45
     // and 7px row corners.
-    readonly property color glassContextMenu: panel(35, 37, 41, 0.96, 220, 239, 246, 0.90)
+    readonly property color glassContextMenu: panel(35, 37, 41, 0.96, 240, 240, 240, 0.96)
     readonly property color borderContextMenu: contrast ? contrastEdge : tone(0.12)
     readonly property color shadowContextMenu: contrast ? "transparent" : dark ? shaded(0.45) : Qt.rgba(36 / 255, 38 / 255, 42 / 255, 0.18)
     // Behind a window when transparency effects are off or blur is missing.
-    readonly property color windowOpaque: contrast ? "#000000" : dark ? tinted(24, 26, 34, 1) : "#e7f4f8"
-    readonly property color ground: contrast ? "#000000" : dark ? tinted(22, 24, 28, 1) : "#d7eef6"
+    readonly property color windowOpaque: contrast ? "#000000" : dark ? tinted(24, 26, 34, 1) : "#f3f3f3"
+    readonly property color ground: contrast ? "#000000" : dark ? tinted(22, 24, 28, 1) : "#eef1f7"
     readonly property color lakeNavy: "#333539"
 
     readonly property color surfaceSunken: contrast ? "#000000" : dark ? tinted(9, 11, 15, 0.35) : tinted(250, 251, 254, 0.55)

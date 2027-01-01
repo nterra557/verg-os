@@ -44,6 +44,4 @@ fi
 
 if [ -n "$dbus" ]; then
     "$dbus" org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
-    # Plasma redraws glass from the solid theme frames once blur is gone.
-    "$dbus" org.kde.plasmashell /PlasmaShell refreshCurrentShell >/dev/null 2>&1 || true
 fi

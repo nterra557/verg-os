@@ -41,7 +41,7 @@ QColor parseColour(const QString &value)
 // glass is given as this one surface; every other surface keeps its
 // relation to it (see Style.tinted).
 const QColor darkReference = QColor::fromRgbF(24 / 255.0, 26 / 255.0, 34 / 255.0, 0.95);
-const QColor lightReference = QColor::fromRgbF(231 / 255.0, 244 / 255.0, 248 / 255.0, 0.90);
+const QColor lightReference = QColor::fromRgbF(243 / 255.0, 243 / 255.0, 243 / 255.0, 0.96);
 
 // {"colour": "#rrggbb", "alpha": 0.86}, or a bare "#rrggbb".
 QColor jsonColour(const QJsonValue &value)

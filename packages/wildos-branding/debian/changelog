@@ -1,3 +1,10 @@
+wildos-branding (0.1.393) trixie; urgency=medium
+
+  * The stock light colour scheme and Plasma style stay as they were.
+    Tide's pale blue glass is the wildos-tide style for new accounts.
+
+ -- Wild OS Developers <dev@wildos.io>  Fri, 01 Jan 2027 16:30:00 +0000
+
 wildos-branding (0.1.392) trixie; urgency=medium
 
   * Tide stays the look for new accounts. Existing accounts keep the
