@@ -1,3 +1,10 @@
+wildos-branding (0.1.391) trixie; urgency=medium
+
+  * APK files install as Android apps. Quick settings has an Android apps
+    tile, shown when wildos-android is installed.
+
+ -- Wild OS Developers <dev@wildos.io>  Fri, 01 Jan 2027 16:00:00 +0000
+
 wildos-branding (0.1.390) trixie; urgency=medium
 
   * Brave's maximise button shows the snap layouts, like every other

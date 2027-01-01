@@ -1,3 +1,11 @@
+wildos-settings (0.1.408) trixie; urgency=medium
+
+  * Apps > Android apps turns optional Waydroid support on or off. It is
+    off until chosen, and the page is only there when wildos-android is
+    installed.
+
+ -- Wild OS Developers <dev@wildos.io>  Fri, 01 Jan 2027 16:00:00 +0000
+
 wildos-settings (0.1.407) trixie; urgency=medium
 
   * A VPN's private key, preshared key and password can be pasted when

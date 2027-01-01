@@ -1,0 +1,13 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	python3 -B tests/android_test.py
+endif
+
+execute_after_dh_fixperms:
+	chmod 0755 debian/wildos-android/usr/bin/wildos-android
+	chmod 0755 debian/wildos-android/usr/libexec/wildos/wildos-android-helper

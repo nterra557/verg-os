@@ -176,6 +176,7 @@
     "using/touchpad-gestures": {"page": "touchpad", "setting": "Gestures", "say": "Choose what each swipe does."},
     "using/touchpad-gestures#change-or-turn-off-a-gesture": {"page": "touchpad", "setting": "Gestures", "say": "Choose what each swipe does."},
     "page:oldapps": {"page": "oldapps", "setting": "Never", "say": "Choose what older apps can hear you type."},
+    "page:androidapps": {"page": "androidapps", "setting": "Android apps", "say": "Turn this on to run Android apps."},
     "apps/backup#set-it-up": {"app": "org.wildos.backup", "target": "set-up", "say": "Plug in a drive, then pick it here."},
     "apps/task-manager#processes": {"app": "org.wildos.taskmanager", "target": "end-task", "say": "Pick an app in the list, then press this."}
 }

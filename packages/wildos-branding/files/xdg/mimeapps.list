@@ -231,6 +231,10 @@ application/appxbundle=org.wildos.run.desktop
 # Shortcuts Windows apps put on the shared Desktop open in Windows mode.
 application/x-ms-shortcut=org.wildos.winmode.shortcut.desktop
 
+# Android APKs install into Waydroid. Android apps stay off until turned on;
+# opening an APK then offers to turn them on.
+application/vnd.android.package-archive=org.wildos.android.install.desktop
+
 # AppImages open in their installer, which puts them in Start or runs them
 # once.
 application/vnd.appimage=org.wildos.appimage.desktop

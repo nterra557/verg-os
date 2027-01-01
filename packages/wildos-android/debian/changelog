@@ -1,0 +1,8 @@
+wildos-android (0.1.0) trixie; urgency=medium
+
+  * Optional Android app support through Waydroid, off until turned on.
+    First enable downloads a LineageOS vanilla image (no Google apps).
+    Double-clicking an APK installs it. NVIDIA graphics fall back to
+    software rendering.
+
+ -- Wild OS Developers <dev@wildos.io>  Fri, 01 Jan 2027 16:00:00 +0000

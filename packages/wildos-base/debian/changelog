@@ -1,3 +1,10 @@
+wildos-base (0.1.70) trixie; urgency=medium
+
+  * Waydroid and its binder libraries come from Debian 13 backports, for
+    optional Android apps.
+
+ -- Wild OS Developers <dev@wildos.io>  Fri, 01 Jan 2027 16:00:00 +0000
+
 wildos-base (0.1.69) trixie; urgency=medium
 
   * The disk scheduler rule leaves partitions alone, which have none, so the

@@ -1,0 +1,7 @@
+bin/wildos-android usr/bin
+libexec/wildos-android-helper usr/libexec/wildos
+data/org.wildos.android.install.desktop usr/share/applications
+data/org.wildos.android.settings.desktop usr/share/applications
+data/org.wildos.android.policy usr/share/polkit-1/actions
+data/waydroid-container.service.d/wildos-optional.conf etc/systemd/system/waydroid-container.service.d
+data/README.md usr/share/doc/wildos-android
