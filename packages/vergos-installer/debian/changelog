@@ -2,7 +2,7 @@ vergos-installer (0.1.29) trixie; urgency=medium
 
   * The installer names VERGOS and credits VERGOS as upstream.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:10:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 16:10:00 +0000
 
 vergos-installer (0.1.28) trixie; urgency=medium
 

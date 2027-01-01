@@ -2,13 +2,13 @@ vergos-store (0.1.91) trixie; urgency=medium
 
   * The system repository row names VERGOS.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:40:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 16:40:00 +0000
 
 vergos-store (0.1.90) trixie; urgency=medium
 
   * The system mark is the VERGOS tide-and-V drawing.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:10:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 16:10:00 +0000
 
 vergos-store (0.1.89) trixie; urgency=medium
 

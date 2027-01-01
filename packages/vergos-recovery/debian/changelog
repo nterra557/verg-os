@@ -2,7 +2,7 @@ vergos-recovery (0.1.30) trixie; urgency=medium
 
   * Restore points keep the VERGOS package source.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:40:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 16:40:00 +0000
 
 vergos-recovery (0.1.29) trixie; urgency=medium
 

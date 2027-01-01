@@ -3,7 +3,7 @@
 
     python3 branding/wallpaper/tide/generate.py [width] [height] [out.webp]
 
-Original artwork for the Verg OS default desktop. It is not traced from any
+Original artwork for the VERGOS default desktop. It is not traced from any
 photograph or third-party picture. The drawing is deterministic, so the
 same size always gives the same picture. Standard library plus Pillow.
 """

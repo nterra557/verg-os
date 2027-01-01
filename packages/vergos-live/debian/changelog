@@ -2,7 +2,7 @@ vergos-live (0.1.7) trixie; urgency=medium
 
   * The live session names VERGOS.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:20:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 16:20:00 +0000
 
 vergos-live (0.1.6) trixie; urgency=medium
 

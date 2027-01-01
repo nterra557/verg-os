@@ -4,7 +4,7 @@ vergos-desktop (0.1.98) trixie; urgency=medium
   * rustyfiles is the default file manager. Dolphin stays installed and
     hidden, and old Files pins open rustyfiles.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 17:10:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 17:10:00 +0000
 
 vergos-desktop (0.1.97) trixie; urgency=medium
 

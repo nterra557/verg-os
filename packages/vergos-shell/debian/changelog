@@ -4,7 +4,7 @@ vergos-shell (0.1.160) trixie; urgency=medium
     off, so an upgrade does not move an existing account's bar.
   * Window opening and rounded corners treat rustyfiles as the file manager.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 17:10:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 17:10:00 +0000
 
 vergos-shell (0.1.159) trixie; urgency=medium
 

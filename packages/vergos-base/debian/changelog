@@ -10,14 +10,14 @@ vergos-base (0.1.71) trixie; urgency=medium
   * Updates come from the VERGOS repository, not the previous distribution.
     The previous update keyring is no longer installed.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:40:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 16:40:00 +0000
 
 vergos-base (0.1.70) trixie; urgency=medium
 
   * The system identifies itself as VERGOS. Boot menu titles say VERGOS.
     VERGOS remains credited as upstream.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:10:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 16:10:00 +0000
 
 vergos-base (0.1.69) trixie; urgency=medium
 

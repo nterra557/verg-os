@@ -3,7 +3,7 @@ vergos-report (0.1.50) trixie; urgency=medium
   * The update channel is read from the VERGOS package source.
   * Crash reports for the file manager name rustyfiles.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 17:10:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 17:10:00 +0000
 
 vergos-report (0.1.49) trixie; urgency=medium
 

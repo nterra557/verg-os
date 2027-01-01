@@ -4,7 +4,7 @@ vergos-welcome (0.1.23) trixie; urgency=medium
     accounts get floating from skel.
   * The first-start taskbar picture shows rustyfiles.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 17:10:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 17:10:00 +0000
 
 vergos-welcome (0.1.22) trixie; urgency=medium
 

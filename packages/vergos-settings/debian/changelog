@@ -10,20 +10,20 @@ vergos-settings (0.1.411) trixie; urgency=medium
   * Super+E and storage pages open rustyfiles. The Files dialog for which
     personal details to remove is gone with Files.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 17:10:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 17:10:00 +0000
 
 vergos-settings (0.1.410) trixie; urgency=medium
 
   * Updates and notes come from the VERGOS repository.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:40:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 16:40:00 +0000
 
 vergos-settings (0.1.409) trixie; urgency=medium
 
   * About this PC names VERGOS and credits VERGOS as upstream.
   * Animation speeds saved under the old 0.75 baseline keep the chosen pace.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:10:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 16:10:00 +0000
 
 vergos-settings (0.1.408) trixie; urgency=medium
 
