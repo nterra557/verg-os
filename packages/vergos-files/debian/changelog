@@ -1,3 +1,9 @@
+vergos-files (0.1.125) trixie; urgency=medium
+
+  * The copyright file points at the Debian GPL-3 common license.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 17:40:00 +0000
+
 vergos-files (0.1.124) trixie; urgency=medium
 
   * The safe box stays installed. Opening a folder as administrator is

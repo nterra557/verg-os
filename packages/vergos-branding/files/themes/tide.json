@@ -3,7 +3,7 @@
     "name": "Tide",
     "order": 0,
     "default": true,
-    "description": "The Verg OS look. Pale blue glass, dark-teal controls and a fluid wallpaper.",
+    "description": "The VERGOS look. Pale blue glass, dark-teal controls and a fluid wallpaper.",
     "mode": "light",
     "accent": {
         "name": "Teal",

@@ -1,7 +1,7 @@
 import QtQuick
 import Vergos.UI as UI
 
-// The signed-in person at the top of Start, as the Verg OS concept draws
+// The signed-in person at the top of Start, as the VERGOS concept draws
 // it: a round picture and the name, opening the same account menu as the
 // footer used to.
 Item {

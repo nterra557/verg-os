@@ -3,7 +3,7 @@ vergos-ui (0.1.145) trixie; urgency=medium
   * Light glass fallbacks stay the earlier grey. Tide's pale blue glass
     applies only while the theme Id is tide.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 17:30:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 17:30:00 +0000
 
 vergos-ui (0.1.144) trixie; urgency=medium
 
@@ -11,7 +11,7 @@ vergos-ui (0.1.144) trixie; urgency=medium
     upgrade does not restyle an account that never chose a theme.
   * Help for the file manager also matches rustyfiles.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 17:10:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 17:10:00 +0000
 
 vergos-ui (0.1.143) trixie; urgency=medium
 

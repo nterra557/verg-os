@@ -1,15 +1,21 @@
+vergos-branding (0.1.396) trixie; urgency=medium
+
+  * Tide's Settings description and wallpaper author name say VERGOS.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 17:40:00 +0000
+
 vergos-branding (0.1.395) trixie; urgency=medium
 
   * Existing light accounts keep the earlier grey glass. Tide's pale blue
     glass applies only while the theme Id is tide.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 17:30:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 17:30:00 +0000
 
 vergos-branding (0.1.394) trixie; urgency=medium
 
   * Folders, Super+E, Start and the taskbar open rustyfiles.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 17:10:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 17:10:00 +0000
 
 vergos-branding (0.1.393) trixie; urgency=medium
 
@@ -18,7 +24,7 @@ vergos-branding (0.1.393) trixie; urgency=medium
     earlier fallbacks, and Dawn keeps its misty-lake wallpaper.
   * vergos-effects is on PATH and unloads blur the way Settings does.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:40:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 16:40:00 +0000
 
 vergos-branding (0.1.392) trixie; urgency=medium
 
@@ -26,7 +32,7 @@ vergos-branding (0.1.392) trixie; urgency=medium
   * Boot menu artwork and the VERGOS mark replace the previous identity.
   * vergos-effects is on PATH, as the Personalisation notes say.
 
- -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:10:00 +0000
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 16:10:00 +0000
 
 vergos-branding (0.1.391) trixie; urgency=medium
 
