@@ -118,7 +118,7 @@ Setup::Setup(QObject *parent)
     readWallpaper();
     readTaskbarLayout();
     if (!s_planning) {
-        m_taskbarFloating = KSharedConfig::openConfig(QStringLiteral("wildosrc"))->group(QStringLiteral("Taskbar")).readEntry("Style") == QLatin1String("floating");
+        m_taskbarFloating = KSharedConfig::openConfig(QStringLiteral("wildosrc"))->group(QStringLiteral("Taskbar")).readEntry("Style", QStringLiteral("floating")) != QLatin1String("docked");
         m_showExtensions = KSharedConfig::openConfig(QStringLiteral("wildosfilesrc"))->group(QStringLiteral("View")).readEntry("ShowExtensions", false);
     }
 }
@@ -212,7 +212,7 @@ void Setup::readColourScheme()
 {
     KSharedConfigPtr config = KSharedConfig::openConfig(QStringLiteral("kdeglobals"));
     config->reparseConfiguration();
-    m_colourScheme = config->group(QStringLiteral("General")).readEntry("ColorScheme", QStringLiteral("WildOS"));
+    m_colourScheme = config->group(QStringLiteral("General")).readEntry("ColorScheme", QStringLiteral("WildOSLight"));
     if (!s_planning) {
         KSharedConfigPtr wildos = KSharedConfig::openConfig(QStringLiteral("wildosrc"));
         wildos->reparseConfiguration();

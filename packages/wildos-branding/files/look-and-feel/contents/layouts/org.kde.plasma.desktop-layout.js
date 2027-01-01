@@ -1,10 +1,9 @@
-// The Wild OS desktop: the taskbar docked along the bottom, Windows mode's
+// The default desktop: a floating taskbar along the bottom, Windows mode's
 // status at the left end (it takes no room until Windows mode is set up),
-// Start and the apps centred on the screen, and the camera and microphone
-// lights, the security chip, the Updates icon, a divider, the input
-// indicator, quick settings and the clock at the right end. Sizes follow the Taskbar artboard
-// in the design. Settings > Personalisation can switch it to floating glass
-// pills instead.
+// Start, Search and the apps centred on the screen, and the camera and
+// microphone lights, the security chip, the Updates icon, a divider, the
+// input indicator, quick settings and the clock at the right end.
+// Settings > Personalisation can switch it back to a docked bar.
 //
 // Both pills come from one full-width panel. On Wayland, Plasma 6 panels are
 // layer-shell surfaces, and two panels on the same edge stack on top of each
@@ -33,9 +32,9 @@ bar.location = "bottom";
 bar.lengthMode = "fill";
 bar.floating = false;
 bar.hiding = "none";
-// The docked bar is 52 px; floating pills (62 px, 14 px above the screen
-// edge) make it 76.
-bar.height = 52;
+// Floating pills are 62 px with 14 px above the screen edge, so the panel
+// is 76 px and keeps maximised windows clear of the dock.
+bar.height = 76;
 
 // Where Windows 11 puts its weather. It keeps 8 px from the screen edge
 // itself, so no spacer goes before it: Settings takes the leftmost spacer to
@@ -50,7 +49,7 @@ leftSpacer.writeConfig("expanding", "true");
 
 var start = bar.addWidget("org.wildos.start");
 
-// Search, only there once chosen in Settings.
+// Search as a pill beside Start, matching the concept's search field.
 bar.addWidget("org.wildos.search");
 
 // Task view straight after Start, as on Windows: Overview with the virtual

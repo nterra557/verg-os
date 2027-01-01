@@ -317,6 +317,22 @@ PageScroll {
                 }
 
                 UI.SettingRow {
+                    title: qsTr("Desktop effects")
+                    description: qsTr("Turn glass, blur and animation off together on a slower graphics card. Reduce motion in Accessibility does the same for movement alone.")
+                    status: (System.transparency && Accessibility.animations) ? qsTr("On") : qsTr("Off")
+
+                    UI.Toggle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        checked: System.transparency && Accessibility.animations
+                        Accessible.name: qsTr("Desktop effects")
+                        onToggled: {
+                            System.setTransparency(checked)
+                            Accessibility.setAnimations(checked)
+                        }
+                    }
+                }
+
+                UI.SettingRow {
                     id: openingRow
                     property bool on: System.config("wildosrc", "Desktop", "OpeningIcon", false)
                     title: qsTr("Show an app's icon while it opens")

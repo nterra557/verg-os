@@ -1,0 +1,33 @@
+#!/bin/sh
+# Turns the desktop's glass and motion on or off in one step, for a PC
+# whose graphics cannot keep up (Settings > Personalisation has the same
+# switches one at a time).
+#
+#   wildos-effects off   solid panels, no blur, no animations
+#   wildos-effects on    the shipped light glass and short animations
+set -eu
+
+mode=${1:-}
+case "$mode" in
+    off|on) ;;
+    *)
+        echo "Usage: wildos-effects off|on" >&2
+        exit 1
+        ;;
+esac
+
+if [ "$mode" = off ]; then
+    kwriteconfig6 --notify --file kwinrc --group Plugins --key blurEnabled --type bool false
+    kwriteconfig6 --notify --file kwinrc --group Plugins --key contrastEnabled --type bool false
+    kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 0
+else
+    kwriteconfig6 --notify --file kwinrc --group Plugins --key blurEnabled --type bool true
+    kwriteconfig6 --notify --file kwinrc --group Plugins --key contrastEnabled --type bool true
+    kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 0.5
+fi
+
+if command -v qdbus6 >/dev/null 2>&1; then
+    qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+elif command -v qdbus >/dev/null 2>&1; then
+    qdbus org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+fi

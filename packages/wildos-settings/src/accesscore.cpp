@@ -910,7 +910,7 @@ static void writeAnimationFactor(bool on, double speed)
     } else if (qFuzzyCompare(speed, 1.0)) {
         kde.revertToDefault("AnimationDurationFactor", KConfig::Notify);
     } else {
-        kde.writeEntry("AnimationDurationFactor", 0.75 / speed, KConfig::Notify);
+        kde.writeEntry("AnimationDurationFactor", 0.5 / speed, KConfig::Notify);
     }
     globals->sync();
 }
@@ -924,9 +924,9 @@ double animationSpeed()
 {
     // The factor itself while animations are on, as KDE's own page or a
     // command may have set it.
-    const double factor = fresh(QStringLiteral("kdeglobals"))->group(QStringLiteral("KDE")).readEntry("AnimationDurationFactor", 0.75);
+    const double factor = fresh(QStringLiteral("kdeglobals"))->group(QStringLiteral("KDE")).readEntry("AnimationDurationFactor", 0.5);
     if (factor > 0.0) {
-        return 0.75 / factor;
+        return 0.5 / factor;
     }
     const double kept = fresh(QStringLiteral("wildosrc"))->group(QStringLiteral("Accessibility")).readEntry("AnimationSpeed", 1.0);
     return kept > 0.0 ? kept : 1.0;

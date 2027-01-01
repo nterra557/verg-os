@@ -13,12 +13,14 @@ QtObject {
     readonly property color pressed: UI.Style.surfacePressed
     readonly property int hoverDuration: UI.Style.hoverDuration
 
-    readonly property int radiusItem: 10
-    readonly property int radiusStart: 22
+    readonly property int radiusItem: 16
+    readonly property int radiusStart: 28
     readonly property int menuWidth: 740
-    readonly property int padTop: 26
+    readonly property int padTop: 22
     readonly property int padSide: 28
-    readonly property int sectionGap: 22
+    readonly property int sectionGap: 18
+    readonly property int headerHeight: 52
+    readonly property int extrasHeight: 88
     readonly property int footerHeight: 64
     readonly property int searchHeight: 652
 }

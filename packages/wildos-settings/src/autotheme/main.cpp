@@ -225,7 +225,7 @@ public:
         QString wanted = light && hasStyle(lightStyle) ? lightStyle : darkStyle;
         KSharedConfigPtr wildos = KSharedConfig::openConfig(QStringLiteral("wildosrc"));
         wildos->reparseConfiguration();
-        const QString id = wildos->group(QStringLiteral("Theme")).readEntry("Id", QStringLiteral("dawn"));
+        const QString id = wildos->group(QStringLiteral("Theme")).readEntry("Id", QStringLiteral("tide"));
         QFile file(QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("wildos/themes/%1.json").arg(id)));
         if (file.open(QIODevice::ReadOnly)) {
             const QJsonObject theme = QJsonDocument::fromJson(file.readAll()).object();

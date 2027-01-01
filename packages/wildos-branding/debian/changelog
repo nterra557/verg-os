@@ -1,3 +1,13 @@
+wildos-branding (0.1.391) trixie; urgency=medium
+
+  * New accounts start on the Tide look: pale blue glass, a dark-teal
+    accent, the generated Tide wallpaper, a floating taskbar with Search,
+    and a Start menu with the account, media and the date.
+  * Desktop effects can be turned off together from Personalisation or
+    wildos-effects.
+
+ -- Wild OS Developers <dev@wildos.io>  Fri, 01 Jan 2027 16:00:00 +0000
+
 wildos-branding (0.1.390) trixie; urgency=medium
 
   * Brave's maximise button shows the snap layouts, like every other

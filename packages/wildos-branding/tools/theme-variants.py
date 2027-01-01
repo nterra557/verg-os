@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 
 DARK_REFERENCE = ((24, 26, 34), 0.95)
-LIGHT_REFERENCE = ((243, 243, 243), 0.96)
+LIGHT_REFERENCE = ((231, 244, 248), 0.90)
 
 # The fills the frames are painted with (see glass-svg.py and
 # desktoptheme-dialogs.py).
@@ -85,7 +85,7 @@ def recolour(svg, light, glass, taskbar, panel=None, solid=False, opaque=False):
             if panel:
                 return glass_fill(*panel)
             if light:
-                rgb, alpha = (240, 240, 240), 0.96
+                rgb, alpha = (220, 239, 246), 0.90
             return glass_fill(*tint(rgb, alpha, glass, reference))
         if rgb == BAR:
             if taskbar:
@@ -93,7 +93,7 @@ def recolour(svg, light, glass, taskbar, panel=None, solid=False, opaque=False):
                 # much lighter as the stock pills are than the docked bar.
                 return glass_fill(taskbar[0], max(0.0, taskbar[1] - (0.04 if light else 0.02)))
             if light:
-                rgb, alpha = (243, 243, 243), 0.94
+                rgb, alpha = (207, 234, 244), 0.88
             return glass_fill(*tint(rgb, alpha, glass, reference))
         if rgb == SHADOW:
             if light:

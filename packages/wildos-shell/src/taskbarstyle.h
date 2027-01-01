@@ -185,7 +185,7 @@ private:
     void setHeight(qreal height);
 
     KConfigWatcher::Ptr m_watcher;
-    bool m_floating = false;
+    bool m_floating = true;
     bool m_showDesktop = true;
     bool m_peek = false;
     bool m_clockSeconds = false;
@@ -193,7 +193,7 @@ private:
     bool m_batteryPercent = false;
     bool m_inputIndicator = false;
     bool m_taskView = true;
-    QString m_search = QStringLiteral("off");
+    QString m_search = QStringLiteral("box");
     bool m_appsDivider = true;
     bool m_securityIcon = true;
     bool m_updatesIcon = true;

@@ -33,8 +33,9 @@ FocusScope {
 
     // The design measures padding inside a 1px glass border.
     readonly property real border: 1
-    readonly property real homeGlassHeight: 2 * border + Style.padTop + 46 + Style.sectionGap
-        + Math.max(home.restHeight, home.implicitHeight) + Style.sectionGap + Style.footerHeight
+    readonly property real homeGlassHeight: 2 * border + Style.padTop + Style.headerHeight + Style.sectionGap
+        + 46 + Style.sectionGap + Math.max(home.restHeight, home.implicitHeight)
+        + Style.sectionGap + Style.extrasHeight + Style.sectionGap + Style.footerHeight
     // One height for the start page, All apps and search, as Windows 11's
     // Start keeps, so the window never jumps as you move between them: the
     // start page's own height, and never less than the search page needs.
@@ -280,7 +281,7 @@ FocusScope {
     }
 
     function tabStops(): var {
-        const footerStops = [footer.userButton, footer.filesButton, footer.settingsButton, footer.powerButton];
+        const footerStops = [header.userButton, footer.filesButton, footer.settingsButton, footer.powerButton];
         if (searching) {
             const stops = [searchBox, searchView.chips];
             if (searchView.rows.length > 0) {
@@ -432,7 +433,7 @@ FocusScope {
             } },
             { text: qsTr("Sign out"), icon: "sign-out", run: () => session.requestLogout(Sessions.SessionManagement.ConfirmationMode.Skip) },
         ];
-        contextMenu.openAboveAt(footer.userButton, 0);
+        contextMenu.openAboveAt(header.userButton, 0);
     }
 
     function togglePowerMenu(): void {
@@ -552,9 +553,23 @@ FocusScope {
         anchors.topMargin: menu.border + Style.padTop - menu.edgeTop
         anchors.bottomMargin: menu.border + (menu.searching ? 0 : Style.footerHeight) - menu.edgeBottom
 
+        Header {
+            id: header
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: Style.headerHeight
+            visible: !menu.searching
+            launcher: menu.launcher
+            accountMenuOpen: contextMenu.opened && contextMenu.returnFocus === header.userButton
+            onAccountRequested: menu.toggleAccountMenu()
+            onLeaveDown: menu.focusSearch()
+        }
+
         SearchBox {
             id: searchBox
-            anchors.top: parent.top
+            anchors.top: menu.searching ? parent.top : header.bottom
+            anchors.topMargin: menu.searching ? 0 : Style.sectionGap
             anchors.left: parent.left
             anchors.right: parent.right
             height: 46
@@ -574,10 +589,10 @@ FocusScope {
                 } else if (home.hasRecents) {
                     home.recentGrid.enter(false);
                 } else {
-                    footer.userButton.forceActiveFocus(Qt.TabFocusReason);
+                    header.userButton.forceActiveFocus(Qt.TabFocusReason);
                 }
             }
-            onMoveUp: footer.userButton.forceActiveFocus(Qt.BacktabFocusReason)
+            onMoveUp: header.userButton.forceActiveFocus(Qt.BacktabFocusReason)
             onEscapePressed: {
                 if (menu.searching) {
                     menu.launcher.close();
@@ -609,8 +624,19 @@ FocusScope {
             onAllAppsRequested: menu.showAllApps()
             onMoreRequested: home.showAllRecents = !home.showAllRecents
             onLeaveUp: menu.focusSearch()
-            onLeaveDown: footer.userButton.forceActiveFocus(Qt.TabFocusReason)
+            onLeaveDown: footer.filesButton.forceActiveFocus(Qt.TabFocusReason)
             onMenuRequested: (model, index, item, x, y, pinned) => menu.showItemMenu(model, index, item, x, y, pinned ? "pinned" : "document")
+        }
+
+        HomeExtras {
+            id: extras
+            anchors.top: home.bottom
+            anchors.topMargin: Style.sectionGap
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: Style.extrasHeight
+            visible: !menu.searching && menu.view === "home" && !home.showAllRecents
+            launcher: menu.launcher
         }
 
         AllAppsView {
@@ -630,7 +656,7 @@ FocusScope {
             launcher: menu.launcher
             onBackRequested: menu.showHome()
             onLeaveUp: menu.focusSearch()
-            onLeaveDown: footer.userButton.forceActiveFocus(Qt.TabFocusReason)
+            onLeaveDown: footer.filesButton.forceActiveFocus(Qt.TabFocusReason)
             onMenuRequested: (model, index, item, x, y) => menu.showItemMenu(model, index, item, x, y, "app")
         }
 
@@ -673,7 +699,7 @@ FocusScope {
         visible: !menu.searching
         launcher: menu.launcher
         powerMenuOpen: powerMenu.opened
-        accountMenuOpen: contextMenu.opened && contextMenu.returnFocus === footer.userButton
+        accountMenuOpen: contextMenu.opened && contextMenu.returnFocus === header.userButton
         onPowerRequested: menu.togglePowerMenu()
         onAccountRequested: menu.toggleAccountMenu()
         onLeaveUp: {

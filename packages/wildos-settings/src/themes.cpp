@@ -23,7 +23,7 @@
 namespace
 {
 const QString rgbTool = QStringLiteral("/usr/libexec/wildos/rgb-devices");
-const QString defaultTheme = QStringLiteral("dawn");
+const QString defaultTheme = QStringLiteral("tide");
 // The underglow renderer's default custom colour, Overclock's neon.
 const QColor defaultCustom(0x3d, 0xff, 0x7a);
 

@@ -1,4 +1,5 @@
 [
+    {"id": "tide", "title": "Tide", "theme": "tide", "generator": "tide/generate.py", "licence": "GPL-3.0-or-later"},
     {"id": "fog-ridges", "title": "Fog Ridges", "theme": "dawn", "file": "dawn-fog-ridges-sunset_quang-nguyen-vinh.jpg", "author": "Quang Nguyen Vinh", "source": "https://www.pexels.com/photo/6136314/", "licence": "Pexels"},
     {"id": "fog-ridges-evening", "title": "Evening Ridges", "theme": "dawn", "file": "dawn-fog-ridges-evening_quang-nguyen-vinh.jpg", "author": "Quang Nguyen Vinh", "source": "https://www.pexels.com/photo/6136306/", "licence": "Pexels"},
     {"id": "misty-lake-sunrise", "title": "Misty Lake Sunrise", "theme": "dawn", "file": "dawn-misty-lake-sunrise_scott-goodwill.jpg", "author": "Scott Goodwill", "source": "https://unsplash.com/photos/MprDXksPXlE", "licence": "Unsplash"},

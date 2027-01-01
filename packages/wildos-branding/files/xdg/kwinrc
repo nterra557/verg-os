@@ -4,7 +4,7 @@
 # Windows order: minimise, maximise, close on the right, nothing on the left.
 [org.kde.kdecoration2]
 library=org.kde.kwin.aurorae
-theme=__aurorae__svg__WildOS
+theme=__aurorae__svg__WildOSLight
 # Tiny is the size at which Aurorae uses the theme's own 1px glass edge.
 BorderSize=Tiny
 BorderSizeAuto=false
@@ -57,7 +57,7 @@ shakecursorEnabled=false
 # (WildOS.UI's Style). KWin's contrast effect adds Mica's slight lift in
 # saturation. KWin's noise would show as grain on the smooth gradient.
 [Effect-blur]
-BlurStrength=12
+BlurStrength=6
 NoiseStrength=0
 
 # The Wild OS window switcher, with a plain dim behind it instead of KWin
@@ -70,16 +70,16 @@ HighlightWindows=false
 # from 94% as a window arrives and a slight shrink to 96% as it goes, in
 # 200 ms (UI.Style.motionNormal). KWin's own 80% reads as a zoom.
 [Effect-scale]
-Duration=200
-InScale=0.94
-OutScale=0.96
+Duration=140
+InScale=0.96
+OutScale=0.97
 
 # Start, the flyouts and the volume pill rise from the taskbar on KWin's
 # sliding pop-ups. They arrive in 200 ms and leave a little quicker, as
 # Windows flyouts do.
 [Effect-slidingpopups]
-SlideInTime=200
-SlideOutTime=150
+SlideInTime=140
+SlideOutTime=110
 
 # Older (X11) apps may not see what is typed into other apps unless the
 # person allows it in Settings > Apps > Old app compatibility. KWin's own
