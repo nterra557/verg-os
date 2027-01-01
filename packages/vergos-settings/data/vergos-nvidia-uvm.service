@@ -1,0 +1,16 @@
+[Unit]
+Description=Load the part of NVIDIA's driver that Vulkan and CUDA need
+# NVIDIA's libraries load it by running nvidia-modprobe, which has no setuid
+# on VERGOS. The newest drivers come with a udev rule that does it; the 580
+# series for older cards does not, and Vulkan then fails in every app (#779).
+ConditionPathExists=/usr/bin/nvidia-modprobe
+ConditionPathExists=/sys/module/nvidia
+ConditionPathExists=!/dev/nvidia-uvm
+After=vergos-nvidia-drm.service vergos-nvidia-kernel-check.service vergos-graphics-driver-fallback.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/nvidia-modprobe -u -c 0
+
+[Install]
+WantedBy=multi-user.target

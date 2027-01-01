@@ -1,0 +1,101 @@
+vergos-protect (0.2.0) trixie; urgency=medium
+
+  * Encryption can be turned on after installing: a password and a recovery
+    key are made in Settings, the next start begins it, and the rest of the
+    disk is encrypted in the background while the PC is used.
+  * Until it is done the disk counts as not encrypted, and the PC neither
+    hibernates nor sleeps with the disk's key wiped. The work pauses while
+    the PC sleeps.
+  * Built for each processor: the step at start-up is a small C program.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 31 Dec 2026 15:20:00 +0000
+
+vergos-protect (0.1.10) trixie; urgency=medium
+
+  * No failed service at every start where the disk isn't encrypted (#792).
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 31 Dec 2026 21:30:00 +0000
+
+vergos-protect (0.1.9) trixie; urgency=medium
+
+  * The disk can open without a password on a PC that shows the start-up
+    manager at every start (#865).
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 31 Dec 2026 14:50:00 +0000
+
+vergos-protect (0.1.8) trixie; urgency=medium
+
+  * A start-up PIN is kept while the disk opens without a password, and
+    works again when that is turned off.
+  * A PIN can be set while the disk opens without a password.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 31 Dec 2026 13:25:00 +0000
+
+vergos-protect (0.1.7) trixie; urgency=medium
+
+  * Opening the disk without a password says which sign-in setting is in the
+    way, instead of asking for a password first.
+  * Opening the disk without a password can be turned on. Its start-up image
+    was never built, because the service couldn't see the kernel's modules.
+    A PIN and a YubiKey now reach the start-up image straight away too.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 31 Dec 2026 12:30:00 +0000
+
+vergos-protect (0.1.6) trixie; urgency=medium
+
+  * A PC whose disk isn't encrypted no longer wakes from sleep to wipe a key
+    it doesn't have (#866).
+  * Open without a password: the log says what about the start couldn't be
+    checked (#865).
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 31 Dec 2026 11:34:05 +0000
+
+vergos-protect (0.1.5) trixie; urgency=medium
+
+  * The TPM can open the disk with nothing typed, for people who ask for it.
+    The key is tied to Secure Boot, the loader, the kernel, its options and
+    the start-up image, sealed again after each update, and the chip is shut
+    as soon as the disk is open (discussion 708).
+
+ -- VERGOS Developers <dev@vergos.example>  Wed, 30 Dec 2026 12:20:00 +0000
+
+vergos-protect (0.1.4) trixie; urgency=medium
+
+  * Lockdown and cold sleep only hibernate on a PC that can. On any other,
+    the disk's key is wiped from memory instead, where before the PC could
+    stay on with the key still in it (#644).
+
+ -- VERGOS Developers <dev@vergos.example>  Sun, 27 Dec 2026 21:59:31 +0000
+
+vergos-protect (0.1.3) trixie; urgency=medium
+
+  * After a lockdown, only the lockdown password or the recovery key opens
+    the disk, at waking and at start-up, until the lockdown password is
+    typed: the PIN, a YubiKey and the disk password wait until then.
+
+ -- VERGOS Developers <dev@vergos.example>  Mon, 30 Nov 2026 15:06:35 +0000
+
+vergos-protect (0.1.2) trixie; urgency=medium
+
+  * Sleeping with the key wiped no longer hangs on PCs whose drivers load
+    firmware: it is read into memory before the disk is locked, as the
+    kernel reads it again on the way to sleep.
+
+ -- VERGOS Developers <dev@vergos.example>  Mon, 30 Nov 2026 14:47:14 +0000
+
+vergos-protect (0.1.1) trixie; urgency=medium
+
+  * Sleeping with the key wiped no longer hangs with a black screen: the
+    kernel no longer tries to write to the locked disk before it sleeps.
+  * The lockdown password can't be the same as a sign-in password, the disk
+    password or the recovery key.
+
+ -- VERGOS Developers <dev@vergos.example>  Mon, 30 Nov 2026 13:52:48 +0000
+
+vergos-protect (0.1.0) trixie; urgency=medium
+
+  * Protect this PC: disk unlock with TPM plus PIN or a YubiKey plus PIN,
+    recovery key check and replacement, Lockdown and sleep that turns
+    cold, with the disk's key wiped from memory.
+
+ -- VERGOS Developers <dev@vergos.example>  Mon, 30 Nov 2026 12:00:00 +0000

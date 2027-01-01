@@ -1,30 +1,30 @@
 # VERGOS
 
-VERGOS is a GPL-3.0-or-later desktop based on [Wild OS](https://github.com/wildorigins/wildos) by Wild Origins. The rest of this file is the upstream Wild OS documentation. Distro identity on the image is VERGOS: os-release, installer, boot menu and About this PC. Build steps for this fork are in [docs/BUILDING-VERGOS.md](docs/BUILDING-VERGOS.md).
+VERGOS is a GPL-3.0-or-later Linux desktop. Distro identity on the image is VERGOS: os-release, installer, boot menu and About this PC. Build steps are in [docs/BUILDING-VERGOS.md](docs/BUILDING-VERGOS.md). Updates are documented in [docs/UPDATES-VERGOS.md](docs/UPDATES-VERGOS.md).
 
 <div align="center">
 
-<a href="https://wildos.io">
-  <img alt="Wild OS. A free operating system for your PC and your phone. Files and the Start menu on the desktop." src="docs/assets/banner.webp" width="100%">
+<a href="https://vergos.example">
+  <img alt="VERGOS. A free operating system for your PC and your phone. Files and the Start menu on the desktop." src="docs/assets/banner.webp" width="100%">
 </a>
 
 ### A free, private Linux desktop laid out like Windows, with real Windows apps when you need them.
 
-**[Website](https://wildos.io)** · **[Watch the film](https://www.youtube.com/watch?v=rSHQM93AHvI)** · **[Features](https://wildos.io/features/)** · **[Windows mode](https://wildos.io/windows-mode/)** · **[Benchmarks](https://wildos.io/benchmarks/)** · **[Help](https://help.wildos.io/)** · **[Discord](https://discord.gg/N58PBYKJDv)** · **[Download](https://wildos.io/download/)**
+**[Website](https://vergos.example)** · **[Watch the film](https://www.youtube.com/watch?v=rSHQM93AHvI)** · **[Features](https://vergos.example/features/)** · **[Windows mode](https://vergos.example/windows-mode/)** · **[Benchmarks](https://vergos.example/benchmarks/)** · **[Help](https://help.vergos.example/)** · **[Discord](https://discord.gg/N58PBYKJDv)** · **[Download](https://vergos.example/download/)**
 
-[![Release](https://img.shields.io/github/v/release/wildorigins/wildos?include_prereleases&label=release&style=flat-square)](https://github.com/wildorigins/wildos/releases)
+[![Release](https://img.shields.io/github/v/release/vergos/vergos?include_prereleases&label=release&style=flat-square)](https://github.com/vergos/vergos/releases)
 [![Licence](https://img.shields.io/badge/licence-GPL--3.0--or--later-3a56c4?style=flat-square)](LICENSE)
 [![Debian 13](https://img.shields.io/badge/base-Debian%2013-a80030?style=flat-square)](https://www.debian.org)
 [![KDE Plasma](https://img.shields.io/badge/engine-KDE%20Plasma%206-5a72c8?style=flat-square)](https://kde.org/plasma-desktop/)
 
 <a href="https://www.youtube.com/watch?v=rSHQM93AHvI">
-  <img alt="Watch the Wild OS film on YouTube, 46 seconds" src="docs/assets/film.webp" width="100%">
+  <img alt="Watch the VERGOS film on YouTube, 46 seconds" src="docs/assets/film.webp" width="100%">
 </a>
 
 </div>
 
 > [!IMPORTANT]
-> Wild OS is young and moving fast. [Download the latest release](https://wildos.io/download/), and back up anything that matters before you install.
+> VERGOS is young and moving fast. [Download the latest release](https://vergos.example/download/), and back up anything that matters before you install.
 
 ## Two ways to use it
 
@@ -43,35 +43,35 @@ Most people need the first. The second is there for the day you can't avoid a Wi
 
 <img src="docs/assets/scenes/desktop.webp" alt="Files and quick settings in a light theme" width="100%">
 
-Start menu in the corner, taskbar along the bottom, windows that snap to the side, and [the shortcuts you already know](https://help.wildos.io/using/windows-and-snapping/).
+Start menu in the corner, taskbar along the bottom, windows that snap to the side, and [the shortcuts you already know](https://help.vergos.example/using/windows-and-snapping/).
 
 - The taskbar comes in three sizes and sits at the bottom, left or right.
-- [Six themes](https://help.wildos.io/using/appearance/), light and dark, with your own accent and folder colours.
+- [Six themes](https://help.vergos.example/using/appearance/), light and dark, with your own accent and folder colours.
 - The apps come in 43 languages, with a screen reader, on-screen keyboard and high contrast.
 
 ### Windows programs in their own windows
 
 <img src="docs/assets/scenes/windows-mode.webp" alt="Windows mode in Settings, with its status panel showing Word and Excel open" width="100%">
 
-[Windows mode](https://wildos.io/windows-mode/) runs a real copy of Windows 11 Pro out of sight. Each program gets its own window, its own taskbar icon and its place in Alt+Tab. Wild OS does not use Wine.
+[Windows mode](https://vergos.example/windows-mode/) runs a real copy of Windows 11 Pro out of sight. Each program gets its own window, its own taskbar icon and its place in Alt+Tab. VERGOS does not use Wine.
 
-- It [pauses a minute after you close the last program](https://help.wildos.io/windows-mode/everyday-use/) and uses no processor time while paused.
+- It [pauses a minute after you close the last program](https://help.vergos.example/windows-mode/everyday-use/) and uses no processor time while paused.
 - Windows only sees the folders and drives you share, and only goes online if you let it.
-- Windows apps can print, use your camera and microphone, take a USB device that only has Windows drivers, and get [real graphics hardware](https://help.wildos.io/windows-mode/graphics/): a slice of Intel's built-in graphics, or a whole spare graphics card.
+- Windows apps can print, use your camera and microphone, take a USB device that only has Windows drivers, and get [real graphics hardware](https://help.vergos.example/windows-mode/graphics/): a slice of Intel's built-in graphics, or a whole spare graphics card.
 
 ### Opens Word, Excel and PowerPoint files
 
 <img src="docs/assets/scenes/office.webp" alt="Tables, Write and Slides" width="100%">
 
-Write, Tables and Slides come installed, and open and save Office files. [Mail and Calendar, Files, PDF, Capture, Notes, Music, Videos, Voice, Archive, Backup and Remote](https://wildos.io/apps/) are there from the start too, with Brave and KeePassXC.
+Write, Tables and Slides come installed, and open and save Office files. [Mail and Calendar, Files, PDF, Capture, Notes, Music, Videos, Voice, Archive, Backup and Remote](https://vergos.example/apps/) are there from the start too, with Brave and KeePassXC.
 
 ### No account, no tracking
 
 <img src="docs/assets/scenes/privacy.webp" alt="Protect this PC in Settings, with the panel that shows what is using the microphone" width="100%">
 
-There is nothing to sign in to, and [no usage data or advertising ID](https://help.wildos.io/security/privacy/). That page lists everything Wild OS does connect to.
+There is nothing to sign in to, and [no usage data or advertising ID](https://help.vergos.example/security/privacy/). That page lists everything VERGOS does connect to.
 
-- [The disk is encrypted at install](https://help.wildos.io/security/how-wild-os-protects-you/), the firewall turns away incoming connections, new USB devices wait for your OK and updates are signed.
+- [The disk is encrypted at install](https://help.vergos.example/security/how-vergos-protects-you/), the firewall turns away incoming connections, new USB devices wait for your OK and updates are signed.
 - Protect this PC ties the disk to the chip in your PC, or to a YubiKey and a PIN. Sign in with a fingerprint.
 - A light on the taskbar shows when the microphone or camera is in use, and by which app.
 
@@ -79,13 +79,13 @@ There is nothing to sign in to, and [no usage data or advertising ID](https://he
 
 <img src="docs/assets/scenes/updates.webp" alt="The recovery screen offering the version that worked" width="100%">
 
-[A restore point is made before every update](https://help.wildos.io/troubleshooting/restore-points/). If Wild OS fails to start twice, the recovery screen offers the last version that worked, without touching your files. Updates go to a [Beta channel](https://help.wildos.io/updates/stable-and-beta/) first.
+[A restore point is made before every update](https://help.vergos.example/troubleshooting/restore-points/). If VERGOS fails to start twice, the recovery screen offers the last version that worked, without touching your files. Updates go to a [Beta channel](https://help.vergos.example/updates/stable-and-beta/) first.
 
 ### Plays your Steam games
 
 <img src="docs/assets/scenes/gaming.webp" alt="The Gaming page in Settings beside a Steam library, in the Overclock theme" width="100%">
 
-[Steam, Proton and the graphics driver](https://wildos.io/gaming/) are set up from one page in Settings. Windows games run through Proton, with mods, HDR and games kept on a Windows drive.
+[Steam, Proton and the graphics driver](https://vergos.example/gaming/) are set up from one page in Settings. Windows games run through Proton, with mods, HDR and games kept on a Windows drive.
 
 - Choose Debian's tested NVIDIA driver or NVIDIA's latest.
 - Settings checks the PC and gets it ready for games that use Easy Anti-Cheat.
@@ -101,30 +101,30 @@ Put a clock, weather, calendar, notifications and live readings for the processo
 
 <img src="docs/assets/scenes/ganger-cooler.webp" alt="The Ganger board and Cooler's screen page" width="100%">
 
-Two of our own, in the Store, each with its own repository. [Ganger](https://github.com/wildorigins/ganger) runs AI coding agents on your projects and holds every change until you have looked at it. [Cooler](https://github.com/wildorigins/cooler) puts faces, readings and your own pictures on an NZXT Kraken screen.
+Two of our own, in the Store, each with its own repository. [Ganger](https://github.com/vergos/ganger) runs AI coding agents on your projects and holds every change until you have looked at it. [Cooler](https://github.com/vergos/cooler) puts faces, readings and your own pictures on an NZXT Kraken screen.
 
 ### There is a phone version too
 
-<img src="docs/assets/scenes/mobile.webp" alt="Three Wild OS Mobile screens: the pulldown, Zignal and privacy settings" width="100%">
+<img src="docs/assets/scenes/mobile.webp" alt="Three VERGOS Mobile screens: the pulldown, Zignal and privacy settings" width="100%">
 
-[Wild OS Mobile](https://wildos.io/mobile/) is a Linux phone system with its own apps. It works on the OnePlus 6T and Pixel 6, and installs from a browser. Phone link, which is experimental, pairs the phone with a Wild OS PC without a cable and shows its battery, newest text and missed calls in a widget. An Android phone can do the same with the [Wild OS Link](https://wildos.io/android/) app, an early test version.
+[VERGOS Mobile](https://vergos.example/mobile/) is a Linux phone system with its own apps. It works on the OnePlus 6T and Pixel 6, and installs from a browser. Phone link, which is experimental, pairs the phone with a VERGOS PC without a cable and shows its battery, newest text and missed calls in a widget. An Android phone can do the same with the [VERGOS Link](https://vergos.example/android/) app, an early test version.
 
 ## How fast it is
 
 Six systems were installed fresh on one virtual machine and run through the same Phoronix Test Suite tests, three times each, on 15 and 16 November 2026.
 
-| | Wild OS | Ubuntu | CachyOS | Linux Mint | Zorin OS | Windows 11 |
+| | VERGOS | Ubuntu | CachyOS | Linux Mint | Zorin OS | Windows 11 |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Overall speed**, out of 100 | 92 | 92 | 90 | 89 | 88 | |
 | **Start-up to desktop**, seconds | 6.5 | 5.3 | 8.5 | 4.8 | 5.9 | 5.3 |
 
-Wild OS is slow at one thing. SQLite takes more than twice as long as on Ubuntu, because Wild OS checks every file it writes so that updates can be undone. Every result is on the [benchmarks page](https://wildos.io/benchmarks/), and the scripts and raw numbers are in [benchmarks/](benchmarks).
+VERGOS is slow at one thing. SQLite takes more than twice as long as on Ubuntu, because VERGOS checks every file it writes so that updates can be undone. Every result is on the [benchmarks page](https://vergos.example/benchmarks/), and the scripts and raw numbers are in [benchmarks/](benchmarks).
 
 ## How it compares
 
-Checked in November 2026. If something here is out of date, [open an issue](https://github.com/wildorigins/wildos/issues) and we'll fix it.
+Checked in November 2026. If something here is out of date, [open an issue](https://github.com/vergos/vergos/issues) and we'll fix it.
 
-| | Wild OS | Zorin OS 18 | CachyOS | Winux |
+| | VERGOS | Zorin OS 18 | CachyOS | Winux |
 | --- | --- | --- | --- | --- |
 | **Built on** | Debian 13 | Ubuntu 24.04 | Arch, rolling | Ubuntu 24.04 |
 | **Windows programs** | Real Windows 11 in a hidden virtual machine, set up for you | Wine | WinBoat, offered in the Welcome app | WinBoat, preinstalled |
@@ -133,7 +133,7 @@ Checked in November 2026. If something here is out of date, [open an issue](http
 
 ## How it's built
 
-Wild OS has three parts.
+VERGOS has three parts.
 
 | Part | What it does |
 | --- | --- |
@@ -141,19 +141,19 @@ Wild OS has three parts.
 | **The Wild desktop** | KDE Plasma 6 underneath, with the screens you use redesigned: Start, the taskbar, Settings, Files, the Store, edge widgets, the installer, first start and the system dialogs. |
 | **Windows mode** | A copy of Windows 11 Pro running out of sight, with each Windows program shown as its own window on your desktop. |
 
-On top sit our own apps: Write, Tables, Slides, Mail and Calendar, PDF, Capture, Notes, [Remote](https://github.com/wildorigins/remote), Music, Videos, Voice, Backup and Archive. [Ganger](https://github.com/wildorigins/ganger) and [Cooler](https://github.com/wildorigins/cooler) are in the Store and have their own repositories.
+On top sit our own apps: Write, Tables, Slides, Mail and Calendar, PDF, Capture, Notes, [Remote](https://github.com/vergos/remote), Music, Videos, Voice, Backup and Archive. [Ganger](https://github.com/vergos/ganger) and [Cooler](https://github.com/vergos/cooler) are in the Store and have their own repositories.
 
 ### Who makes it
 
-One person makes Wild OS, with AI assistance. Claude Code, Anthropic's AI coding tool, writes much of the code. That person designs the screens, decides what gets built and what ships, and tests it. Translations into other languages are made with AI too, and corrected when someone who speaks the language reports a mistake.
+One person makes VERGOS, with AI assistance. Claude Code, Anthropic's AI coding tool, writes much of the code. That person designs the screens, decides what gets built and what ships, and tests it. Translations into other languages are made with AI too, and corrected when someone who speaks the language reports a mistake.
 
 ### What comes from other projects
 
-Most of what runs on a Wild OS PC is other people's work. Wild OS installs it from their repositories, or rebuilds the Debian package with a small patch kept in [build/patches](build/patches).
+Most of what runs on a VERGOS PC is other people's work. VERGOS installs it from their repositories, or rebuilds the Debian package with a small patch kept in [build/patches](build/patches).
 
 - **[Debian 13](https://www.debian.org)**: the base system and most packages, with a newer Linux kernel and Mesa from Debian's backports.
 - **[Kicksecure](https://www.kicksecure.com)**: the security hardening packages. One of them, security-misc, is rebuilt with a fix to its emergency shutdown helper.
-- **[KDE Plasma 6](https://kde.org/plasma-desktop/)**: KWin, the desktop shell and KDE's frameworks, under Wild OS's own Start, taskbar, Settings and Files.
+- **[KDE Plasma 6](https://kde.org/plasma-desktop/)**: KWin, the desktop shell and KDE's frameworks, under VERGOS's own Start, taskbar, Settings and Files.
 - **[LibreOffice](https://www.libreoffice.org)**: the engine under Write, Tables and Slides, patched for their look.
 - **[Calamares](https://calamares.io)**: the installer.
 - **[Evolution Data Server](https://gitlab.gnome.org/GNOME/evolution-data-server)**: accounts, mail and calendars for Mail.
@@ -168,18 +168,18 @@ Most of what runs on a Wild OS PC is other people's work. Wild OS installs it fr
 1. Each screen is drawn on a design board first, and the code is built to match it.
 2. Changes are made on a branch and merged into main. Each commit's subject becomes a line in the update notes in **Settings > Updates**.
 3. Changes to start-up, disk encryption, the installer and Windows mode are tried in virtual machines first. Small fixes often go out without that and are checked on real PCs afterwards.
-4. Updates go to the [Beta channel](https://help.wildos.io/updates/stable-and-beta/) first and reach Stable later, usually once a day.
-5. Wild OS makes a [restore point](https://help.wildos.io/troubleshooting/restore-points/) before every update, so one that breaks something can be undone from the start-up menu.
+4. Updates go to the [Beta channel](https://help.vergos.example/updates/stable-and-beta/) first and reach Stable later, usually once a day.
+5. VERGOS makes a [restore point](https://help.vergos.example/troubleshooting/restore-points/) before every update, so one that breaks something can be undone from the start-up menu.
 6. Each release ISO is installed fresh in a virtual machine, with disk encryption on, before it goes out.
 
 ### What it has been tested on
 
 - The developer's own Dell XPS 13 9310 laptop, with Intel graphics and a Goodix fingerprint reader.
-- The developer's desktop PC, with an NVIDIA GeForce RTX 3090. Wild OS is now developed on it.
+- The developer's desktop PC, with an NVIDIA GeForce RTX 3090. VERGOS is now developed on it.
 - QEMU virtual machines, for installs, encrypted start-up, release ISOs and Windows mode.
-- Testers' PCs, reported in [GitHub issues](https://github.com/wildorigins/wildos/issues?q=is%3Aissue): Lenovo ThinkPad T460s, T14 Gen 1, T14 Gen 6 and X1 Carbon 7th gen, ASUS X510UQR and S510UQ (GeForce 940MX), HP 15s (Ryzen 3 5300U), HP EliteDesk 705 G5, LG Gram 2022, a Dell 7320, a 2012 MacBook Pro and a desktop with an AMD Radeon card. Most of those reports were problems. The issues show which are fixed and which are still open.
+- Testers' PCs, reported in [GitHub issues](https://github.com/vergos/vergos/issues?q=is%3Aissue): Lenovo ThinkPad T460s, T14 Gen 1, T14 Gen 6 and X1 Carbon 7th gen, ASUS X510UQR and S510UQ (GeForce 940MX), HP 15s (Ryzen 3 5300U), HP EliteDesk 705 G5, LG Gram 2022, a Dell 7320, a 2012 MacBook Pro and a desktop with an AMD Radeon card. Most of those reports were problems. The issues show which are fixed and which are still open.
 
-That is a small range of hardware. If Wild OS runs, or doesn't, on yours, [open an issue](https://github.com/wildorigins/wildos/issues) and say which model it is.
+That is a small range of hardware. If VERGOS runs, or doesn't, on yours, [open an issue](https://github.com/vergos/vergos/issues) and say which model it is.
 
 ## More screens
 
@@ -279,7 +279,7 @@ Most of these come from the design boards each screen is built to. Remote's are 
 Smaller things that work the way people coming from Windows and macOS expect.
 
 - **Taskbar previews.** Hover a taskbar app to see its windows, and hover a preview to peek at it.
-- **Snap assist.** Snap one window and Wild OS offers the rest to fill the other side.
+- **Snap assist.** Snap one window and VERGOS offers the rest to fill the other side.
 - **Quick Look.** Press Space on a file in Files to preview it without opening anything.
 - **End task from the taskbar.** Right-click a frozen app to close it for good, no Task Manager needed.
 - **Switch between windows of one app** with Super and the key above Tab.
@@ -291,12 +291,12 @@ Smaller things that work the way people coming from Windows and macOS expect.
 
 ## Windows mode
 
-Windows mode runs a real, licensed copy of Windows 11 Pro in a hidden virtual machine and shows each program as its own window, with its own taskbar icon, in Alt+Tab and snapping like everything else. Wild OS doesn't use Wine.
+Windows mode runs a real, licensed copy of Windows 11 Pro in a hidden virtual machine and shows each program as its own window, with its own taskbar icon, in Alt+Tab and snapping like everything else. VERGOS doesn't use Wine.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/windows-mode-flow-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/windows-mode-flow-light.svg">
-  <img alt="How Wild OS handles a Windows program: wild-run sends most programs to Windows mode, which shows them as normal windows on your desktop; programs with a Linux version, like Zoom, Slack and Steam, install that from the Store; games with kernel anti-cheat aren't supported, and Wild OS says so." src="docs/assets/windows-mode-flow-light.svg" width="100%">
+  <img alt="How VERGOS handles a Windows program: wild-run sends most programs to Windows mode, which shows them as normal windows on your desktop; programs with a Linux version, like Zoom, Slack and Steam, install that from the Store; games with kernel anti-cheat aren't supported, and VERGOS says so." src="docs/assets/windows-mode-flow-light.svg" width="100%">
 </picture>
 
 - A minute after you close your last Windows app, Windows mode pauses and uses no processor time. On battery or short of memory it saves itself to disk instead, and you can save it from the taskbar any time.
@@ -311,23 +311,23 @@ Each of these is a choice in **Settings > Windows apps > Windows mode**.
 
 | What | How it works |
 | --- | --- |
-| **A slice of the graphics** (GPU slicing) | Intel's built-in graphics on newer processors can be split into hardware-separated slices (SR-IOV). Windows gets one and Wild OS keeps drawing on the rest. On by default where it's known to be safe; 11th generation Intel (Tiger Lake, Rocket Lake) is left out because its slices aren't kept apart. |
-| **A whole graphics card** (GPU passthrough) | On a PC with two graphics devices, a card with no screen plugged in can be handed to Windows through VFIO. Windows uses the maker's driver; Wild OS can't use the card meanwhile. Needs the IOMMU on, the card in its own IOMMU group and 16 GB of memory. |
+| **A slice of the graphics** (GPU slicing) | Intel's built-in graphics on newer processors can be split into hardware-separated slices (SR-IOV). Windows gets one and VERGOS keeps drawing on the rest. On by default where it's known to be safe; 11th generation Intel (Tiger Lake, Rocket Lake) is left out because its slices aren't kept apart. |
+| **A whole graphics card** (GPU passthrough) | On a PC with two graphics devices, a card with no screen plugged in can be handed to Windows through VFIO. Windows uses the maker's driver; VERGOS can't use the card meanwhile. Needs the IOMMU on, the card in its own IOMMU group and 16 GB of memory. |
 | **USB devices** | A licence dongle, label printer or scanner with Windows-only drivers is handed to Windows, device by device, and comes back when switched off or when Windows stops. |
-| **Printers** | Every printer set up in Wild OS appears in Windows apps' print dialogs. |
+| **Printers** | Every printer set up in VERGOS appears in Windows apps' print dialogs. |
 | **Camera and microphone** | Reach Windows apps through the connection: ask each time, always or never. |
 
-While Windows holds graphics hardware it can't be saved to disk: it pauses in memory instead and shuts down with the PC. A device that faults is never used for Windows again on that PC. Graphics for Windows is for apps such as 3D, CAD and video tools, not games, which run better through Steam on Wild OS itself. More in the [help centre](https://help.wildos.io/windows-mode/graphics/).
+While Windows holds graphics hardware it can't be saved to disk: it pauses in memory instead and shuts down with the PC. A device that faults is never used for Windows again on that PC. Graphics for Windows is for apps such as 3D, CAD and video tools, not games, which run better through Steam on VERGOS itself. More in the [help centre](https://help.vergos.example/windows-mode/graphics/).
 
 ### What you need
 
 > [!NOTE]
-> Windows mode needs a **Windows 11 Pro** licence. Most PCs sold with Pro have the key stored in the firmware, and Wild OS finds and uses it. **Windows 11 Home isn't supported yet**, because the feature that shows programs as separate windows is only in Pro. We're working on our own way to support Home.
+> Windows mode needs a **Windows 11 Pro** licence. Most PCs sold with Pro have the key stored in the firmware, and VERGOS finds and uses it. **Windows 11 Home isn't supported yet**, because the feature that shows programs as separate windows is only in Pro. We're working on our own way to support Home.
 
 > [!IMPORTANT]
-> Windows mode is made for Wild OS installed on a physical PC, and we only recommend it there. Windows mode is a virtual machine itself, so with Wild OS inside VirtualBox, Hyper-V or VMware, Windows runs as a virtual machine inside another one. Processors only have hardware support for one level of virtualisation, so the two layers pass much of Windows' work between them in software: setup can take hours and Windows apps are very slow, however fast the PC. Setup warns when it finds itself in a virtual machine. Trying the rest of Wild OS in a virtual machine is fine.
+> Windows mode is made for VERGOS installed on a physical PC, and we only recommend it there. Windows mode is a virtual machine itself, so with VERGOS inside VirtualBox, Hyper-V or VMware, Windows runs as a virtual machine inside another one. Processors only have hardware support for one level of virtualisation, so the two layers pass much of Windows' work between them in software: setup can take hours and Windows apps are very slow, however fast the PC. Setup warns when it finds itself in a virtual machine. Trying the rest of VERGOS in a virtual machine is fine.
 
-Everything else in Wild OS works on any PC, with or without a Windows licence.
+Everything else in VERGOS works on any PC, with or without a Windows licence.
 
 ### Compatibility
 
@@ -338,13 +338,13 @@ Everything else in Wild OS works on any PC, with or without a Windows licence.
 | Business and accounts software | Works | Accounts packages, line-of-business and industry tools |
 | Everyday Windows programs | Works | Anything that installs from an .exe or .msi |
 | Video calls | Works | Zoom and Slack install their Linux versions, and Teams runs as its web app. Windows apps can use the camera and microphone too |
-| Printing | Works | Every printer set up in Wild OS |
+| Printing | Works | Every printer set up in VERGOS |
 | Windows games | Partly | Many run through Steam's Proton, without Windows mode |
 | Games with Easy Anti-Cheat | Partly | Settings gets the PC ready. The game's maker still has to allow Linux |
 | Games with kernel anti-cheat | No | Valorant and a few others refuse Linux and virtual machines |
 | USB devices with Windows-only drivers | Works | Dongles, label printers, scanners: hand the device to Windows in Settings |
 
-Tested something? [Open an issue](https://github.com/wildorigins/wildos/issues) so others know.
+Tested something? [Open an issue](https://github.com/vergos/vergos/issues) so others know.
 
 ## System requirements
 
@@ -354,33 +354,33 @@ Tested something? [Open an issue](https://github.com/wildorigins/wildos/issues) 
 | Memory | 4 GB | 16 GB, especially for Windows mode |
 | Storage | 40 GB | 128 GB SSD or more |
 | Firmware | UEFI or legacy BIOS | UEFI with Secure Boot |
-| Windows mode | Windows 11 Pro licence, virtualisation on, Wild OS installed on the PC itself (not in a virtual machine) | A PC sold with Windows 11 Pro |
+| Windows mode | Windows 11 Pro licence, virtualisation on, VERGOS installed on the PC itself (not in a virtual machine) | A PC sold with Windows 11 Pro |
 
 ## Try it
 
 > [!WARNING]
-> Wild OS is still in testing. Try it from the USB stick or in a virtual machine before installing over anything you care about. Windows mode needs Wild OS on the PC itself: in a virtual machine it is very slow.
+> VERGOS is still in testing. Try it from the USB stick or in a virtual machine before installing over anything you care about. Windows mode needs VERGOS on the PC itself: in a virtual machine it is very slow.
 
-1. **Download** the ISO from [wildos.io/download/iso](https://wildos.io/download/iso) and its checksums from [wildos.io/download/checksums](https://wildos.io/download/checksums). The checksums are signed with the Wild OS key in [packages/wildos-base/files/apt/wildos-updates-keyring.asc](packages/wildos-base/files/apt/wildos-updates-keyring.asc).
+1. **Download** the ISO from [vergos.example/download/iso](https://vergos.example/download/iso) and its checksums from [vergos.example/download/checksums](https://vergos.example/download/checksums). The checksums are signed with the VERGOS key in [packages/vergos-base/files/apt/vergos-updates-keyring.asc](packages/vergos-base/files/apt/vergos-updates-keyring.asc).
 2. **Verify** the download.
    ```sh
    sha256sum -c SHA256SUMS
    ```
 3. **Write it to a USB stick** (8 GB or larger) with [balenaEtcher](https://etcher.balena.io), [Rufus](https://rufus.ie) on Windows, or from Linux:
    ```sh
-   sudo dd if=wildos-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync
+   sudo dd if=vergos-amd64.iso of=/dev/sdX bs=4M status=progress oflag=sync
    ```
-4. **Start your PC from the stick.** It boots on UEFI, with Secure Boot on, and on legacy BIOS. Choose **Try Wild OS** to look around without touching your disk, or **Install Wild OS** to begin.
+4. **Start your PC from the stick.** It boots on UEFI, with Secure Boot on, and on legacy BIOS. Choose **Try VERGOS** to look around without touching your disk, or **Install VERGOS** to begin.
 
-The installer can put Wild OS alongside Windows, so you can choose which to start each time.
+The installer can put VERGOS alongside Windows, so you can choose which to start each time.
 
 ## Building from source
 
 You need Docker. On Windows that's Docker Desktop with the WSL 2 backend.
 
 ```sh
-git clone https://github.com/wildorigins/wildos.git
-cd wildos
+git clone https://github.com/vergos/vergos.git
+cd vergos
 ./build-iso.sh        # Linux or macOS
 .\build-iso.ps1       # Windows PowerShell
 ```
@@ -392,7 +392,7 @@ The ISO is written to `out/`. The first build downloads about 3 GB of packages; 
 | Path | What's in it |
 | --- | --- |
 | `build/` | Image build: builder container, package list, chroot hooks, boot menu, patches to upstream packages |
-| `packages/` | Wild OS's own Debian packages: base system, desktop and shell, Settings, Files, Store, edge widgets (`wildos-edgewidgets`), Mail and Calendar (`wildos-mail`), Write, Tables and Slides (sharing `wildos-office`), [Remote](https://github.com/wildorigins/remote) (`wildos-remote`), PDF (`wildos-pdf`), Capture (`wildos-capture`), Notes (`wildos-notes`), Messages (`wildos-messages`), Music (`wildos-music`), Videos (`wildos-videos`), Archive (`wildos-archive`), Voice (`wildos-voice`), Camera (`wildos-camera`), Backup (`wildos-backup`), Report a problem (`wildos-report`), Terminal, Task Manager, Protect this PC (`wildos-protect`), Phone link (`wildos-link`), [Cooler](https://github.com/wildorigins/cooler) (`wildos-cooler`), Games (`wildos-games`), lighting, welcome, installer, recovery and Windows mode (`wildos-winmode`) |
+| `packages/` | VERGOS's own Debian packages: base system, desktop and shell, Settings, Files, Store, edge widgets (`vergos-edgewidgets`), Mail and Calendar (`vergos-mail`), Write, Tables and Slides (sharing `vergos-office`), [Remote](https://github.com/vergos/remote) (`vergos-remote`), PDF (`vergos-pdf`), Capture (`vergos-capture`), Notes (`vergos-notes`), Messages (`vergos-messages`), Music (`vergos-music`), Videos (`vergos-videos`), Archive (`vergos-archive`), Voice (`vergos-voice`), Camera (`vergos-camera`), Backup (`vergos-backup`), Report a problem (`vergos-report`), Terminal, Task Manager, Protect this PC (`vergos-protect`), Phone link (`vergos-link`), [Cooler](https://github.com/vergos/cooler) (`vergos-cooler`), Games (`vergos-games`), lighting, welcome, installer, recovery and Windows mode (`vergos-winmode`) |
 | `benchmarks/` | The benchmark scripts and raw results |
 | `branding/` | Logo, glyphs and wallpaper |
 | `docs/assets/` | The images on this page |
@@ -404,7 +404,7 @@ The ISO is written to `out/`. The first build downloads about 3 GB of packages; 
 - [x] Signed update channel with stable and beta
 - [x] Windows mode for PCs with Windows 11 Pro, with pause, save to disk, restart and shut down
 - [x] Windows mode devices: printers, camera, microphone, USB devices, any folder or drive, and graphics (a slice of Intel's built-in graphics, or a whole spare card)
-- [x] Our own apps: Mail and Calendar, Write, Tables, Slides and [Remote](https://github.com/wildorigins/remote)
+- [x] Our own apps: Mail and Calendar, Write, Tables, Slides and [Remote](https://github.com/vergos/remote)
 - [x] More of our own apps: PDF, Capture, Notes, Music, Videos, Voice, Archive and Backup
 - [x] Restore points before updates, and a recovery screen that offers the last working version
 - [x] Problem reports you read before you send
@@ -417,41 +417,41 @@ The ISO is written to `out/`. The first build downloads about 3 GB of packages; 
 - [x] Widgets along the edges of the screen, and docked windows
 - [x] Taskbar previews, snap assist, Quick Look and the rest of the little things
 - [x] Windows started ahead of time after you sign in, so the first Windows program opens quickly
-- [x] Phone link with Wild OS Mobile (experimental)
+- [x] Phone link with VERGOS Mobile (experimental)
 - [ ] **Now:** Testing and fixes on real hardware
 - [ ] **Later:** Windows 11 Home support and device passthrough
 
 ## Contributing
 
-Help is welcome, and so are reports of how Wild OS runs on your hardware.
+Help is welcome, and so are reports of how VERGOS runs on your hardware.
 
-- Ask questions, suggest ideas and show off your setup in [Discussions](https://github.com/wildorigins/wildos/discussions).
-- Report bugs and compatibility results through [Issues](https://github.com/wildorigins/wildos/issues).
-- Chat with other Wild OS users, share your setup and talk games on [Discord](https://discord.gg/N58PBYKJDv). Bugs aren't tracked or fixed there, so report them through Issues.
-- Found a security problem? Please don't open a public issue. [Report it privately](https://github.com/wildorigins/wildos/security/advisories/new) instead.
+- Ask questions, suggest ideas and show off your setup in [Discussions](https://github.com/vergos/vergos/discussions).
+- Report bugs and compatibility results through [Issues](https://github.com/vergos/vergos/issues).
+- Chat with other VERGOS users, share your setup and talk games on [Discord](https://discord.gg/N58PBYKJDv). Bugs aren't tracked or fixed there, so report them through Issues.
+- Found a security problem? Please don't open a public issue. [Report it privately](https://github.com/vergos/vergos/security/advisories/new) instead.
 
 ## Contributors
 
 **Code and translations:** [stevedat](https://github.com/stevedat), [falcones2401](https://github.com/falcones2401), [scorpion81](https://github.com/scorpion81), [suiang](https://github.com/suiang), [Omidos](https://github.com/Omidos), [6y6oH](https://github.com/6y6oH)
 
-**Community:** [Coal-public](https://github.com/Coal-public), who runs the Wild OS [Discord](https://discord.gg/N58PBYKJDv)
+**Community:** [Coal-public](https://github.com/Coal-public), who runs the VERGOS [Discord](https://discord.gg/N58PBYKJDv)
 
 **Testing and reports:** [tonystorcke](https://github.com/tonystorcke), [stevenabeyta](https://github.com/stevenabeyta), [xela-ai](https://github.com/xela-ai), [deepakeeeeeey](https://github.com/deepakeeeeeey), [lightla](https://github.com/lightla), [gonewild8](https://github.com/gonewild8), [atenttai](https://github.com/atenttai), [falcones2401](https://github.com/falcones2401), [toilinh237](https://github.com/toilinh237), [luciamcardozo-lab](https://github.com/luciamcardozo-lab), [BartB25](https://github.com/BartB25), [PauloSlayer666](https://github.com/PauloSlayer666), [Fabioribeirodahora](https://github.com/Fabioribeirodahora), [jlwallen](https://github.com/jlwallen), [tiagomta](https://github.com/tiagomta), [Coal-public](https://github.com/Coal-public), [Noriju](https://github.com/Noriju), [phongleo1107](https://github.com/phongleo1107), [batmanzz-web](https://github.com/batmanzz-web), [czarneckijanusz23-tech](https://github.com/czarneckijanusz23-tech)
 
-Thank you to them, and to [everyone else who reported a problem](https://github.com/wildorigins/wildos/issues?q=is%3Aissue+is%3Aclosed). If you're listed here and would rather not be, say so in [Discussions](https://github.com/wildorigins/wildos/discussions) and your name comes off.
+Thank you to them, and to [everyone else who reported a problem](https://github.com/vergos/vergos/issues?q=is%3Aissue+is%3Aclosed). If you're listed here and would rather not be, say so in [Discussions](https://github.com/vergos/vergos/discussions) and your name comes off.
 
 ## Stars
 
-<a href="https://www.star-history.com/#wildorigins/wildos&Date">
+<a href="https://www.star-history.com/#vergos/vergos&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=wildorigins/wildos&type=Date&theme=dark">
-    <img alt="Wild OS's GitHub stars over time" src="https://api.star-history.com/svg?repos=wildorigins/wildos&type=Date" width="720">
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=vergos/vergos&type=Date&theme=dark">
+    <img alt="VERGOS's GitHub stars over time" src="https://api.star-history.com/svg?repos=vergos/vergos&type=Date" width="720">
   </picture>
 </a>
 
 ## Credits
 
-Wild OS stands on the work of [Kicksecure](https://www.kicksecure.com) and the [Whonix](https://www.whonix.org) project, whose security packages it installs from their repository, with one fix to security-misc's emergency shutdown helper. Wild OS is an independent project and is not affiliated with or endorsed by them; Kicksecure is a trademark of its owners. It is built on [Debian](https://www.debian.org), [KDE](https://kde.org), [Calamares](https://calamares.io), [LibreOffice](https://www.libreoffice.org), [QEMU and KVM](https://www.qemu.org), [libvirt](https://libvirt.org), [FreeRDP](https://www.freerdp.com), [Evolution Data Server](https://gitlab.gnome.org/GNOME/evolution-data-server), [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and [restic](https://restic.net). Thank you.
+VERGOS stands on the work of [Kicksecure](https://www.kicksecure.com) and the [Whonix](https://www.whonix.org) project, whose security packages it installs from their repository, with one fix to security-misc's emergency shutdown helper. VERGOS is an independent project and is not affiliated with or endorsed by them; Kicksecure is a trademark of its owners. It is built on [Debian](https://www.debian.org), [KDE](https://kde.org), [Calamares](https://calamares.io), [LibreOffice](https://www.libreoffice.org), [QEMU and KVM](https://www.qemu.org), [libvirt](https://libvirt.org), [FreeRDP](https://www.freerdp.com), [Evolution Data Server](https://gitlab.gnome.org/GNOME/evolution-data-server), [whisper.cpp](https://github.com/ggml-org/whisper.cpp) and [restic](https://restic.net). Thank you.
 
 Terminal's predictions look at your folder, packages, files and Git branches the way [AnduinOS](https://www.anduinos.com)'s [bash-guess-command](https://github.com/AiursoftWeb/AnduinOS-Packages/tree/master/anduinos-bash-guess-command) does, and use its list of popular packages, with the kind permission of Anduin, who makes it.
 
@@ -459,6 +459,6 @@ The default wallpaper is a photograph by Quang Nguyen Vinh. Artwork credits and 
 
 ## Licence
 
-Wild OS's own code is licensed under the [GNU General Public License v3.0 or later](LICENSE). Packages from Debian, Kicksecure and other upstreams keep their own licences.
+VERGOS's own code is licensed under the [GNU General Public License v3.0 or later](LICENSE). Packages from Debian, Kicksecure and other upstreams keep their own licences.
 
-<sub>A Wild Origins project. Wild OS is not affiliated with Microsoft. Windows mode needs your own Windows licence, and Windows itself isn't included in Wild OS. Windows and Microsoft 365 are trademarks of Microsoft Corporation.</sub>
+<sub>A VERGOS project. VERGOS is not affiliated with Microsoft. Windows mode needs your own Windows licence, and Windows itself isn't included in VERGOS. Windows and Microsoft 365 are trademarks of Microsoft Corporation.</sub>

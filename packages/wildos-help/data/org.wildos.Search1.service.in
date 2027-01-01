@@ -1,4 +1,0 @@
-[D-BUS Service]
-Name=org.wildos.Search1
-Exec=@CMAKE_INSTALL_PREFIX@/libexec/wildos/wildos-search
-SystemdService=wildos-search.service

@@ -1,0 +1,44 @@
+vergos-messages-signal (0.1.6) trixie; urgency=medium
+
+  * A person's or a group's new photo shows in Signal chats. The first one
+    was kept for good.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 31 Dec 2026 10:23:39 +0000
+
+vergos-messages-signal (0.1.5) trixie; urgency=medium
+
+  * People's profile photos show in Signal chats.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 31 Dec 2026 02:30:00 +0000
+
+vergos-messages-signal (0.1.4) trixie; urgency=medium
+
+  * A picture the phone answers about without sending is said to be lost.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 31 Dec 2026 01:30:00 +0000
+
+vergos-messages-signal (0.1.3) trixie; urgency=medium
+
+  * Older pictures come from your phone as you look at them.
+  * Archived chats stay archived when you connect Signal.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 31 Dec 2026 00:30:00 +0000
+
+vergos-messages-signal (0.1.2) trixie; urgency=medium
+
+  * Signal brings your older chats over from your phone when you connect it.
+
+ -- VERGOS Developers <dev@vergos.example>  Wed, 30 Dec 2026 23:40:00 +0000
+
+vergos-messages-signal (0.1.1) trixie; urgency=medium
+
+  * Profile pictures, replies, reactions, editing, deleting for everyone,
+    voice messages, and who is writing.
+
+ -- VERGOS Developers <dev@vergos.example>  Wed, 30 Dec 2026 22:30:00 +0000
+
+vergos-messages-signal (0.1.0) trixie; urgency=medium
+
+  * Signal chats in Messages.
+
+ -- VERGOS Developers <dev@vergos.example>  Wed, 30 Dec 2026 19:00:00 +0000

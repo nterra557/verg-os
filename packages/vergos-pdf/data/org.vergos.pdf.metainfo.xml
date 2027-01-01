@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.vergos.pdf</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Reader</name>
+  <summary>Read books, comics and documents, and sign PDFs</summary>
+  <description>
+    <p>
+      Reader keeps your books, comics and documents on one shelf and takes
+      you back to where you left off. Books flow to fit the window, with the
+      text size, lettering and paper you like, bookmarks and read aloud.
+      Comics show one page or two, from the left or the right.
+    </p>
+    <p>
+      In a PDF you can highlight text, draw and type on pages, fill in forms
+      and sign them. It also opens EPUB, FB2, Kindle books without copy
+      protection, CBZ, CBR, DjVu, XPS, TIFF and PostScript files.
+    </p>
+    <p>
+      Signatures are drawn, typed or made from a picture, and kept in your
+      keyring on this PC. Save a signed copy writes a new file and leaves the
+      original as it was.
+    </p>
+  </description>
+  <launchable type="desktop-id">org.vergos.pdf.desktop</launchable>
+  <icon type="stock">vergos-pdf</icon>
+  <categories>
+    <category>Office</category>
+    <category>Viewer</category>
+  </categories>
+  <provides>
+    <binary>vergos-pdf</binary>
+    <mediatype>application/pdf</mediatype>
+    <mediatype>application/x-gzpdf</mediatype>
+    <mediatype>application/x-bzpdf</mediatype>
+    <mediatype>application/epub+zip</mediatype>
+    <mediatype>application/x-fictionbook+xml</mediatype>
+    <mediatype>application/x-zip-compressed-fb2</mediatype>
+    <mediatype>application/x-mobipocket-ebook</mediatype>
+    <mediatype>application/vnd.amazon.mobi8-ebook</mediatype>
+    <mediatype>application/x-cbz</mediatype>
+    <mediatype>application/x-cbr</mediatype>
+    <mediatype>application/x-cb7</mediatype>
+    <mediatype>application/x-cbt</mediatype>
+    <mediatype>application/vnd.comicbook+zip</mediatype>
+    <mediatype>application/vnd.comicbook-rar</mediatype>
+    <mediatype>image/vnd.djvu</mediatype>
+    <mediatype>image/vnd.djvu+multipage</mediatype>
+    <mediatype>application/oxps</mediatype>
+    <mediatype>application/vnd.ms-xpsdocument</mediatype>
+    <mediatype>application/postscript</mediatype>
+    <mediatype>application/x-gzpostscript</mediatype>
+    <mediatype>application/x-bzpostscript</mediatype>
+    <mediatype>image/x-eps</mediatype>
+    <mediatype>image/x-gzeps</mediatype>
+    <mediatype>image/x-bzeps</mediatype>
+    <mediatype>image/tiff</mediatype>
+    <mediatype>application/x-dvi</mediatype>
+    <mediatype>application/x-gzdvi</mediatype>
+    <mediatype>application/x-bzdvi</mediatype>
+  </provides>
+  <pkgname>vergos-pdf</pkgname>
+  <url type="homepage">https://vergos.example</url>
+  <developer id="io.vergos">
+    <name>VERGOS</name>
+  </developer>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Fill in and sign a form</caption>
+      <image type="source" width="2079" height="1206">https://deb.vergos.example/screenshots/org.vergos.pdf/1-93f4cb72.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The same form in the dark theme</caption>
+      <image type="source" width="2079" height="1206">https://deb.vergos.example/screenshots/org.vergos.pdf/2-27b4e0d2.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.2.0" date="2026-12-31"/>
+    <release version="0.1.0" date="2026-11-11"/>
+  </releases>
+</component>

@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.vergos.WindowsMode1
+Exec=/usr/bin/vergos-winmode agent
+SystemdService=vergos-winmode-agent.service

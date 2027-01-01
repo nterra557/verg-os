@@ -1,0 +1,14 @@
+[Unit]
+Description=VERGOS first boot setup helper
+
+[Service]
+Type=dbus
+BusName=org.vergos.Setup1
+ExecStart=/usr/libexec/vergos/vergos-setup-helper
+Environment=LANG=C.UTF-8
+PrivateTmp=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictRealtime=yes
+LockPersonality=yes

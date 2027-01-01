@@ -1,7 +1,7 @@
 # Fills the USB stick's package pool, which stays outside the image.
 #
 # Downloads the firmware-specific GRUB packages that the installer adds to the
-# target (see wildos-installer's install-bootloader-packages). They cannot be
+# target (see vergos-installer's install-bootloader-packages). They cannot be
 # in the image itself: grub-pc and grub-efi-amd64 conflict. Only packages not
 # already in the image are downloaded, so the pool stays small.
 for flavour in efi bios; do
@@ -20,10 +20,10 @@ apt-get install --yes --download-only --no-install-recommends \
 # that can't get online without it. In source form with Broadcom's closed
 # part beside it, exactly as Debian ships it; the module is built on the PC.
 # The driver that builds for this kernel is in Debian's development branch,
-# whose lists the bootstrap hasn't fetched: wildos-base's own source and pin
+# whose lists the bootstrap hasn't fetched: vergos-base's own source and pin
 # pick it here as they do on an installed PC.
 install -d /live-pool/wifi/partial
-apt-get update -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/wildos-nvidia.sources \
+apt-get update -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/vergos-nvidia.sources \
     -o Dir::Etc::sourceparts=/dev/null -o APT::Get::List-Cleanup=0
 kernel=$(basename "$(ls -1d /lib/modules/* | sort -V | tail -1)")
 apt-get install --yes --download-only --no-install-recommends \

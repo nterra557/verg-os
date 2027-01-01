@@ -3,7 +3,7 @@
 #
 # Writes:
 #   the private key to the path given (never commit this file)
-#   the public key to packages/wildos-base/files/apt/vergos-archive-keyring.asc
+#   the public key to packages/vergos-base/files/apt/vergos-archive-keyring.asc
 #
 #   tools/generate-vergos-signing-key.sh /secure/path/vergos-signing-key.asc
 #
@@ -39,7 +39,7 @@ Subkey-Length: 4096
 Subkey-Usage: sign
 Name-Real: VERGOS Updates
 Name-Email: updates@vergos.example
-Expire-Date: 0
+Expire-Date: 2y
 %no-protection
 %commit
 %echo done
@@ -48,10 +48,10 @@ EOF
 gpg --batch --generate-key "$workdir/params"
 gpg --armor --export-secret-keys "VERGOS Updates <updates@vergos.example>" > "$out"
 chmod 600 "$out"
-mkdir -p packages/wildos-base/files/apt
+mkdir -p packages/vergos-base/files/apt
 gpg --armor --export "VERGOS Updates <updates@vergos.example>" \
-    > packages/wildos-base/files/apt/vergos-archive-keyring.asc
+    > packages/vergos-base/files/apt/vergos-archive-keyring.asc
 
 echo "Private key written to $out (do not commit)."
-echo "Public key written to packages/wildos-base/files/apt/vergos-archive-keyring.asc"
+echo "Public key written to packages/vergos-base/files/apt/vergos-archive-keyring.asc"
 echo "Store the private key as the GitHub secret VERGOS_SIGNING_KEY."

@@ -1,0 +1,38 @@
+#!/bin/sh
+# Opens a page of the guides, for scripts, desktop files and UI.Help:
+#   open-help [article[#section] | page:<Settings page> | https://help.vergos.example/...]
+# Help shows it when it is installed. Without it the same page opens on
+# help.vergos.example, in the person's own language where the site has it: each
+# language has a folder of its own there, with English at the top.
+page=${1#https://help.vergos.example/}
+section=
+case $page in
+    *'#'*) section=${page#*#} page=${page%%#*} ;;
+esac
+page=${page%/}
+if [ -e /usr/share/applications/org.vergos.help.desktop ] && command -v vergos-help >/dev/null; then
+    case $page in
+        '') exec vergos-help ;;
+        page:*) exec vergos-help --topic "$page" ;;
+        *) exec vergos-help "$page${section:+#$section}" ;;
+    esac
+fi
+folder=
+for tag in $(printf '%s' "${LANGUAGE:-}" | tr ':' ' ') "${LC_ALL:-}" "${LC_MESSAGES:-}" "${LANG:-}"; do
+    tag=${tag%%.*}
+    tag=${tag%%@*}
+    case $tag in
+        pt_BR*) folder=pt-br ;;
+        zh_TW*|zh_HK*|zh_MO*) folder=zh-tw ;;
+        zh*) folder=zh-cn ;;
+        de*|fr*|es*|it*|pt*|nl*|pl*|cs*|sv*|ro*|hu*|el*|uk*|ru*|tr*|ja*|ko*|id*|vi*|hi*|ar*) folder=${tag%%_*} ;;
+        en*) ;;
+        *) continue ;;
+    esac
+    break
+done
+# The site has no page for each page of Settings.
+case $page in
+    page:*) page= section= ;;
+esac
+exec xdg-open "https://help.vergos.example/${folder:+$folder/}${page:+$page/}${section:+#$section}"

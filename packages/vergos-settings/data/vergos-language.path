@@ -1,0 +1,12 @@
+[Unit]
+Description=Notice when the sign-in screen has a new language
+ConditionKernelCommandLine=!vergos.mode=recovery
+ConditionKernelCommandLine=!vergos.snapshot
+
+# greeter-access writes who signed in or out here.
+[Path]
+PathChanged=/var/lib/sddm/.local/state/vergos/last-account
+Unit=vergos-language.service
+
+[Install]
+WantedBy=paths.target

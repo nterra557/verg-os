@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.vergos.Link
+Exec=/usr/libexec/vergos/vergos-link --type desktop
+SystemdService=vergos-link.service

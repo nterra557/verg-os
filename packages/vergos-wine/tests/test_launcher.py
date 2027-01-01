@@ -39,6 +39,35 @@ class LauncherTests(unittest.TestCase):
         self.assertIn("application/x-msi", text)
         self.assertIn("Exec=vergos-wine-run %f", text)
 
+    def test_config_uses_the_vergos_prefix(self):
+        text = (ROOT / "data" / "vergos-wine-config.desktop").read_text(encoding="utf-8")
+        self.assertIn("Exec=vergos-wine-config", text)
+        wrapper = (ROOT / "bin" / "vergos-wine-config").read_text(encoding="utf-8")
+        self.assertIn("vergos-wine/prefix", wrapper)
+
+    def test_refuses_without_confirmation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "Setup.exe"
+            path.write_bytes(b"MZ")
+            marker = Path(tmp) / "wine-ran"
+            fake = Path(tmp) / "wine"
+            fake.write_text(f"#!/bin/sh\necho ran > '{marker}'\n", encoding="utf-8")
+            fake.chmod(0o755)
+            env = os.environ.copy()
+            env.pop("VERGOS_WINE_YES", None)
+            env.pop("DISPLAY", None)
+            env.pop("WAYLAND_DISPLAY", None)
+            env["PATH"] = tmp + os.pathsep + env.get("PATH", "")
+            result = subprocess.run(
+                ["python3", str(LAUNCHER), str(path)],
+                env=env,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+            )
+            self.assertFalse(marker.exists(), result.stderr)
+            self.assertIn("refusing to open", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

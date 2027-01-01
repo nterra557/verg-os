@@ -1,0 +1,14 @@
+# Nothing here runs until a charge limit is chosen in Settings > System >
+# Power and battery. Simple rather than oneshot, so start-up never waits for
+# it, and wanted by the sleep targets because those are reached on waking.
+[Unit]
+Description=Keep the battery charge limit chosen in Settings
+ConditionPathExists=/var/lib/vergos/charge-limit
+After=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+
+[Service]
+Type=simple
+ExecStart=/usr/libexec/vergos/settings-charge-limit restore
+
+[Install]
+WantedBy=multi-user.target suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target

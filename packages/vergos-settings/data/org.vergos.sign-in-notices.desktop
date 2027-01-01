@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=VERGOS notices
+Comment=Tells you about changes VERGOS made while you were signed out
+Exec=/usr/libexec/vergos/sign-in-notices
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

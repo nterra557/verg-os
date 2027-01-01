@@ -1,0 +1,7 @@
+#!/bin/sh
+# Opens the page of a network that wants a sign-in first. Runs for
+# vergos-sign-in: links, which every "Open sign-in page" uses. vergos-network
+# answers with the address, and lets the page's own names be looked up.
+address=$(busctl --system --json=short call org.vergos.Network /org/vergos/Network org.vergos.Network OpenSignIn 2>/dev/null \
+    | sed -n 's/.*"data":\["\(http:[^"]*\)"\].*/\1/p')
+exec xdg-open "${address:-http://vergos.example/}"

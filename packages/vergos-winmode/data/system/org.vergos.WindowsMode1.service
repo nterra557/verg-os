@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=org.vergos.WindowsMode1
+Exec=/usr/libexec/vergos/winmoded
+User=root
+SystemdService=vergos-winmoded.service

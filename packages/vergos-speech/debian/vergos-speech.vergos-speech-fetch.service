@@ -1,0 +1,15 @@
+[Unit]
+Description=Download the Kokoro voices for VERGOS's speech
+Documentation=file:///usr/libexec/vergos/speech-fetch
+ConditionKernelCommandLine=!rd.live.image
+ConditionKernelCommandLine=!vergos.mode=recovery
+ConditionKernelCommandLine=!vergos.snapshot
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/vergos/speech-fetch
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=30min

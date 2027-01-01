@@ -1,0 +1,15 @@
+# Many fingerprint readers come back from sleep as a new USB device, and with
+# the screen locked usbguard holds new devices back until usb-lock lets the
+# built-in ones in. fprintd looks at the reader once, as it appears, can't
+# open it yet and leaves it out for good. So once a reader that was held back
+# is let in (its interfaces appear), fprintd looks again. It does nothing
+# when fprintd isn't running, as at start-up.
+#
+# ID_PERSIST=0 is what libfprint's hwdb sets for the readers it knows.
+SUBSYSTEM!="usb", GOTO="vergos_fingerprint_end"
+ACTION=="add", ENV{DEVTYPE}=="usb_device", ENV{ID_PERSIST}=="0", ATTR{authorized}=="0", ENV{VERGOS_READER_HELD}="1"
+# Being let in is a change of the device first, which would drop the mark.
+ACTION=="change", ENV{DEVTYPE}=="usb_device", IMPORT{db}="VERGOS_READER_HELD"
+ACTION=="add", ENV{DEVTYPE}=="usb_interface", ATTR{bInterfaceNumber}=="00", IMPORT{parent}="VERGOS_READER_HELD"
+ACTION=="add", ENV{DEVTYPE}=="usb_interface", ATTR{bInterfaceNumber}=="00", ENV{VERGOS_READER_HELD}=="1", RUN+="/usr/bin/systemctl --no-block try-restart fprintd.service"
+LABEL="vergos_fingerprint_end"

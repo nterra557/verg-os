@@ -4,7 +4,7 @@ Description: Show each word once, best match first, and type a clicked word
  marked it. A number typed on the second page picked from the first one, a
  word chosen with the arrows stayed chosen after another letter was typed,
  and every key press leaked its suggestions.
-Author: Wild OS Developers <dev@wildos.io>
+Author: VERGOS Developers <dev@vergos.example>
 Last-Update: 2026-12-22
 --- a/src/varnam_candidate.cpp
 +++ b/src/varnam_candidate.cpp

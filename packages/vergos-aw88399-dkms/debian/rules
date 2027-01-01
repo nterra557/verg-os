@@ -1,0 +1,34 @@
+#!/usr/bin/make -f
+
+VERSION := 7.3.8
+TARBALL := aw88399-$(VERSION).tar.gz
+SHA256 := 1f0503b39a30d9fa1e4fba5e34ada57d3af24bb89e329ee5285baf9adb4277fc
+SRC := build/aw88399-$(VERSION)
+DEST := debian/vergos-aw88399-dkms
+
+%:
+	dh $@
+
+# The files the driver needs from Debian's linux-source-7.3 7.3.8-1~bpo13+1,
+# under their own paths: wrong amplifier settings can damage
+# speakers, so nothing here is ours. dkms compiles them on the PC. The two
+# patches are the kernel's own later fixes (e18570e9cee3 and 1d4dae94d044):
+# without the first, the voltage reading the speaker protection works from is
+# set wrong on some amplifiers.
+override_dh_auto_configure:
+	echo "$(SHA256)  $(TARBALL)" | sha256sum -c -
+	rm -rf build && mkdir build
+	tar -xzf $(TARBALL) -C build
+	patch -d $(SRC) -p1 --no-backup-if-mismatch < debian/patches/vcalk-sign.patch
+	patch -d $(SRC) -p1 --no-backup-if-mismatch < debian/patches/crc-check.patch
+
+override_dh_auto_build:
+override_dh_auto_test:
+
+override_dh_auto_clean:
+	rm -rf build
+
+override_dh_auto_install:
+	mkdir -p $(DEST)/usr/src/aw88399-$(VERSION)
+	cp -r $(SRC)/sound debian/Kbuild $(DEST)/usr/src/aw88399-$(VERSION)/
+	sed 's/#VERSION#/$(VERSION)/' debian/dkms.conf > $(DEST)/usr/src/aw88399-$(VERSION)/dkms.conf

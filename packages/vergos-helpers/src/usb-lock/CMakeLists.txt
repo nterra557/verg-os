@@ -1,0 +1,5 @@
+qt_add_executable(vergos-usb-lock main.cpp)
+target_link_libraries(vergos-usb-lock PRIVATE Qt6::Core Qt6::DBus)
+target_compile_options(vergos-usb-lock PRIVATE -Wall -Wextra)
+target_compile_definitions(vergos-usb-lock PRIVATE QT_NO_CAST_FROM_ASCII)
+install(TARGETS vergos-usb-lock RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/vergos)

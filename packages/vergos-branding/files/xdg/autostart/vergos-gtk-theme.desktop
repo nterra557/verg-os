@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=VERGOS GTK theme
+Exec=/usr/libexec/vergos/gtk-theme
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

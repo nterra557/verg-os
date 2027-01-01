@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=VERGOS Brave theme
+Exec=/usr/libexec/vergos/brave-gtk-theme
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

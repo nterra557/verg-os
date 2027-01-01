@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Windows mode
+Comment=Opens a Windows shortcut in Windows mode
+Exec=vergos-winmode open %f
+Icon=vergos-windows-mode
+NoDisplay=true
+MimeType=application/x-ms-shortcut;

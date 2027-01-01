@@ -1,0 +1,2 @@
+usr/lib/systemd/user/vergos-game-launchers.path usr/lib/systemd/user/graphical-session.target.wants/vergos-game-launchers.path
+usr/lib/systemd/user/vergos-game-launchers.service usr/lib/systemd/user/graphical-session.target.wants/vergos-game-launchers.service

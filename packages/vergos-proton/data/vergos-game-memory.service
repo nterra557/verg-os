@@ -1,0 +1,11 @@
+[Unit]
+Description=Huge pages for apps while a game runs
+ConditionPathExists=/usr/libexec/vergos/memory-mode
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/usr/bin/touch /run/vergos-game-memory
+ExecStart=/usr/libexec/vergos/memory-mode
+ExecStopPost=-/usr/bin/unlink /run/vergos-game-memory
+ExecStopPost=/usr/libexec/vergos/memory-mode

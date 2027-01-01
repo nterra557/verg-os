@@ -1,0 +1,13 @@
+[Unit]
+Description=VERGOS live language from the start-up menu
+DefaultDependencies=no
+After=local-fs.target
+Before=display-manager.service sddm.service systemd-localed.service
+ConditionKernelCommandLine=vergos.lang
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/vergos-live/live-language
+
+[Install]
+WantedBy=multi-user.target

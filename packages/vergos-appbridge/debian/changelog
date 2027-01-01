@@ -1,0 +1,150 @@
+vergos-appbridge (0.1.19) trixie; urgency=medium
+
+  * The answer for Acrobat and Foxit names Reader.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 31 Dec 2026 20:00:00 +0000
+
+vergos-appbridge (0.1.18) trixie; urgency=medium
+
+  * The malware warning says Recycle Bin, as the rest of VERGOS does.
+  * The malware warning makes room for longer words: the box to tick wraps,
+    and Open it anyway goes under the buttons when they fill the line.
+  * The malware warning in 43 languages.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 31 Dec 2026 09:30:00 +0000
+
+vergos-appbridge (0.1.17) trixie; urgency=medium
+
+  * App packages (.msix, .appx and the bundles of them) are no longer
+    called damaged; the window shows their name and maker (#829).
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 31 Dec 2026 09:27:05 +0000
+
+vergos-appbridge (0.1.16) trixie; urgency=medium
+
+  * Programs, scripts, AppImages and Windows installers are compared with
+    known malware behind the window that already opens. Only a match shows
+    anything: a window that offers the trash first, and still opens the file
+    for anyone who means to.
+
+ -- VERGOS Developers <dev@vergos.example>  Wed, 30 Dec 2026 22:40:00 +0000
+
+vergos-appbridge (0.1.15) trixie; urgency=medium
+
+  * Signed Windows programs such as Rufus and Notepad++ show who made them
+    instead of Unknown publisher.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 25 Dec 2026 11:20:21 +0000
+
+vergos-appbridge (0.1.14) trixie; urgency=medium
+
+  * The newest strings are translated into all 43 languages.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 18 Dec 2026 14:51:36 +0000
+
+vergos-appbridge (0.1.13) trixie; urgency=medium
+
+  * Linux programs, scripts and installers (.sh and .run, such as GOG's
+    game installers) ask "Do you want to run this file?" first, with
+    where they came from, as Windows does. Scripts and installers then
+    run in Terminal, where their questions can be answered, and "Edit it
+    instead" opens a script in its editor. A drive or Home folder set not
+    to run programs is explained rather than worked round.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 18 Dec 2026 09:49:59 +0000
+
+vergos-appbridge (0.1.12) trixie; urgency=medium
+
+  * Installing an AppImage works like a Windows setup. Opening one
+    shows its name and icon with Install and Just run it once. Install
+    copies it to the Applications folder in Home and adds it to Start
+    and to Settings > Apps, where it uninstalls. Opening a newer version
+    of an installed app offers Update, which replaces the old copy.
+
+ -- VERGOS Developers <dev@vergos.example>  Wed, 16 Dec 2026 10:50:46 +0000
+
+vergos-appbridge (0.1.11) trixie; urgency=medium
+
+  * The "Install in Windows mode" prompt is tall enough for its buttons
+    again.
+
+ -- VERGOS Developers <dev@vergos.example>  Tue, 15 Dec 2026 18:29:01 +0000
+
+vergos-appbridge (0.1.10) trixie; urgency=medium
+
+  * The "Install in Windows mode" prompt floats on arranged desktops and
+    moves with Windows key + drag.
+
+ -- VERGOS Developers <dev@vergos.example>  Tue, 15 Dec 2026 17:07:43 +0000
+
+vergos-appbridge (0.1.9) trixie; urgency=medium
+
+  * The dialog's shadow is drawn directly instead of through two
+    screen-sized copies in graphics memory. It looks the same.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 10 Dec 2026 18:00:00 +0000
+
+vergos-appbridge (0.1.8) trixie; urgency=medium
+
+  * Opening a Windows program puts the main button first and Cancel
+    last, as Windows does.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 04 Dec 2026 18:00:00 +0000
+
+vergos-appbridge (0.1.7) trixie; urgency=medium
+
+  * Says Windows mode isn't set up only when that is so, not when the
+    check took too long.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 26 Nov 2026 12:59:16 +0000
+
+vergos-appbridge (0.1.6) trixie; urgency=medium
+
+  * "Install in Windows mode instead" can be chosen for apps that have a
+    VERGOS version, such as WhatsApp, when Windows mode is set up.
+
+ -- VERGOS Developers <dev@vergos.example>  Sun, 22 Nov 2026 16:50:00 +0000
+
+vergos-appbridge (0.1.5) trixie; urgency=medium
+
+  * Now also in Bengali, Bulgarian, Catalan, Croatian, Danish, Estonian,
+    Filipino, Finnish, Latvian, Lithuanian, Malay, Marathi, Norwegian,
+    Serbian, Slovak, Slovenian, Tamil, Telugu and Thai.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 20 Nov 2026 02:00:00 +0000
+
+vergos-appbridge (0.1.4) trixie; urgency=medium
+
+  * Now also in Arabic, Chinese (Simplified and Traditional), Czech, Greek,
+    Hindi, Hungarian, Indonesian, Japanese, Korean, Brazilian Portuguese,
+    Romanian, Russian, Swedish, Turkish, Ukrainian and Vietnamese.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 19 Nov 2026 20:00:00 +0000
+
+vergos-appbridge (0.1.3) trixie; urgency=medium
+
+  * Now also in Dutch, German, Spanish, Italian, Portuguese and Polish:
+    the display language chosen in Settings > Time and language applies
+    to this app.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 19 Nov 2026 14:00:00 +0000
+
+vergos-appbridge (0.1.2) trixie; urgency=medium
+
+  * Translatable, and in French: the display language chosen in
+    Settings > Time and language now applies to this app.
+
+ -- VERGOS Developers <dev@vergos.example>  Sun, 15 Nov 2026 00:15:00 +0000
+
+vergos-appbridge (0.1.1) trixie; urgency=medium
+
+  * Acrobat Reader and Foxit installers point to PDF, which VERGOS now
+    opens PDFs with.
+
+ -- VERGOS Developers <dev@vergos.example>  Wed, 11 Nov 2026 18:00:00 +0000
+
+vergos-appbridge (0.1.0) trixie; urgency=medium
+
+  * Initial release.
+
+ -- VERGOS Developers <dev@vergos.example>  Sat, 07 Nov 2026 12:00:00 +0000

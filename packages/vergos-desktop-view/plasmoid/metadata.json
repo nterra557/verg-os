@@ -1,0 +1,22 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "dev@vergos.example",
+                "Name": "VERGOS Developers"
+            }
+        ],
+        "Category": "Containments",
+        "Description": "The VERGOS desktop: icons, the right-click menu and the wallpaper",
+        "EnabledByDefault": true,
+        "Icon": "user-desktop",
+        "Id": "org.vergos.desktop",
+        "License": "GPL-2.0+",
+        "Name": "VERGOS desktop",
+        "Version": "0.1.0",
+        "Website": "https://vergos.example"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-ContainmentType": "Desktop"
+}

@@ -1,0 +1,54 @@
+Source: vergos-help
+Section: utils
+Priority: optional
+Maintainer: VERGOS Developers <dev@vergos.example>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake,
+ extra-cmake-modules,
+ pkgconf,
+ python3,
+ qt6-base-dev,
+ qt6-declarative-dev,
+ qt6-svg-dev,
+ qt6-tools-dev,
+ qt6-l10n-tools,
+ libkf6config-dev,
+ libkf6dbusaddons-dev,
+ libkf6windowsystem-dev,
+ libonnxruntime-dev,
+ libseccomp-dev,
+# The tests ask the service questions on a bus of their own.
+ dbus-daemon <!nocheck>,
+ python3-gi <!nocheck>,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: vergos-help
+Architecture: any
+Depends:
+ ${shlibs:Depends},
+ ${misc:Depends},
+ default-dbus-session-bus | dbus-session-bus,
+ vergos-ui (>= 0.1.134),
+ qt6-svg-plugins,
+ qml6-module-qtcore,
+ qml6-module-qtqml-workerscript,
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-effects,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-shapes,
+ qml6-module-qtquick-templates,
+ qml6-module-qtquick-window,
+# /usr/bin/vergos-help was a script there that opened the website.
+Breaks: vergos-report (<< 0.1.47)
+Replaces: vergos-report (<< 0.1.47)
+Description: VERGOS Help, and search that understands questions
+ Help has every guide on this PC, and works without internet.
+ The guides from help.vergos.example, in every language they are translated to,
+ and the service Start, Settings and Help ask when someone types a question.
+ It finds the Settings page or guide that means the same as what was asked,
+ with all-MiniLM-L6-v2, a small model that runs on the processor and only
+ compares meanings. It starts when it is asked, leaves after a minute of
+ quiet, can't open a network connection, and keeps no record of questions.

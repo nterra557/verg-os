@@ -1,15 +1,15 @@
 # VERGOS updates
 
-After installation, VERGOS updates itself from **its own** signed apt repository. It does not use Wild OS's update server (`deb.wildos.io`) or the Wild OS keyring. Debian 13 and Debian security sources stay in place.
+After installation, VERGOS updates itself from **its own** signed apt repository. It does not use the previous distribution's update server or keyring. Debian 13 and Debian security sources stay in place.
 
-The existing Wild OS background updater is kept: Settings > Updates, the automatic update timer, and the usual notification when updates are ready or a restart is needed.
+The existing VERGOS background updater is kept: Settings > Updates, the automatic update timer, and the usual notification when updates are ready or a restart is needed.
 
 ## The one place the repository URL lives
 
 Edit only this file:
 
 ```
-packages/wildos-base/files/apt/vergos-repo.url
+packages/vergos-base/files/apt/vergos-repo.url
 ```
 
 It currently contains the placeholder:
@@ -18,7 +18,7 @@ It currently contains the placeholder:
 https://packages.vergos.example/debian
 ```
 
-The real host will be a Cloudflare R2 bucket with a custom domain. After you change that one line, rebuild `wildos-base` (or the ISO). The package build writes `/etc/apt/sources.list.d/vergos.sources` and the apt pin from that URL.
+The real host will be a Cloudflare R2 bucket with a custom domain. After you change that one line, rebuild `vergos-base` (or the ISO). The package build writes `/etc/apt/sources.list.d/vergos.sources` and the apt pin from that URL.
 
 Settings, the Store, and the background updater read the host from the installed source file, so they follow the same URL.
 
@@ -28,10 +28,10 @@ Settings, the Store, and the background updater read the host from the installed
 | --- | --- |
 | `/etc/apt/sources.list.d/vergos.sources` | VERGOS packages, `Signed-By` the VERGOS keyring |
 | `/usr/share/keyrings/vergos-archive-keyring.asc` | Public key only |
-| `/etc/apt/preferences.d/vergos.pref` | VERGOS origin pinned at 1001; `deb.wildos.io` pinned to never install |
+| `/etc/apt/preferences.d/vergos.pref` | VERGOS origin pinned at 1001; the previous distribution origin pinned to never install |
 | Debian 13 / security sources | Unchanged |
 
-`wildos.sources`, `wildos-apps.sources`, and `wildos-updates-keyring.asc` are not installed.
+`vergos.sources`, `vergos-apps.sources`, and `vergos-updates-keyring.asc` are not installed.
 
 ## Generate the signing key
 
@@ -44,13 +44,13 @@ tools/generate-vergos-signing-key.sh "$HOME/.secrets/vergos-signing-key.asc"
 That writes:
 
 - the private key to the path you gave
-- the public key to `packages/wildos-base/files/apt/vergos-archive-keyring.asc`
+- the public key to `packages/vergos-base/files/apt/vergos-archive-keyring.asc`
 
 Commit only the public keyring. Put the private key in the GitHub Actions secret `VERGOS_SIGNING_KEY`.
 
 The repository currently ships a bootstrap public key so the image has a keyring to install. Generate your own pair with the script above, replace `vergos-archive-keyring.asc`, and use that private key as `VERGOS_SIGNING_KEY` before the first real publish. The bootstrap private key is not in the repository.
 
-If you replace the key later, generate a new pair, commit the new public keyring, update the secret, and publish a `wildos-base` update signed by the old key first so installed systems learn the new key.
+If you replace the key later, generate a new pair, commit the new public keyring, update the secret, and publish a `vergos-base` update signed by the old key first so installed systems learn the new key.
 
 ## GitHub Actions
 
@@ -60,7 +60,7 @@ If you replace the key later, generate a new pair, commit the new public keyring
 2. Creates apt metadata with reprepro and signs it with `VERGOS_SIGNING_KEY`.
 3. Uploads the repository to R2 with the S3 API.
 
-ISO checksum signing still accepts `WILDOS_UPDATES_KEY`. The same private key can be passed as `VERGOS_SIGNING_KEY`; the build treats either name as the update key.
+ISO checksum signing still accepts `VERGOS_UPDATES_KEY`. The same private key can be passed as `VERGOS_SIGNING_KEY`; the build treats either name as the update key.
 
 ## Secrets and infrastructure you must create
 
@@ -84,7 +84,7 @@ Until those exist, installed systems will look for the placeholder host and will
 ## Local publish
 
 ```sh
-WILDOS_ALL=1 ./build-iso.sh --packages
+VERGOS_ALL=1 ./build-iso.sh --packages
 VERGOS_SIGNING_KEY="$(cat "$HOME/.secrets/vergos-signing-key.asc")" \
   tools/publish-vergos-repo.sh out/debs /tmp/vergos-repo
 ```

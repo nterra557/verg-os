@@ -1,0 +1,111 @@
+vergos-link (0.1.12) trixie; urgency=medium
+
+  * Linked devices also find each other away from home, over your own
+    Tailscale or WireGuard VPN.
+  * Ganger on one PC can be used from a linked PC, and from a linked phone
+    once it is switched on there.
+  * A PC checks who it has reached before it shows its own key.
+  * A linked device's address is always kept the plain way, also when the
+    device was the one that called.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 31 Dec 2026 21:30:00 +0000
+
+vergos-link (0.1.11) trixie; urgency=medium
+
+  * The phone's notifications from a messenger that is connected in Messages
+    stay quiet, so nothing shows twice. Calls still ring.
+
+ -- VERGOS Developers <dev@vergos.example>  Wed, 30 Dec 2026 19:00:00 +0000
+
+vergos-link (0.1.10) trixie; urgency=medium
+
+  * Reads the phone's text conversations, sends texts and pictures through it
+    and says whether they were sent, for the new Messages app.
+  * Clicking a text's notification opens its conversation in Messages.
+  * Sign-in codes are found in every language VERGOS speaks.
+
+ -- VERGOS Developers <dev@vergos.example>  Wed, 30 Dec 2026 18:00:00 +0000
+
+vergos-link (0.1.9) trixie; urgency=medium
+
+  * A call answered from the PC on an Android phone says it is on the phone,
+    where the sound is.
+  * Copy code on a one-time code from your phone copies just the code, not the
+    whole message. It stays up for 30 seconds, and codes that arrive in any
+    other app's notification offer it too.
+  * Hang up stays on the computer after a call answered there connects.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 24 Dec 2026 15:20:46 +0000
+
+vergos-link (0.1.8) trixie; urgency=medium
+
+  * Shared clipboard works between linked devices: it asked a clipboard
+    service that VERGOS does not run. It now goes through the clipboard
+    panel, with clipboard history on or off. Copy on notifications from a
+    phone works too.
+  * Passwords, codes, files, pictures and texts over 512 KB stay on the PC.
+
+ -- VERGOS Developers <dev@vergos.example>  Tue, 22 Dec 2026 16:23:08 +0000
+
+vergos-link (0.1.7) trixie; urgency=medium
+
+  * Two PCs link when Link is pressed on both at the same moment. One that
+    did not answer can be tried again, and is said to be out of reach. Trying
+    again shows the PCs nearby.
+  * Looking for PCs leaves out Docker's and virtual machines' own networks.
+
+ -- VERGOS Developers <dev@vergos.example>  Tue, 22 Dec 2026 14:16:19 +0000
+
+vergos-link (0.1.6) trixie; urgency=medium
+
+  * Phone notifications, the phone in Files and the Share menu are in your
+    language.
+
+ -- VERGOS Developers <dev@vergos.example>  Tue, 22 Dec 2026 11:00:56 +0000
+
+vergos-link (0.1.5) trixie; urgency=medium
+
+  * Links two VERGOS PCs the way a phone links: find each other on a Home
+    network, confirm the same six-digit code. Shared clipboard with a
+    "Copied on" notice, files between linked devices, and files from
+    unlinked PCs nearby after you accept.
+  * Mirrored folders: a folder stays the same on your linked PCs, device
+    to device on Home networks, with both copies kept when both change.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 10 Dec 2026 17:35:20 +0000
+
+vergos-link (0.1.4) trixie; urgency=medium
+
+  * Plugging in a VERGOS phone no longer brings up "Wired connection 2"
+    failing with the network unavailable: the phone's USB network gets its
+    own profile that waits for the phone and never takes over the PC's
+    internet. Pairing over the cable finds the phone's network again.
+
+ -- VERGOS Developers <dev@vergos.example>  Wed, 02 Dec 2026 18:03:22 +0000
+
+vergos-link (0.1.3) trixie; urgency=medium
+
+  * The phone's signal and a small picture of its screen reach the Phone
+    widget.
+
+ -- VERGOS Developers <dev@vergos.example>  Wed, 02 Dec 2026 15:21:39 +0000
+
+vergos-link (0.1.2) trixie; urgency=medium
+
+  * Phone link no longer asks for the wallet password after signing in with
+    a fingerprint. Its keys are kept in files only you can read.
+
+ -- VERGOS Developers <dev@vergos.example>  Tue, 01 Dec 2026 17:10:26 +0000
+
+vergos-link (0.1.1) trixie; urgency=medium
+
+  * Pairing without a cable: the computer in pairing mode advertises over
+    Bluetooth LE and the phone finds it and connects over the network.
+
+ -- VERGOS Developers <dev@vergos.example>  Tue, 01 Dec 2026 16:30:00 +0000
+
+vergos-link (0.1.0) trixie; urgency=medium
+
+  * First version.
+
+ -- VERGOS Developers <dev@vergos.example>  Sat, 28 Nov 2026 16:38:46 +0000

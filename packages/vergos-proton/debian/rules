@@ -1,0 +1,51 @@
+#!/usr/bin/make -f
+
+# vergos-game-performance is Rust, built against Debian's own crates
+# (librust-*-dev in /usr/share/cargo/registry) so the build needs no network
+# and the crates get Debian's security updates. There is no Cargo.lock: cargo
+# picks the one version of each crate that Debian has.
+export CARGO_HOME = $(CURDIR)/debian/cargo-home
+export CARGO_TARGET_DIR = $(CURDIR)/debian/cargo-target
+JOBS = $(patsubst parallel=%,%,$(filter parallel=%,$(DEB_BUILD_OPTIONS)))
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	mkdir -p $(CARGO_HOME)
+	printf '[source.crates-io]\nreplace-with = "debian"\n\n[source.debian]\ndirectory = "/usr/share/cargo/registry"\n\n[net]\noffline = true\n' \
+		> $(CARGO_HOME)/config.toml
+
+override_dh_auto_build:
+	cargo build --release --manifest-path game-performance/Cargo.toml $(if $(JOBS),-j $(JOBS))
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	python3 -B tests/game_settings_test.py
+	python3 -B tests/cpu_power_test.py
+	cargo test --manifest-path game-performance/Cargo.toml $(if $(JOBS),-j $(JOBS))
+endif
+
+override_dh_auto_install:
+	install -D -m 0755 $(CARGO_TARGET_DIR)/release/vergos-game-performance \
+		debian/vergos-proton/usr/libexec/vergos/vergos-game-performance
+
+override_dh_auto_clean:
+	rm -rf $(CARGO_HOME) $(CARGO_TARGET_DIR) game-performance/Cargo.lock
+
+# Windows checkouts lose the executable bit; these must run.
+execute_after_dh_fixperms:
+	chmod 0755 debian/vergos-proton/usr/bin/vergos-proton
+	chmod 0755 debian/vergos-proton/usr/libexec/vergos/settings-windows-drives
+	chmod 0755 debian/vergos-proton/usr/libexec/vergos/cpu-power
+	chmod 0755 debian/vergos-proton/usr/share/vergos-proton/vergos-run
+
+override_dh_installsystemduser:
+	dh_installsystemduser
+	dh_installsystemduser --name=vergos-game-performance
+
+# Only game mode starts the scheduler; installing an update must not, nor
+# stop it under a game.
+override_dh_installsystemd:
+	dh_installsystemd --no-start --no-stop-on-upgrade vergos-game-scheduler.service vergos-game-memory.service
+	dh_installsystemd --name=vergos-cpu-power vergos-cpu-power.socket

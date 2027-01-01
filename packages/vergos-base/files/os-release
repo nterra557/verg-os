@@ -1,0 +1,13 @@
+PRETTY_NAME="VERGOS 0.1"
+NAME="VERGOS"
+VERSION_ID="0.1"
+VERSION="0.1"
+VERSION_CODENAME=trixie
+DEBIAN_CODENAME=trixie
+ID=vergos
+ID_LIKE=debian
+HOME_URL="https://github.com/nterra557/verg-os"
+SUPPORT_URL="https://github.com/nterra557/verg-os"
+BUG_REPORT_URL="https://github.com/nterra557/verg-os/issues"
+LOGO=vergos
+ANSI_COLOR="0;36"

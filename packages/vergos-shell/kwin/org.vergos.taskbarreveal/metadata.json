@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "dev@vergos.example",
+                "Name": "VERGOS"
+            }
+        ],
+        "Description": "Tells the notification banners when an auto-hiding taskbar slides in or out",
+        "EnabledByDefault": true,
+        "Id": "org.vergos.taskbarreveal",
+        "License": "GPL-3.0-or-later",
+        "Name": "Taskbar reveal",
+        "Version": "0.1.0",
+        "Website": "https://vergos.example"
+    },
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}

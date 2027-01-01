@@ -1,0 +1,5 @@
+qt_add_executable(vergos-advanced-session main.cpp)
+target_link_libraries(vergos-advanced-session PRIVATE Qt6::Core Qt6::DBus)
+target_compile_options(vergos-advanced-session PRIVATE -Wall -Wextra)
+target_compile_definitions(vergos-advanced-session PRIVATE QT_NO_CAST_FROM_ASCII)
+install(TARGETS vergos-advanced-session RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/vergos)

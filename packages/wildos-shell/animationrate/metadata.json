@@ -1,8 +1,0 @@
-{
-    "KPlugin": {
-        "Description": "Task view and the Alt+Tab switcher move at the monitor's own refresh rate instead of 60 frames a second",
-        "EnabledByDefault": true,
-        "License": "GPL",
-        "Name": "Wild OS animation rate"
-    }
-}

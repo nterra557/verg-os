@@ -3,7 +3,7 @@ Version: @VERSION@
 Section: net
 Priority: optional
 Architecture: amd64
-Maintainer: Wild OS Developers <dev@wildos.io>
+Maintainer: VERGOS Developers <dev@vergos.example>
 Installed-Size: @SIZE@
 Depends: ca-certificates
 Recommends: fuse3

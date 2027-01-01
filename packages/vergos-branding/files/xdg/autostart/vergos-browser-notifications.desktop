@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=VERGOS browser notifications
+Exec=/usr/libexec/vergos/browser-notifications
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

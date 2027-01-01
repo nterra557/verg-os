@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=VERGOS Run box keys
+Exec=/usr/libexec/vergos/run-keys
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

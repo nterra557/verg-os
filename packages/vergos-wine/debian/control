@@ -20,5 +20,6 @@ Recommends:
  kdialog,
 Description: VERGOS launcher for Windows programs
  Opens .exe and .msi files with Wine. This is the default handler for
- those file types. Wild OS Windows mode stays available as an alternative
- when it is set up.
+ those file types. VERGOS Windows mode stays available as an alternative
+ when it is set up. This package runs 64-bit Windows programs; 32-bit
+ programs need wine32 on a PC that has i386 packages enabled.

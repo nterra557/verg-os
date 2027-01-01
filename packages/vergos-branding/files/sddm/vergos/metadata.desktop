@@ -1,0 +1,16 @@
+[SddmGreeterTheme]
+Name=VERGOS
+Description=VERGOS sign-in screen
+Author=VERGOS
+Copyright=Wild OS
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=0.1.0
+Website=https://vergos.example
+Screenshot=preview.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=translations
+Theme-Id=vergos
+Theme-API=2.0
+QtVersion=6

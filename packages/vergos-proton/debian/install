@@ -1,0 +1,9 @@
+data/vergos-proton usr/bin
+data/settings-windows-drives usr/libexec/vergos
+data/pinned.json usr/share/vergos-proton
+tool/vergos-run usr/share/vergos-proton
+data/org.vergos.windows-drives.policy usr/share/polkit-1/actions
+data/vergos-game-scheduler.service usr/lib/systemd/system
+data/vergos-game-memory.service usr/lib/systemd/system
+data/50-vergos-game-scheduler.rules usr/share/polkit-1/rules.d
+data/cpu-power usr/libexec/vergos

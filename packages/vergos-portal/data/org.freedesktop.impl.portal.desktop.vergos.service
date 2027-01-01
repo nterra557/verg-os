@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.vergos
+Exec=/usr/libexec/vergos/vergos-portal
+SystemdService=vergos-portal.service

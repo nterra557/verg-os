@@ -1,0 +1,13 @@
+VERGOS modification notice
+==========================
+
+VERGOS is a modified version of an earlier GPL-3.0-or-later desktop.
+This notice is the prominent statement required by GNU GPL version 3,
+section 5(a): the work was modified, and the modifications are released
+under the same licence.
+
+The original copyright holders remain named in the source copyright
+headers and in each package's debian/copyright file. Those notices are
+not part of the VERGOS user interface.
+
+VERGOS modifications are Copyright (C) 2026-2027 VERGOS project.

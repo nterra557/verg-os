@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.vergos.Files
+Exec=/usr/bin/vergos-files --service

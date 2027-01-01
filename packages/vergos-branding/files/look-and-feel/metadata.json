@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "dev@vergos.example",
+                "Name": "VERGOS"
+            }
+        ],
+        "Category": "",
+        "Description": "Pale blue glass, Albert Sans and a floating taskbar",
+        "Id": "org.vergos.desktop",
+        "License": "GPL-3.0-or-later",
+        "Name": "VERGOS",
+        "Version": "0.1.0",
+        "Website": "https://vergos.example"
+    },
+    "X-Plasma-APIVersion": "2"
+}

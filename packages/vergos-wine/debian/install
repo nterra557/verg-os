@@ -1,3 +1,4 @@
 bin/vergos-wine-run usr/bin
+bin/vergos-wine-config usr/bin
 data/vergos-wine.desktop usr/share/applications
 data/vergos-wine-config.desktop usr/share/applications

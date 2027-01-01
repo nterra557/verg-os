@@ -1,0 +1,19 @@
+vergos-session (0.1.2) trixie; urgency=medium
+
+  * On the bus before the name is taken, so the call that starts it is
+    answered.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 31 Dec 2026 21:00:00 +0000
+
+vergos-session (0.1.1) trixie; urgency=medium
+
+  * Starts once the desktop has been drawn.
+
+ -- VERGOS Developers <dev@vergos.example>  Mon, 28 Dec 2026 17:22:00 +0000
+
+vergos-session (0.1.0) trixie; urgency=medium
+
+  * Clipboard history and the widgets along the screen edges run in one
+    process, so they use less memory together.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 03 Dec 2026 17:00:00 +0000

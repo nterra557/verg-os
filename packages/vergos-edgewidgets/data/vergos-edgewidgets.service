@@ -1,0 +1,16 @@
+[Unit]
+Description=VERGOS widgets along the screen edges
+# The widgets run inside vergos-session, which starts and stops them as the
+# setting changes. This unit is how Settings and D-Bus activation ask for
+# them by name.
+Wants=vergos-session.service
+After=vergos-session.service
+# The sign-in screen's account has no desktop.
+ConditionUser=!@system
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecCondition=/usr/bin/vergos-edgewidgets --check-enabled
+ExecStart=/usr/bin/vergos-session --start edgewidgets
+ExecStop=/usr/bin/vergos-session --stop edgewidgets

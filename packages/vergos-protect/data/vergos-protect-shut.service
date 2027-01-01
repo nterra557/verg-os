@@ -1,0 +1,15 @@
+[Unit]
+Description=Stop the TPM giving out the disk's key (Protect this PC)
+DefaultDependencies=no
+ConditionPathExists=/etc/initrd-release
+# After the system's own disk is in place however it got there, and before
+# anything on it runs.
+After=initrd-root-fs.target
+Before=initrd-parse-etc.service initrd-cleanup.service initrd-switch-root.target initrd-switch-root.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# systemd only measures by itself when it started from a unified image.
+Environment=SYSTEMD_FORCE_MEASURE=1
+ExecStart=/usr/lib/systemd/systemd-pcrextend --graceful --pcr=15 vergos-disk-open

@@ -1,0 +1,47 @@
+Source: vergos-installer
+Section: admin
+Priority: optional
+Maintainer: VERGOS Developers <dev@vergos.example>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake,
+ qt6-base-dev,
+ qt6-declarative-dev,
+ qt6-tools-dev,
+ qt6-l10n-tools,
+ python3,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: vergos-installer
+Architecture: any
+Depends:
+ ${misc:Depends},
+ ${shlibs:Depends},
+ calamares (>= 3.3.14-1+vergos9),
+ cryptsetup,
+ dosfstools,
+ efibootmgr,
+ ntfs-3g,
+ os-prober,
+ python3,
+# hivexget reads which Windows edition the PC came with, for Your setup.
+ libhivex-bin,
+ rsync,
+ util-linux,
+ qml6-module-qtquick,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-window,
+ vergos-fonts,
+ vergos-branding,
+ vergos-ui (>= 0.1.108),
+Description: VERGOS installer
+ Calamares configuration, branding and helper scripts that install VERGOS
+ from the live session to disk, with full disk encryption and a recovery
+ key on by default. It checks the computer first (free space, power,
+ Secure Boot, and the Windows settings BitLocker and Fast Startup), and
+ leaves the account, Wi-Fi and region to the first start (vergos-setup).
+ Your setup asks how the PC will be used (Windows programs, games, the
+ VERGOS apps, the browser, memory use) and sets the new system up to
+ match.
+ Includes the Vergos.Installer QML module its pages share.

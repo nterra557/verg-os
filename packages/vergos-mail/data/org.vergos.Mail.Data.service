@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.vergos.Mail.Data
+Exec=/usr/bin/vergos-mail --data

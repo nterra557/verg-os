@@ -1,0 +1,26 @@
+# Which app a guide, or one section of it, is about: the address, then the
+# app's desktop file without ".desktop". A section with no line of its own
+# has its article's app; "-" is for none.
+apps/anti-cheat                                   -
+apps/backup                                       org.vergos.backup
+apps/capture                                      org.vergos.screenshot
+apps/cooler                                       org.vergos.cooler
+apps/notes-music-videos-and-archive#notes         org.vergos.notes
+apps/notes-music-videos-and-archive#music         org.vergos.music
+apps/notes-music-videos-and-archive#videos        org.vergos.videos
+apps/notes-music-videos-and-archive#archive       org.vergos.archive
+apps/disks                                        org.vergos.disks
+apps/pdf                                          org.vergos.pdf
+apps/pictures                                     org.vergos.pictures
+apps/remote                                       org.vergos.remote
+apps/task-manager                                 org.vergos.taskmanager
+apps/terminal                                     org.vergos.terminal
+apps/the-store                                    org.vergos.store
+apps/voice                                        org.vergos.voice
+apps/write-tables-and-slides#presenting-with-slides libreoffice-impress
+troubleshooting/report-a-problem                  org.vergos.report
+troubleshooting/slow-pc                           org.vergos.taskmanager
+using/calendar                                    org.vergos.calendar
+using/files                                       org.vergos.files
+using/mail                                        org.vergos.mail
+using/can-vergos#take-a-photo-with-the-webcam    org.vergos.camera

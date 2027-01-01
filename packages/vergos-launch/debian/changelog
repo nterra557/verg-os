@@ -1,0 +1,83 @@
+vergos-launch (0.2.10) trixie; urgency=medium
+
+  * With Show an app's icon while it opens in Settings, every app that takes
+    a moment to open shows its icon, not only Mail, Write, Tables, Slides
+    and Ganger.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 12:17:20 +0000
+
+vergos-launch (0.2.9) trixie; urgency=medium
+
+  * Write, Tables, Slides, Mail and Ganger show the opening screen Windows apps
+    have when they take more than a second to start. No other app does.
+
+ -- VERGOS Developers <dev@vergos.example>  Tue, 29 Dec 2026 23:50:00 +0000
+
+vergos-launch (0.2.8) trixie; urgency=medium
+
+  * No longer has the desktop show an icon for an app that is starting.
+
+ -- VERGOS Developers <dev@vergos.example>  Tue, 29 Dec 2026 22:15:00 +0000
+
+vergos-launch (0.2.7) trixie; urgency=medium
+
+  * Capture no longer has "Starting Capture" in its screenshots: an app that
+    says it has no start to show has none (#743).
+  * An app whose window goes by another name counts as open.
+
+ -- VERGOS Developers <dev@vergos.example>  Tue, 29 Dec 2026 19:20:00 +0000
+
+vergos-launch (0.2.6) trixie; urgency=medium
+
+  * An app's icon comes up in the middle of the screen only when the app
+    takes longer than a second to start, not 0.4 seconds (#743).
+
+ -- VERGOS Developers <dev@vergos.example>  Tue, 29 Dec 2026 16:40:00 +0000
+
+vergos-launch (0.2.5) trixie; urgency=medium
+
+  * Tells the desktop which app is starting, so one that is slow shows
+    its icon until its window is there.
+
+ -- VERGOS Developers <dev@vergos.example>  Tue, 29 Dec 2026 13:07:37 +0000
+
+vergos-launch (0.2.4) trixie; urgency=medium
+
+  * A minimised file copy is not taken for its app opening.
+
+ -- VERGOS Developers <dev@vergos.example>  Tue, 22 Dec 2026 18:00:00 +0000
+
+vergos-launch (0.2.3) trixie; urgency=medium
+
+  * An app's own splash screen counts as its first window, so the taskbar
+    stops showing it as starting once the splash appears.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 04 Dec 2026 20:00:00 +0000
+
+vergos-launch (0.2.2) trixie; urgency=medium
+
+  * The app launcher service uses less memory: it never draws, so it no
+    longer sets up 3D graphics, about 15 MB less on a laptop.
+
+ -- VERGOS Developers <dev@vergos.example>  Sun, 15 Nov 2026 15:33:52 +0000
+
+vergos-launch (0.2.1) trixie; urgency=medium
+
+  * A launch ends when a window opens from the process it started, even
+    when the window names itself differently from the app (LibreOffice
+    Write and Tables did, so their starting line lasted 20 seconds).
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 13 Nov 2026 19:00:00 +0000
+
+vergos-launch (0.2.0) trixie; urgency=medium
+
+  * No more placeholder windows: the daemon only follows each launch for
+    the taskbar's starting line and keeps preloading the most used apps.
+
+ -- VERGOS Developers <dev@vergos.example>  Sun, 08 Nov 2026 08:00:00 +0000
+
+vergos-launch (0.1.0) trixie; urgency=medium
+
+  * Initial release.
+
+ -- VERGOS Developers <dev@vergos.example>  Sat, 07 Nov 2026 12:00:00 +0000

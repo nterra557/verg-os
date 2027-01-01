@@ -1,0 +1,35 @@
+{
+    "id": "overclock",
+    "name": "Overclock",
+    "order": 4,
+    "default": false,
+    "description": "Black and neon green for gaming setups, with lighting that follows your accent.",
+    "mode": "dark",
+    "accent": {
+        "name": "Neon",
+        "colour": "#3dff7a"
+    },
+    "textOnAccent": "#06120a",
+    "accentText": "#8bffaf",
+    "glass": {
+        "colour": "#0e100f",
+        "alpha": 0.95
+    },
+    "panelGlass": {
+        "colour": "#141715",
+        "alpha": 0.96
+    },
+    "taskbarGlass": {
+        "colour": "#0a0c0b",
+        "alpha": 0.92
+    },
+    "wallpaper": "/usr/share/wallpapers/Vergos-warp",
+    "wallpaperPlugin": "org.vergos.warp",
+    "moreWallpapers": [
+        "/usr/share/wallpapers/Vergos-green-lines",
+        "/usr/share/wallpapers/Vergos-green-ribbons",
+        "/usr/share/wallpapers/Vergos-spectrum"
+    ],
+    "underglow": true,
+    "desktopTheme": "vergos-overclock"
+}

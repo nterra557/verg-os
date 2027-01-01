@@ -1,0 +1,17 @@
+#!/usr/bin/make -f
+
+LIB := debian/vergos-speech/usr/lib/vergos-speech
+
+%:
+	dh $@
+
+override_dh_auto_install:
+	install -d $(LIB) debian/vergos-speech/usr/lib/speech-dispatcher-modules \
+		debian/vergos-speech/usr/libexec/vergos debian/vergos-speech/usr/share/vergos-speech
+	install -m644 files/layout.py files/kokoro.py files/worker.py files/vocab.json $(LIB)/
+	install -m755 files/sd_vergos debian/vergos-speech/usr/lib/speech-dispatcher-modules/sd_vergos
+	install -m755 files/speech-fetch debian/vergos-speech/usr/libexec/vergos/speech-fetch
+	install -m644 files/speechd.conf debian/vergos-speech/usr/share/vergos-speech/speechd.conf
+
+override_dh_installsystemd:
+	dh_installsystemd --name=vergos-speech-fetch --no-start

@@ -1,0 +1,22 @@
+[Unit]
+Description=Install VERGOS updates in the background
+Documentation=file:///usr/libexec/vergos/updates-background
+ConditionPathExists=/etc/vergos/updates-auto-install
+ConditionKernelCommandLine=!vergos.mode=recovery
+ConditionKernelCommandLine=!vergos.snapshot
+Wants=network-online.target
+After=network-online.target apt-daily.service apt-daily-upgrade.service
+
+[Service]
+Type=oneshot
+ExecCondition=/usr/libexec/vergos/updates-background allowed
+ExecStart=/usr/libexec/vergos/updates-background install
+# As apt's own service: stopping it never kills dpkg half way.
+KillMode=process
+TimeoutStopSec=900
+TimeoutStartSec=2h
+# The desktop comes first while someone is using it; dpkg, its triggers and
+# everything else started from here stay in the slice (vergos-base).
+Slice=upkeep.slice
+Nice=10
+IOSchedulingClass=idle

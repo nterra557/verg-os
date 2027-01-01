@@ -1,0 +1,8 @@
+# Started by the session (KWin, vergos-shell) when someone turns the keyboard
+# light off or on, so it starts that way next time.
+[Unit]
+Description=Remember that the keyboard light was turned %i
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/vergos/kbd-backlight-default --chosen %i

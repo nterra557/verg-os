@@ -1,0 +1,22 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+CFLAGS += $(shell dpkg-buildflags --get CFLAGS) $(shell dpkg-buildflags --get CPPFLAGS) -Wall -Wextra
+
+override_dh_auto_build:
+	$(CC) $(CFLAGS) $(shell dpkg-buildflags --get LDFLAGS) -o src/vergos-encrypt-start src/vergos-encrypt-start.c $$(pkg-config --cflags --libs libcryptsetup)
+
+override_dh_auto_install:
+
+# Windows checkouts lose the executable bit; these must run.
+execute_after_dh_fixperms:
+	chmod 0755 debian/vergos-protect/usr/libexec/vergos/vergos-protectd
+	chmod 0755 debian/vergos-protect/usr/libexec/vergos/vergos-cold
+	chmod 0755 debian/vergos-protect/usr/lib/vergos-protect/cold-resume.sh
+	chmod 0755 debian/vergos-protect/usr/lib/systemd/system-sleep/vergos-sleep-cold
+	chmod 0755 debian/vergos-protect/usr/lib/systemd/system-sleep/vergos-sleep-encrypt
+	chmod 0755 debian/vergos-protect/usr/lib/dracut/modules.d/95vergos-protect/module-setup.sh
+	chmod 0755 debian/vergos-protect/usr/lib/dracut/modules.d/96vergos-encrypt/module-setup.sh
+	chmod 0755 debian/vergos-protect/usr/lib/dracut/modules.d/96vergos-encrypt/vergos-encrypt-boot

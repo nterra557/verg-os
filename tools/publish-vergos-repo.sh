@@ -18,7 +18,7 @@ if [ -z "$debs" ] || [ -z "$repo" ]; then
     exit 2
 fi
 
-url=$(tr -d '[:space:]' < packages/wildos-base/files/apt/vergos-repo.url)
+url=$(tr -d '[:space:]' < packages/vergos-base/files/apt/vergos-repo.url)
 url=${VERGOS_REPO_URL:-$url}
 
 command -v reprepro >/dev/null || { echo "reprepro is required" >&2; exit 1; }

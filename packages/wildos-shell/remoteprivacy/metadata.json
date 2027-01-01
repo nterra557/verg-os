@@ -1,8 +1,0 @@
-{
-    "KPlugin": {
-        "Description": "Keeps this PC's own screens black while someone works on it from elsewhere",
-        "EnabledByDefault": true,
-        "License": "GPL",
-        "Name": "Wild OS remote privacy"
-    }
-}

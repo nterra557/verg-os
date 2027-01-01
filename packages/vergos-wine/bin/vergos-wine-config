@@ -1,0 +1,7 @@
+#!/bin/sh
+# Open Wine configuration for the prefix vergos-wine-run uses.
+set -eu
+prefix=${VERGOS_WINEPREFIX:-"$HOME/.local/share/vergos-wine/prefix"}
+mkdir -p "$prefix"
+export WINEPREFIX="$prefix"
+exec winecfg "$@"

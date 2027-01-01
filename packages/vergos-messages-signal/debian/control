@@ -1,0 +1,22 @@
+Source: vergos-messages-signal
+Section: net
+Priority: optional
+Maintainer: VERGOS Developers <dev@vergos.example>
+Build-Depends:
+ debhelper-compat (= 13),
+ clang,
+ cmake,
+ libclang-dev,
+ libssl-dev,
+ protobuf-compiler,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: vergos-messages-signal
+Architecture: amd64
+Depends: ${shlibs:Depends}, ${misc:Depends}, vergos-messages (>= 0.1.2)
+Description: Signal chats in VERGOS Messages
+ What Messages needs to show Signal chats beside a phone's texts. Messages
+ installs it when somebody connects an account, and it does nothing by
+ itself. It is linked to the phone like Signal's own desktop app. It is not
+ made, endorsed or supported by Signal.

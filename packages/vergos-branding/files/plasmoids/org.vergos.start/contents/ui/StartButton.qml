@@ -1,0 +1,281 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Templates as T
+import org.kde.plasma.plasmoid
+import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.private.sessions as Sessions
+import Vergos.UI as UI
+import org.vergos.shell as Vergos
+
+MouseArea {
+    id: button
+
+    required property PlasmoidItem launcher
+
+    property bool wasExpanded: false
+    // Start closes by itself as the Search button beside it is pressed, so
+    // whether it was open is taken from just before.
+    property bool searchCloses: false
+    property double closedAt: 0
+
+    Connections {
+        target: button.launcher
+        function onExpandedChanged(): void {
+            if (!button.launcher.expanded) {
+                button.closedAt = Date.now();
+            }
+        }
+    }
+    // The taskbar's size (Settings > Personalisation > Taskbar): 1 at
+    // Standard, and everything here in proportion.
+    readonly property real s: Vergos.TaskbarStyle.scale
+
+    // Floating, the highlight is a square as tall as every other.
+    readonly property int side: Vergos.TaskbarStyle.spaced ? Vergos.TaskbarStyle.highlightHeight + Vergos.TaskbarStyle.buttonLead : Math.round(46 * s)
+    property alias barHighlight: highlight
+    property bool barAlone: false
+
+    Layout.minimumWidth: side
+    Layout.preferredWidth: side
+    Layout.minimumHeight: side
+    Layout.preferredHeight: side
+
+    hoverEnabled: true
+    acceptedButtons: Qt.LeftButton | Qt.RightButton
+    Accessible.name: qsTr("Start")
+    Accessible.role: Accessible.Button
+
+    // Remembering the state at press time stops a click that closes the popup
+    // (it loses focus first) from immediately opening it again.
+    onContainsMouseChanged: if (containsMouse) launcher.checkUpdateWaiting()
+
+    onPressed: mouse => {
+        if (mouse.button === Qt.LeftButton) {
+            wasExpanded = launcher.expanded;
+        }
+    }
+    onClicked: mouse => {
+        if (mouse.button === Qt.RightButton) {
+            openShortcutMenu(false);
+        } else {
+            launcher.expanded = !wasExpanded;
+        }
+    }
+
+    // Win+X (KWin's org.vergos.windowkeys) opens the menu here, on the
+    // taskbar of the screen in use, or the main screen's when that one has
+    // none. The cog in KWin's snap layouts asks for the Multitasking page of
+    // Settings, which has to be started from here to open in front.
+    readonly property string screenName: Screen.name
+
+    Connections {
+        target: Vergos.ShellRequests
+        function onOpenRequested(what: string, screen: string): void {
+            // The Search button on this screen's taskbar (org.vergos.search):
+            // Start opens with its search box ready to type in.
+            if (what === "searchpressed" || what === "search") {
+                const searchContainment = Plasmoid.containment;
+                if (screen ? screen !== button.screenName : !searchContainment || searchContainment.screen !== 0) {
+                    return;
+                }
+                Vergos.ShellRequests.answer();
+                if (what === "searchpressed") {
+                    button.searchCloses = button.launcher.expanded || Date.now() - button.closedAt < 250;
+                } else if (button.searchCloses) {
+                    button.searchCloses = false;
+                    button.launcher.expanded = false;
+                } else {
+                    button.launcher.openSearch();
+                }
+                return;
+            }
+            if (what !== "startmenu" && what !== "multitasking") {
+                return;
+            }
+            const containment = Plasmoid.containment;
+            if (screen ? screen !== button.screenName : !containment || containment.screen !== 0) {
+                return;
+            }
+            Vergos.ShellRequests.answer();
+            if (what === "multitasking") {
+                // From the button, whose window is up: KWin gives no
+                // activation token to Start's while it is closed.
+                if (button.launcher.hasWildSettings) {
+                    Vergos.AppLauncher.start(button, "org.vergos.settings", ["vergos-settings", "--page", what]);
+                } else {
+                    button.launcher.settingsMissing();
+                }
+                return;
+            }
+            if (shortcutMenu.visible) {
+                shortcutMenu.close();
+            } else {
+                button.launcher.expanded = false;
+                button.openShortcutMenu(true);
+            }
+        }
+    }
+
+    // The taskbar is given the keyboard while the menu opened from Win+X is
+    // up, so its letters and arrows reach it.
+    property bool tookKeyboard: false
+
+    // A right click gives the power-user list Windows keeps on Win+X
+    // (MenusShell.dc "Start button"): every row is reachable elsewhere too,
+    // and an app that is not installed is left out. Each row has the letter
+    // Windows gives it there; opened from the keyboard they are underlined.
+    function openShortcutMenu(fromKeyboard: bool): void {
+        const start = launcher;
+        const session = start.session;
+        const has = id => start.appRow(id) >= 0;
+        const entries = [];
+        if (start.hasWildSettings) {
+            entries.push({ text: qsTr("Apps"), icon: "menu-apps", accessKey: "P", run: () => start.openSettingsPage("installedapps") });
+        }
+        if (has("org.vergos.taskmanager.desktop")) {
+            entries.push({ text: qsTr("Task Manager"), icon: "menu-task-manager", accessKey: "T", shortcut: qsTr("Ctrl+Shift+Esc"),
+                run: () => start.launchApp("org.vergos.taskmanager.desktop", "") });
+        }
+        if (start.hasWildSettings) {
+            entries.push({ text: qsTr("Settings"), icon: "menu-settings", accessKey: "N", shortcut: "Win+I", run: () => start.openSettings() });
+        }
+        if (has("org.vergos.files.desktop")) {
+            entries.push({ text: qsTr("Files"), icon: "folder", accessKey: "E", shortcut: "Win+E", run: () => start.launchApp("org.vergos.files.desktop", "") });
+        }
+        if (has("org.vergos.terminal.desktop")) {
+            entries.push({ text: qsTr("Terminal"), icon: "terminal", accessKey: "I", run: () => start.launchApp("org.vergos.terminal.desktop", "") });
+        }
+        if (entries.length > 0) {
+            entries.push({ separator: true });
+        }
+        // Win+S opens Search; Win+R the Run box.
+        entries.push({ text: qsTr("Search"), icon: "search", accessKey: "S", shortcut: "Win+S", run: () => start.openSearch() });
+        entries.push({ text: qsTr("Run"), icon: "menu-run", accessKey: "R", shortcut: "Win+R", run: () => start.openRun() });
+        entries.push({ separator: true });
+        const power = [
+            { text: qsTr("Sign out"), icon: "sign-out", accessKey: "I", run: () => session.requestLogout(Sessions.SessionManagement.ConfirmationMode.Skip) }
+        ];
+        if (session.canSuspend) {
+            power.push({ text: qsTr("Sleep"), icon: "moon", accessKey: "S", run: () => start.sleep() });
+        }
+        power.push({ text: start.updateWaiting ? qsTr("Update and shut down") : qsTr("Shut down"), icon: "power", accessKey: "U", run: () => start.shutDown() },
+            { text: start.updateWaiting ? qsTr("Update and restart") : qsTr("Restart"), icon: "refresh", accessKey: "R", run: () => start.restart() });
+        entries.push({ text: qsTr("Shut down or sign out"), icon: "menu-power", accessKey: "U", submenu: power, submenuWidth: 200 });
+
+        shortcutMenu.showAccessKeys = fromKeyboard;
+        shortcutMenu.entries = entries;
+        // On a rail at the left or right it opens beside the bar, level
+        // with the button, as there is nothing above Start to open into.
+        if (Vergos.TaskbarStyle.vertical) {
+            const at = Vergos.TaskbarStyle.popupPosition(button, shortcutMenu.implicitWidth, shortcutMenu.implicitHeight,
+                button.width / 2, button.height / 2);
+            shortcutMenu.x = Math.round(at.x);
+            shortcutMenu.y = Math.round(at.y);
+        } else {
+            const scene = button.mapToItem(null, 0, 0);
+            shortcutMenu.x = 0;
+            shortcutMenu.y = Math.round(-scene.y - 12 - shortcutMenu.implicitHeight);
+        }
+        if (fromKeyboard && Plasmoid.containment) {
+            Plasmoid.containment.status = PlasmaCore.Types.AcceptingInputStatus;
+            tookKeyboard = true;
+        }
+        shortcutMenu.open();
+    }
+
+    UI.Menu {
+        id: shortcutMenu
+        popupType: T.Popup.Window
+        minimumWidth: 236
+        maximumWidth: 320
+        onClosed: {
+            if (button.tookKeyboard && Plasmoid.containment) {
+                Plasmoid.containment.status = PlasmaCore.Types.PassiveStatus;
+            }
+            button.tookKeyboard = false;
+        }
+    }
+
+    // The Taskbar artboard tints the button while Start is open (startBg);
+    // hovering gives the same light fill as the app buttons beside it, and
+    // holding it down the deeper one the clock and quick settings show.
+    // The button without the space it keeps in front, so its middle is the
+    // highlight's.
+    Item {
+        id: cell
+        x: Vergos.TaskbarStyle.vertical ? 0 : Vergos.TaskbarStyle.buttonLead
+        y: Vergos.TaskbarStyle.vertical ? Vergos.TaskbarStyle.buttonLead : 0
+        width: parent.width - x
+        height: parent.height - y
+
+        Vergos.BarHighlight {
+            id: highlight
+            alone: button.barAlone
+            along: Vergos.TaskbarStyle.highlightHeight
+            dockedAlong: Math.round(40 * button.s)
+            dockedAcross: dockedAlong
+            dockedRadius: 8 * button.s
+            color: button.pressed ? UI.BarStyle.surfacePressed
+                 : button.launcher.expanded ? UI.BarStyle.accentAlpha(0.26, 0.20)
+                 : button.containsMouse ? UI.BarStyle.surfaceHover
+                 : UI.BarStyle.surfaceHoverClear
+            Behavior on color {
+                ColorAnimation { duration: Style.hoverDuration }
+            }
+        }
+    }
+
+    // The press dip the taskbar's app buttons share (LaunchStates artboard):
+    // on the press itself the glyph goes down to 0.86 and back to full size,
+    // one quick motion in all. Skipped with reduced motion.
+    property real logoScale: 1
+
+    onPressedChanged: {
+        if (pressed && !UI.Style.reducedMotion) {
+            dip.restart();
+        }
+    }
+
+    SequentialAnimation {
+        id: dip
+        NumberAnimation { target: button; property: "logoScale"; to: 0.86; duration: Math.round(UI.Style.motionFast / 3); easing: UI.Style.easeOut }
+        NumberAnimation { target: button; property: "logoScale"; to: 1; duration: UI.Style.motionFast - Math.round(UI.Style.motionFast / 3); easing: UI.Style.easeOut }
+    }
+
+    // Plasma centres the popup on its visual parent. This invisible strip has
+    // the button's height but sits at the middle of the screen, so Start rises
+    // from the centre of the taskbar as the design shows, wherever the button
+    // is in the centred group. With the taskbar aligned left it sits on the
+    // button instead, and Start opens above it, as on Windows. On a rail at
+    // the left or right it sits on the button too, so Start opens beside the
+    // bar level with the button rather than halfway down the screen.
+    Item {
+        id: screenCentre
+        y: 0
+        width: 2
+        height: button.height
+
+        function recentre(): void {
+            if (Vergos.TaskbarStyle.vertical || launcher.taskbarLeftAligned()) {
+                x = (button.width - width) / 2;
+                return;
+            }
+            const origin = button.mapToGlobal(0, 0);
+            x = Screen.virtualX + Screen.width / 2 - origin.x - width / 2;
+        }
+    }
+
+    Component.onCompleted: launcher.popupAnchor = screenCentre
+
+    // The app grid glyph at 30 px, or the W logo when Settings > Taskbar
+    // asks for it. Both follow light and dark mode; any other icon set in
+    // the widget's settings is shown as it is.
+    readonly property var lightVariants: ["vergos-start", "vergos-start-logo"]
+
+    UI.BarIcon {
+        parent: cell
+        iconSize: Math.round(30 * button.s)
+        source: button.lightVariants.includes(Plasmoid.icon) && !UI.BarStyle.dark ? Plasmoid.icon + "-light" : Plasmoid.icon
+        scale: button.logoScale
+    }
+}

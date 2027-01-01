@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=org.vergos.Installs
+Exec=/usr/libexec/vergos/vergos-installs
+User=root
+SystemdService=vergos-installs.service

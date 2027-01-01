@@ -1,0 +1,1029 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Templates as T
+import Vergos.Settings
+import Vergos.UI as UI
+
+// The Settings window as Settings.dc.html draws it: one rounded glass sheet
+// with its own 42px title bar (back button, "Settings", window buttons),
+// navigation with the account and search on the left and the current page
+// on the right. The title bar is drawn here rather than by KWin because the
+// back button belongs in it; KWin's snap layouts find its maximise button by
+// the app id org.vergos.settings (46px buttons on a 42px bar).
+UI.AppWindow {
+    id: window
+
+    required property string startPage
+    // From --show: the topic in Help's showme.json to point at.
+    property string startTopic: ""
+    property string currentId: ""
+    // The steps to this page, ending with it: what the title shows. Usually
+    // where the page lives, but a page listed in a second section, such as
+    // Graphics driver in Gaming, reads as part of the one it was opened from.
+    property var trail: []
+    // The trails of the pages visited before this one, newest last. Back
+    // takes one step down it, as Back does in Windows 11 Settings.
+    property var history: []
+    property string pendingId: ""
+    property bool pendingBack: false
+    property var pendingTrail: null
+    readonly property var searchFound: Pages.find(search.text)
+    // Under the pages found by name come the answers to a question in
+    // everyday words, a moment later. They only go first when no page had
+    // every word and what is listed is a guess, and never once a result has
+    // been picked by hand.
+    UI.Answers {
+        id: answers
+        onAnswered: window.answersLead = !window.resultPicked
+    }
+    property bool resultPicked: false
+    property bool answersLead: false
+    readonly property var searchRows: {
+        const own = searchFound.ids.map(id => ({ id: id, answer: null, note: "" }));
+        const paged = answers.results.filter(a => a.page);
+        const extra = (paged.length > 0 ? paged : answers.results)
+            .filter(a => a.kind !== "page" || searchFound.partial || !searchFound.ids.includes(a.page))
+            .map(a => ({ id: "", answer: a, note: "" }));
+        const closest = searchFound.partial
+            ? [{ id: "", answer: null, note: qsTr("Nothing matches every word, so here are the closest") }] : [];
+        if (!searchFound.partial || extra.length === 0 || !answersLead) {
+            return closest.concat(own, extra);
+        }
+        return extra.concat(closest, own.filter(row => !extra.some(e => e.answer.page === row.id)));
+    }
+    // What the results list shows: the last results stay while the list
+    // fades out, so it does not collapse on its way.
+    property var shownRows: []
+    onSearchRowsChanged: {
+        if (search.text.trim().length > 0) {
+            shownRows = searchRows;
+            if (!resultPicked) {
+                resultIndex = Math.max(0, searchRows.findIndex(row => row.note.length === 0));
+            }
+        }
+    }
+    property int resultIndex: 0
+
+    helpPage: currentId === "home" ? "" : "page:" + currentId
+    readonly property var current: Pages.page(currentId)
+    property string currentKcm: ""
+    property string pageError: ""
+    readonly property bool currentIsKcm: currentKcm.length > 0
+    readonly property bool canGoBack: history.length > 0 || (pageLoader.item !== null && pageLoader.item.depth !== undefined && pageLoader.item.depth > 1)
+
+    width: 1180
+    height: 760
+    minimumWidth: 500
+    minimumHeight: 560
+    visible: true
+    title: qsTr("Settings")
+    deep: true
+    transparency: System.transparency
+
+    // For --page, here and from a second "vergos-settings --page x". Start
+    // adds what was typed ("multitasking?hot corners"), and the setting is
+    // shown as it is for a result of the search in Settings.
+    function showPage(id) {
+        const cut = id.indexOf("?");
+        const key = cut < 0 ? id : id.slice(0, cut);
+        openPage(key, false);
+        const page = Pages.page(key);
+        if (cut >= 0 && page && !page.choices) {
+            revealQuery = id.slice(cut + 1);
+            revealTries = 0;
+            revealTimer.restart();
+        }
+    }
+
+    // Show me: the page, scrolled to the setting, with a ring round it and a
+    // card that says what to do. A setting that isn't there on this PC leaves
+    // just the page.
+    function showTopic(id, topic) {
+        const entry = UI.Help.entry(topic);
+        openPage(entry.page || id || "home", false);
+        const page = Pages.page(currentId);
+        if (!entry.setting || Pages.resolve(entry.page) !== currentId || !page) {
+            return;
+        }
+        revealQuery = "";
+        // "or" is what the row is called on a laptop, where it is another.
+        const names = [entry.setting, entry.or].filter(name => name).map(name => qsTranslate(entry.from || page.component, name));
+        showMe.seek(() => pageLoader.item ? names.reduce((found, name) => found || findNamed(pageLoader.item, name), null) : null, entry.say || "");
+    }
+
+    // The row or card with this title, or else the button that says it.
+    function findNamed(root, name) {
+        let button = null;
+        const visit = item => {
+            if (!item || !item.visible) {
+                return null;
+            }
+            if (item.height > 0 && item.title === name) {
+                return item;
+            }
+            if (!button && item.height > 0 && item.text === name && item.clicked !== undefined) {
+                button = item;
+            }
+            for (const child of item.children) {
+                const found = visit(child);
+                if (found) {
+                    return found;
+                }
+            }
+            return null;
+        };
+        return visit(root) || button;
+    }
+
+    onCurrentIdChanged: showMe.clear()
+
+    // What is being pointed at, for the test that goes through showme.json.
+    function showing() {
+        return showMe.active ? showMe.title : "";
+    }
+
+    // The steps to a page opened from a row on the current one. A section
+    // keeps the pages it lists, wherever else they live; a link on an inner
+    // page leads to where the other page lives.
+    function trailTo(id) {
+        const home = Pages.trail(id);
+        const at = home.indexOf(currentId);
+        if (at >= 0) {
+            return trail.concat(home.slice(at + 1));
+        }
+        const section = trail.length === 1 && currentId !== "home";
+        return section && home.length > 1 ? trail.concat([id]) : home;
+    }
+
+    // For the rows inside pages (Navigator.open).
+    function openFromPage(id) {
+        const known = Pages.all[id] !== undefined && Pages.exists(id) && id !== currentId;
+        openPage(id, false, known ? trailTo(id) : null);
+    }
+
+    // A step in the title: that page, by the same steps that led to it.
+    function openStep(index) {
+        // This page or a step inside it, such as a drive in Storage: the
+        // steps after it are taken back one by one.
+        const keep = index - trail.length + 1;
+        if (keep >= 0) {
+            const page = pageLoader.item;
+            let left = page && page.subTitles ? page.subTitles.length : 0;
+            while (left > keep && page.back && page.back()) {
+                const now = page.subTitles.length;
+                if (now >= left) {
+                    break;
+                }
+                left = now;
+            }
+            return;
+        }
+        openPage(trail[index], false, trail.slice(0, index + 1));
+    }
+
+    function openPage(id, fromHistory, steps) {
+        if (id === "signin-wallet") {
+            Navigator.request = "wallet";
+        }
+        if (id === "update-install") {
+            Navigator.request = "install";
+        }
+        // The camera and microphone lights' This week: History, showing
+        // only their uses in the last seven days.
+        if (id === "history-camera") {
+            Navigator.request = "camera-mic";
+            id = "history";
+        }
+        // The taskbar's Open volume mixer: Sound, scrolled to the mixer, as
+        // Windows opens it. The words are the section's own, so they match
+        // in every language.
+        if (id === "volumemixer") {
+            id = "sound";
+            revealQuery = qsTranslate("SoundPage", "Volume mixer");
+            revealTries = 0;
+            revealTimer.restart();
+        }
+        // Fix a problem with one already picked, such as "fix:sound".
+        if (id.startsWith("fix:")) {
+            Navigator.request = id;
+            id = "troubleshoot";
+        }
+        // Start's Uninstall for an app that installed itself in the home
+        // folder: Installed apps opens with the app's dialog.
+        if (id.startsWith("uninstall:")) {
+            Navigator.request = id;
+            id = "installedapps";
+        }
+        id = Pages.resolve(id);
+        let p = Pages.page(id);
+        // A setting search lists by name, such as Memory: its page, scrolled
+        // to the row.
+        if (p && p.choices && Pages.exists(id)) {
+            revealQuery = p.title;
+            revealTries = 0;
+            revealTimer.restart();
+            id = p.parent;
+            p = Pages.page(id);
+        }
+        if (!p || !Pages.exists(id)) {
+            id = "home";
+            p = Pages.page(id);
+        }
+        if (p.window) {
+            KcmHost.openWindow(p.window, p.title);
+            // Opened from the command line there is nothing behind the
+            // window yet, so show where the setting lives.
+            if (currentId.length === 0) {
+                openPage(p.parent || "home");
+            }
+            return;
+        }
+        if (id === currentId) {
+            return;
+        }
+        if (pageLoader.item && pageLoader.item.dirty) {
+            pendingId = id;
+            pendingBack = fromHistory === true;
+            pendingTrail = steps || null;
+            unsavedDialog.open();
+            return;
+        }
+        const nextTrail = steps || Pages.trail(id);
+        // The step back is only used up once the page really changes, so
+        // "Stay on this page" in the unsaved changes dialog keeps it.
+        if (fromHistory === true) {
+            history = history.slice(0, -1);
+        } else if (currentId.length > 0) {
+            history = history.concat([trail]).slice(-50);
+        }
+        trail = nextTrail;
+        currentId = id;
+        pageLoader.sourceComponent = null;
+        pageLoader.source = "";
+        // A VERGOS page that cannot load says so, rather than quietly
+        // showing KDE's module for the same setting in its place.
+        let page = p.component ? Qt.createComponent("Vergos.Settings", p.component) : null;
+        pageError = "";
+        if (page && page.status === Component.Error) {
+            console.warn(page.errorString());
+            pageError = page.errorString();
+            page = null;
+        }
+        currentKcm = page ? "" : (p.kcm || "");
+        // KDE's modules bring Kirigami and the desktop style with them, which
+        // took about 150 ms of every start when this page was declared here.
+        // Loaded by address, they come only when such a page is opened.
+        if (!page && currentKcm.length > 0) {
+            pageLoader.setSource(Qt.resolvedUrl("components/KcmPage.qml"), { pluginId: currentKcm });
+        } else {
+            pageLoader.sourceComponent = page || errorComponent;
+        }
+        search.text = "";
+    }
+
+    // KDE labels its actions in title case with a trailing ellipsis ("Add
+    // New..."); beside a VERGOS title they read as sentence case instead.
+    // Words in capitals, such as VPN, keep them.
+    function houseStyle(label) {
+        const words = label.replace("&", "").replace(/(\.\.\.|…)$/, "").trim().split(" ");
+        return words.map((word, i) => {
+            if (i === 0 || (word.length > 1 && word === word.toUpperCase())) {
+                return word;
+            }
+            return word.toLowerCase();
+        }).join(" ");
+    }
+
+    function goBack() {
+        if (pageLoader.item && pageLoader.item.back && pageLoader.item.back()) {
+            return;
+        }
+        // A step can lead nowhere by now: a page whose KDE module has been
+        // removed since, which would otherwise leave Back stuck on Home.
+        while (history.length > 0) {
+            const steps = history[history.length - 1];
+            const previous = steps[steps.length - 1];
+            if (previous !== currentId && Pages.exists(previous)) {
+                break;
+            }
+            history = history.slice(0, -1);
+        }
+        if (history.length > 0) {
+            const steps = history[history.length - 1];
+            openPage(steps[steps.length - 1], true, steps);
+        }
+    }
+
+    function openSetting(id, setting) {
+        const key = Pages.resolve(id);
+        openPage(key);
+        const page = Pages.all[key];
+        if (setting && page && page.component) {
+            revealQuery = qsTranslate(page.component, setting);
+            revealTries = 0;
+            revealTimer.restart();
+        }
+    }
+
+    function openResult(index) {
+        const row = searchRows[Math.max(0, Math.min(index, searchRows.length - 1))];
+        if (row && row.answer) {
+            openAnswer(row.answer);
+        } else if (row && row.id.length > 0) {
+            const query = search.text;
+            const id = row.id;
+            openPage(id);
+            // One that is a setting has said which row to show.
+            if (!Pages.page(id).choices) {
+                revealQuery = query;
+                revealTries = 0;
+                revealTimer.restart();
+            }
+        }
+        // Picking the page already showing changes nothing else, and the
+        // list would otherwise stay open over it.
+        search.text = "";
+    }
+
+    function openAnswer(answer) {
+        if (answer.show && answer.page) {
+            showTopic(answer.page, answer.id);
+        } else if (answer.page) {
+            openPage(answer.page);
+        } else if (answer.show) {
+            UI.Help.showMe(answer.id);
+        } else {
+            UI.Help.open(answer.article + (answer.anchor ? "#" + answer.anchor : ""));
+        }
+    }
+
+    // After a search result opens, the setting on the page that the search
+    // was for is scrolled to and lit for a moment, as in Windows Settings.
+    // Any row with a title and description (UI.SettingRow and the cards
+    // built like it) counts, so a page needs nothing of its own for this.
+    property string revealQuery: ""
+    property int revealTries: 0
+
+    function findSetting(root, tokens) {
+        let best = null;
+        let bestScore = 0;
+        let bestFull = false;
+        const visit = item => {
+            if (!item || !item.visible) {
+                return;
+            }
+            if (typeof item.title === "string" && typeof item.description === "string" && item.title.length > 0 && item.height > 0) {
+                const inTitle = Pages.textMatch(tokens, item.title);
+                const inAll = Pages.textMatch(tokens, item.title + " " + item.description);
+                // Every word somewhere in the row beats some of them, and
+                // the title beats the description.
+                const score = inAll === 0 ? 0 : (inAll === tokens.length ? 100 : 0) + inAll * 10 + inTitle;
+                if (score > bestScore) {
+                    best = item;
+                    bestScore = score;
+                    bestFull = inAll === tokens.length;
+                }
+            }
+            const children = item.children;
+            for (let i = 0; i < children.length; ++i) {
+                visit(children[i]);
+            }
+        };
+        visit(root);
+        return { item: best, full: bestFull };
+    }
+
+    function revealSetting() {
+        const page = pageLoader.item;
+        if (!page || revealQuery.length === 0) {
+            return true;
+        }
+        const tokens = Pages.settingTokens(currentId, revealQuery);
+        if (tokens.length === 0) {
+            return true;
+        }
+        // A row with only some of the words may be beaten by one still on
+        // its way from a model, so it waits for the last few tries.
+        const found = findSetting(page, tokens);
+        const row = found.item;
+        if (!row || (!found.full && revealTries < 4)) {
+            return false;
+        }
+        showMe.bringIntoView(row);
+        settingFlash.createObject(row);
+        return true;
+    }
+
+    Timer {
+        id: revealTimer
+        // Rows from models fill in just after the page appears, so a page
+        // is looked through a few times before giving up.
+        interval: 150
+        onTriggered: {
+            if (window.revealSetting() || ++window.revealTries >= 8) {
+                window.revealQuery = "";
+            } else {
+                restart();
+            }
+        }
+    }
+
+    Component {
+        id: settingFlash
+
+        Item {
+            id: flash
+            anchors.fill: parent
+            z: 100
+            opacity: 0
+
+            Rectangle {
+                anchors.fill: parent
+                radius: UI.Style.radiusSm
+                color: UI.Style.accent
+                opacity: 0.12
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                radius: UI.Style.radiusSm
+                color: "transparent"
+                border.width: 2
+                border.color: UI.Style.accent
+            }
+
+            SequentialAnimation {
+                running: true
+                NumberAnimation { target: flash; property: "opacity"; to: 1; duration: UI.Style.motionFast }
+                PauseAnimation { duration: 1400 }
+                NumberAnimation { target: flash; property: "opacity"; to: 0; duration: 600 }
+                ScriptAction { script: flash.destroy() }
+            }
+        }
+    }
+
+    function moveResult(step) {
+        let index = resultIndex + step;
+        while (index >= 0 && index < searchRows.length && searchRows[index].note.length > 0) {
+            index += step;
+        }
+        if (index >= 0 && index < searchRows.length) {
+            resultPicked = true;
+            resultIndex = index;
+            resultList.positionViewAtIndex(resultIndex, ListView.Contain);
+        }
+    }
+
+    Component.onCompleted: {
+        Navigator.window = window;
+        if (startTopic.length > 0) {
+            showTopic(startPage, startTopic);
+        } else {
+            showPage(startPage);
+        }
+        // Opened straight onto an inner page (from Start, a notification or
+        // --page), Back climbs the way the page title reads, one level at a
+        // time, and ends on Home.
+        if (currentId !== "home") {
+            history = [["home"]].concat(trail.slice(0, -1).map((id, i) => trail.slice(0, i + 1)));
+        }
+    }
+
+    onClosing: close => {
+        if (pageLoader.item && pageLoader.item.dirty) {
+            close.accepted = false;
+            pendingId = "";
+            pendingBack = false;
+            pendingTrail = null;
+            unsavedDialog.open();
+        }
+    }
+
+    // StandardKey.Back is Alt+Left on Linux, so listing both registered
+    // Alt+Left twice, and Qt treats a doubled shortcut as ambiguous and
+    // never fires it. "Back" is the browser back key on some keyboards.
+    Shortcut {
+        sequences: ["Alt+Left", "Back"]
+        onActivated: window.goBack()
+    }
+
+    Shortcut {
+        sequences: [StandardKey.Find, "Ctrl+E"]
+        onActivated: navPane.find()
+    }
+
+    // Page Up, Page Down, Home and End scroll the page when the keyboard is
+    // on nothing at all. A control that has the keyboard gets the keys
+    // first and passes on the ones it does not use.
+    readonly property bool pageKeys: activeFocusItem === contentItem && pageLoader.item !== null && pageLoader.item.scrollByKey !== undefined
+
+    Shortcut {
+        sequence: "PgUp"
+        enabled: window.pageKeys
+        onActivated: pageLoader.item.scrollByKey(Qt.Key_PageUp)
+    }
+
+    Shortcut {
+        sequence: "PgDown"
+        enabled: window.pageKeys
+        onActivated: pageLoader.item.scrollByKey(Qt.Key_PageDown)
+    }
+
+    Shortcut {
+        sequence: "Home"
+        enabled: window.pageKeys
+        onActivated: pageLoader.item.scrollByKey(Qt.Key_Home)
+    }
+
+    Shortcut {
+        sequence: "End"
+        enabled: window.pageKeys
+        onActivated: pageLoader.item.scrollByKey(Qt.Key_End)
+    }
+
+    Component {
+        id: errorComponent
+        PageError {
+            pageTitle: (Pages.page(window.currentId) || {}).title || ""
+            detail: window.pageError
+        }
+    }
+
+    UI.TitleBar {
+        id: titleBar
+        width: parent.width
+        title: qsTr("Settings")
+        showBack: true
+        backEnabled: window.canGoBack
+        frame: window.frame
+        onBackClicked: window.goBack()
+    }
+
+    NavPane {
+        id: navPane
+        anchors.fill: parent
+        z: 2
+        nav: nav
+        search: search
+        currentId: window.currentId
+        maximised: window.maximised
+    }
+
+    Flickable {
+        id: nav
+        visible: !navPane.minimal || navPane.open
+        z: 3
+        y: titleBar.height
+        width: Metrics.navWidth
+        height: parent.height - y
+        contentHeight: navColumn.implicitHeight + 20
+        boundsBehavior: Flickable.StopAtBounds
+        clip: true
+        T.ScrollBar.vertical: UI.ScrollBar {}
+        // The page list has no use for the page keys, so they scroll the
+        // page beside it.
+        Keys.onPressed: event => {
+            if (pageLoader.item && pageLoader.item.keyPressed) {
+                pageLoader.item.keyPressed(event);
+            }
+        }
+
+        Column {
+            id: navColumn
+            x: 14
+            y: 6
+            width: Metrics.navWidth - 28
+            spacing: 2
+
+            T.AbstractButton {
+                id: account
+                width: parent.width
+                height: 84
+                padding: 0
+                hoverEnabled: true
+                focusPolicy: Qt.StrongFocus
+                Accessible.role: Accessible.Button
+                Accessible.name: qsTr("Account, %1").arg(System.userFullName)
+                onClicked: window.openPage("accounts")
+
+                background: Rectangle {
+                    radius: UI.Style.radiusSm
+                    // Fades in on hover and clears at once, so moving along a list
+                    // never lights two items. It comes before the colour so it sees
+                    // the change in hover first.
+                    Behavior on color {
+                        enabled: account.hovered
+                        ColorAnimation { duration: UI.Style.hoverDuration }
+                    }
+                    color: account.down ? UI.Style.surfacePressed : account.hovered ? UI.Style.surfaceHover : UI.Style.surfaceHoverClear
+
+                    UI.FocusRing {
+                        visible: account.visualFocus
+                        anchors.margins: -2
+                        targetRadius: UI.Style.radiusSm
+                    }
+                }
+
+                contentItem: Item {
+                    Row {
+                        x: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 14
+
+                        UI.Avatar {
+                            size: 60
+                            source: System.userAvatar
+                        }
+
+                        UI.Label {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: navColumn.width - 60 - 14 - 16
+                            text: System.userFullName
+                            size: 15
+                            font.weight: UI.Style.weightSemiBold
+                        }
+                    }
+                }
+            }
+
+            UI.SearchField {
+                id: search
+                width: parent.width
+                placeholderText: qsTr("Find a setting")
+                Accessible.name: qsTr("Find a setting")
+                // Typing stays in the box while Up and Down pick a result,
+                // as in Windows Settings; Enter opens the one picked.
+                onTextChanged: {
+                    window.resultPicked = false;
+                    if (answers.missing.length === 0) {
+                        answers.missing = Pages.missing();
+                    }
+                    answers.question = text;
+                }
+                onAccepted: window.openResult(window.resultIndex)
+                onDownPressed: window.moveResult(1)
+                Keys.onUpPressed: window.moveResult(-1)
+            }
+
+            Item {
+                width: 1
+                height: 8
+            }
+
+            Repeater {
+                model: Pages.navigation
+
+                NavItem {
+                    required property string modelData
+                    visible: Pages.exists(modelData)
+                    iconName: Pages.page(modelData).icon
+                    text: Pages.page(modelData).title
+                    current: (window.trail[0] || "") === modelData
+                    badge: modelData === "update" && WhatsNew.unseen
+                    onClicked: window.openPage(modelData)
+                }
+            }
+        }
+    }
+
+    // Search results in the menu glass, as a drop-down list under the box.
+    T.Popup {
+        id: results
+        x: 14
+        y: nav.y + search.y + search.height + 6
+        width: Metrics.navWidth - 28
+        implicitHeight: contentItem.implicitHeight + topPadding + bottomPadding
+        padding: 6
+        visible: search.text.trim().length > 0 && search.activeFocus
+        closePolicy: T.Popup.NoAutoClose
+
+        enter: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: UI.Style.motionFast; easing: UI.Style.easeOut }
+        }
+        exit: Transition {
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: UI.Style.motionFast; easing.type: UI.Style.easeExit }
+        }
+
+        background: UI.BoxShadow {
+            radius: UI.Style.radiusLg
+            surfaceColor: UI.Style.glassMenu
+            borderWidth: 1
+            borderColor: UI.Style.borderMenu
+            color: UI.Style.shadowMenu
+            verticalOffset: 12
+            blur: 1.0
+            blurMax: 32
+        }
+
+        contentItem: Column {
+            spacing: 2
+
+            ListView {
+                id: resultList
+                width: parent.width
+                // Long lists scroll inside the drop-down rather than run
+                // past the bottom of the window.
+                height: Math.min(contentHeight, Math.max(UI.Style.menuItemHeight * 3,
+                    window.height - results.y - results.topPadding - results.bottomPadding - 24))
+                clip: true
+                interactive: contentHeight > height
+                boundsBehavior: Flickable.StopAtBounds
+                spacing: 2
+                model: window.shownRows
+                T.ScrollBar.vertical: UI.ScrollBar {}
+
+                delegate: T.AbstractButton {
+                    id: result
+                    required property var modelData
+                    required property int index
+                    readonly property var answer: modelData.answer
+                    readonly property bool isNote: modelData.note.length > 0
+                    readonly property var info: answer ? { title: answer.title, icon: (Pages.page(answer.page) || {}).icon || "question" }
+                        : isNote ? { title: modelData.note } : Pages.page(modelData.id)
+                    readonly property string place: answer ? answer.where || "" : isNote ? "" : Pages.location(modelData.id)
+                    readonly property bool lit: index === window.resultIndex && !isNote
+                    width: ListView.view.width
+                    implicitHeight: isNote ? noteLabel.implicitHeight : Math.max(UI.Style.menuItemHeight, column.implicitHeight + 12)
+                    enabled: !isNote
+                    padding: 0
+                    hoverEnabled: true
+                    focusPolicy: Qt.NoFocus
+                    Accessible.role: isNote ? Accessible.StaticText : Accessible.ListItem
+                    Accessible.name: place.length > 0 ? qsTr("%1, in %2").arg(info.title).arg(place) : info.title
+                    Accessible.description: info.description || ""
+                    Accessible.selected: lit
+                    onHoveredChanged: {
+                        if (hovered) {
+                            window.resultPicked = true;
+                            window.resultIndex = index;
+                        }
+                    }
+                    onClicked: window.openResult(index)
+
+                    background: Rectangle {
+                        radius: UI.Style.radiusSm
+                        color: result.down ? UI.Style.surfacePressed : result.lit ? UI.Style.surfaceHover : "transparent"
+                    }
+
+                    contentItem: Item {
+                        UI.Label {
+                            id: noteLabel
+                            visible: result.isNote
+                            width: parent.width
+                            topPadding: 4
+                            bottomPadding: 4
+                            leftPadding: 10
+                            rightPadding: 10
+                            wrapMode: Text.Wrap
+                            text: result.modelData.note
+                            size: 12
+                            color: UI.Style.inkMuted
+                        }
+
+                        PathIcon {
+                            visible: !result.isNote
+                            x: 10
+                            y: column.y + (titleLabel.height - height) / 2
+                            name: result.info.icon || "info"
+                            size: 16
+                            strokeWidth: 1.8
+                        }
+
+                        Column {
+                            id: column
+                            visible: !result.isNote
+                            x: 36
+                            width: parent.width - x - 10
+                            anchors.verticalCenter: parent.verticalCenter
+
+                            UI.Label {
+                                id: titleLabel
+                                width: parent.width
+                                text: result.info.title
+                            }
+
+                            UI.Label {
+                                width: parent.width
+                                visible: text.length > 0
+                                text: result.place
+                                size: 12
+                                color: UI.Style.inkMuted
+                            }
+
+                            UI.Label {
+                                width: parent.width
+                                visible: text.length > 0
+                                text: result.info.description || ""
+                                size: 12
+                                color: UI.Style.inkSubtle
+                            }
+                        }
+                    }
+                }
+            }
+
+            Column {
+                visible: resultList.count === 0 && !answers.waiting
+                width: parent.width
+                topPadding: 6
+                bottomPadding: 6
+                spacing: 2
+
+                UI.Label {
+                    width: parent.width
+                    leftPadding: 10
+                    rightPadding: 10
+                    text: qsTr("No settings match “%1”").arg(search.text.trim())
+                }
+
+                UI.Label {
+                    width: parent.width
+                    leftPadding: 10
+                    rightPadding: 10
+                    wrapMode: Text.Wrap
+                    text: qsTr("Check the spelling, or try fewer or more general words, such as display, sound or wifi.")
+                    size: 12
+                    color: UI.Style.inkMuted
+                }
+            }
+        }
+    }
+
+    Item {
+        id: content
+        x: navPane.minimal ? 0 : Metrics.navWidth
+        y: titleBar.height
+        width: parent.width - x
+        height: parent.height - y
+
+        Row {
+            id: header
+            x: Metrics.contentLeft + navPane.buttonRoom
+            y: 8
+            height: Math.max(34, UI.Style.px(28) + 6)
+            spacing: 10
+
+            // A trail too long for the window loses its first steps, as
+            // Windows Settings does; the page itself always stays.
+            readonly property int dropped: {
+                const room = content.width - header.x - Metrics.contentRight;
+                const n = crumbs.count;
+                const widths = [];
+                let total = 0;
+                for (let i = 0; i < n; ++i) {
+                    const item = crumbs.itemAt(i);
+                    widths.push(item ? item.implicitWidth : 0);
+                    total += widths[i] + (i > 0 ? spacing : 0);
+                }
+                let d = 0;
+                while (total > room && d < n - 1) {
+                    total -= widths[d] + spacing;
+                    ++d;
+                }
+                return d;
+            }
+
+            Repeater {
+                id: crumbs
+                model: {
+                    const trail = window.trail.map(id => ({ id: id, title: Pages.page(id).title }));
+                    const extra = pageLoader.item && pageLoader.item.subTitles ? pageLoader.item.subTitles : [];
+                    return trail.concat(extra.map(t => ({ id: "", title: t })));
+                }
+
+                Row {
+                    id: crumb
+                    required property var modelData
+                    required property int index
+                    readonly property bool last: index === crumbs.count - 1
+                    visible: index >= header.dropped
+                    spacing: 10
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    T.AbstractButton {
+                        id: crumbButton
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: crumbText.implicitWidth
+                        height: header.height
+                        padding: 0
+                        enabled: !crumb.last
+                        hoverEnabled: true
+                        focusPolicy: enabled ? Qt.StrongFocus : Qt.NoFocus
+                        Accessible.role: crumb.last ? Accessible.Heading : Accessible.Link
+                        Accessible.name: crumb.modelData.title
+                        onClicked: window.openStep(crumb.index)
+
+                        background: UI.FocusRing {
+                            visible: crumbButton.visualFocus
+                            targetRadius: UI.Style.radiusXs
+                        }
+
+                        contentItem: UI.Label {
+                            id: crumbText
+                            text: crumb.modelData.title
+                            size: 28
+                            font.weight: UI.Style.weightSemiBold
+                            font.letterSpacing: -0.28
+                            color: crumb.last || crumbButton.hovered ? UI.Style.ink : UI.Style.inkMuted
+                        }
+                    }
+
+                    UI.Icon {
+                        visible: !crumb.last
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "chevron"
+                        size: 18
+                        strokeWidth: 2
+                        color: UI.Style.inkMuted
+                    }
+                }
+            }
+        }
+
+        Row {
+            id: pageActions
+            anchors.right: parent.right
+            anchors.rightMargin: Metrics.contentRight
+            y: header.y + (header.height - height) / 2
+            spacing: 8
+            visible: header.x + header.implicitWidth + 24 < x
+
+            Repeater {
+                model: pageLoader.item && pageLoader.item.actions ? pageLoader.item.actions : []
+
+                UI.Button {
+                    required property var modelData
+                    text: window.houseStyle(modelData.text)
+                    enabled: modelData.enabled
+                    onClicked: modelData.trigger(this)
+                }
+            }
+        }
+
+        Loader {
+            id: pageLoader
+            y: header.y + header.height + (window.currentIsKcm ? 10 : 18)
+            width: parent.width
+            height: parent.height - y
+            // Each page follows the selection: from below for one further
+            // down the list or further in, from above on the way back.
+            transform: UI.Reveal {
+                item: pageLoader
+                key: window.currentId
+                dy: UI.Style.travelPage
+                place: () => Pages.navigation.indexOf(window.trail[0] || "") * 100 + window.trail.length
+            }
+        }
+    }
+
+    UI.ShowMe {
+        id: showMe
+        anchors.fill: parent
+    }
+
+    // The back button on a mouse goes back too, wherever the pointer is.
+    Item {
+        anchors.fill: parent
+
+        TapHandler {
+            acceptedButtons: Qt.BackButton
+            onTapped: window.goBack()
+        }
+    }
+
+    UI.Dialog {
+        id: unsavedDialog
+        title: qsTr("Apply your changes?")
+        text: qsTr("Some changes on this page are not applied yet.")
+        buttons: [
+            UI.Button {
+                text: qsTr("Apply")
+                kind: "primary"
+                onClicked: {
+                    pageLoader.item.apply();
+                    unsavedDialog.leave();
+                }
+            },
+            UI.Button {
+                text: qsTr("Discard changes")
+                onClicked: {
+                    pageLoader.item.discard();
+                    unsavedDialog.leave();
+                }
+            },
+            UI.Button {
+                text: qsTr("Stay on this page")
+                onClicked: unsavedDialog.close()
+            }
+        ]
+
+        function leave() {
+            close();
+            if (window.pendingId.length > 0) {
+                window.openPage(window.pendingId, window.pendingBack, window.pendingTrail);
+            } else {
+                window.close();
+            }
+        }
+    }
+}

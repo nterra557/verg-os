@@ -2,7 +2,7 @@
 """Open a Windows .exe or .msi with Wine.
 
 This is VERGOS's default handler for those file types. Windows mode
-(wild-run) stays installed as an alternative for people who set it up.
+(vergos-run) stays installed as an alternative for people who set it up.
 """
 
 from __future__ import annotations
@@ -56,7 +56,18 @@ def confirm(path: Path) -> bool:
             check=False,
         )
         return result.returncode == 0
-    return True
+    if sys.stdin.isatty():
+        try:
+            answer = input(prompt + "\nOpen it? [y/N] ")
+        except EOFError:
+            return False
+        return answer.strip().lower() in {"y", "yes"}
+    print(
+        "vergos-wine-run: refusing to open a Windows program without confirmation. "
+        "Set VERGOS_WINE_YES=1 to skip the prompt.",
+        file=sys.stderr,
+    )
+    return False
 
 
 def wine_env() -> dict[str, str]:

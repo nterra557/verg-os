@@ -7,7 +7,7 @@ even when another window or pane had the keyboard. It is hidden while the
 terminal does not have focus, as in Windows Terminal; focus returns it to
 the same place.
 
-Author: Wild OS Developers <dev@wildos.io>
+Author: VERGOS Developers <dev@vergos.example>
 
 --- a/lib/TerminalDisplay.cpp
 +++ b/lib/TerminalDisplay.cpp

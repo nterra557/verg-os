@@ -1,0 +1,3 @@
+usr/lib/systemd/user/vergos-location.service usr/lib/systemd/user/graphical-session.target.wants/vergos-location.service
+usr/lib/systemd/user/vergos-chromium-scale.path usr/lib/systemd/user/graphical-session.target.wants/vergos-chromium-scale.path
+usr/lib/systemd/user/vergos-chromium-scale.service usr/lib/systemd/user/graphical-session.target.wants/vergos-chromium-scale.service

@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Exec=/usr/libexec/wildos-live/live-session
-TryExec=/usr/bin/startplasma-wayland
-DesktopNames=KDE
-Name=VERGOS (live)
-Comment=Try or install VERGOS from the USB stick

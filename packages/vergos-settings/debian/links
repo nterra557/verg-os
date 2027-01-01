@@ -1,0 +1,5 @@
+usr/libexec/vergos/kde-settings-redirect usr/bin/systemsettings
+usr/libexec/vergos/kde-settings-redirect usr/bin/kcmshell6
+usr/lib/systemd/user/vergos-advanced-session.service usr/lib/systemd/user/graphical-session.target.wants/vergos-advanced-session.service
+usr/lib/systemd/user/vergos-save-memory-first-run.service usr/lib/systemd/user/graphical-session.target.wants/vergos-save-memory-first-run.service
+usr/lib/systemd/user/vergos-first-setup.service usr/lib/systemd/user/graphical-session.target.wants/vergos-first-setup.service

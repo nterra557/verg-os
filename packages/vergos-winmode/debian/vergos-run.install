@@ -1,0 +1,6 @@
+winmode/__init__.py usr/lib/vergos/winmode/winmode
+winmode/compat.py usr/lib/vergos/winmode/winmode
+winmode/run.py usr/lib/vergos/winmode/winmode
+bin/wild-run usr/bin
+data/compat/00-vergos.json usr/share/vergos/compat
+data/org.vergos.run.desktop usr/share/applications

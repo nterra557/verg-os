@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "dev@vergos.example",
+                "Name": "VERGOS"
+            }
+        ],
+        "Description": "Live window previews on dark glass, as drawn in the VERGOS Design System",
+        "Icon": "preferences-system-windows-switcher-thumbnail-grid",
+        "Id": "org.vergos.switcher",
+        "License": "GPL-3.0-or-later",
+        "Name": "VERGOS",
+        "Version": "0.1.0",
+        "Website": "https://vergos.example"
+    },
+    "X-Plasma-API": "declarativeappletscript"
+}

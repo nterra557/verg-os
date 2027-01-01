@@ -1,0 +1,317 @@
+#!/usr/bin/python3 -I
+"""Compare a file with rules for known malware, before it is first opened.
+
+  vergos-filecheck FILE            as it is opened; nothing while switched off
+  vergos-filecheck --asked FILE    because someone asked, switched off or not
+  vergos-filecheck --rules         exit code 0 when the rules load
+
+Prints one line of JSON: {"result": "clean" | "match" | "unchecked", ...}.
+A match also has name, about, author and source. The file is only read,
+never run, inside a box with no network and no view of Home. "unchecked"
+means no answer, which is never a match, with why: off, rules, unreadable,
+big, locked, archive or stopped. Nothing here goes online: the rules come
+with VERGOS's own updates.
+"""
+import json
+import lzma
+import os
+import re
+import resource
+import shutil
+import signal
+import stat
+import struct
+import subprocess
+import sys
+import tarfile
+import zipfile
+import zlib
+
+RULES = os.environ.get("VERGOS_FILECHECK_RULES", "/usr/share/vergos-filecheck/rules.yac")
+SELF = os.path.realpath(__file__)
+LIMIT = 45
+MAX_FILE = 4 << 30
+MAX_UNPACKED = 1 << 30
+MAX_FILES = 40000
+# signature-base scores its rules out of 100 and also describes tools that
+# are only unusual. Those are not malware, so they never count.
+MIN_SCORE = 75
+NOT_MALWARE = re.compile(r"^(SUSP|HKTL|PUA|EXPL|VULN|LOG|EXT|Suspicious|Methodology|Hack_?tools?|CobaltStrike|Impacket|Empire|Msf)", re.I)
+SOURCES = {
+    "reversinglabs": "https://github.com/reversinglabs/reversinglabs-yara-rules",
+    "signaturebase": "https://github.com/Neo23x0/signature-base",
+    "vergos": "",
+}
+# Archives there is no reader for here. Saying nothing was found in one would
+# only be true of its wrapping.
+CLOSED_ARCHIVES = (b"7z\xbc\xaf\x27\x1c", b"Rar!\x1a\x07", b"\x28\xb5\x2f\xfd", b"MSCF")
+KINDS = {"ransomware": "ransomware", "trojan": "trojan", "virus": "virus", "worm": "worm", "backdoor": "backdoor",
+         "infostealer": "password stealer", "downloader": "downloader", "coinminer": "coin miner", "rootkit": "rootkit",
+         "exploit": "exploit", "wiper": "wiper", "keylogger": "keylogger", "browser": "browser hijacker"}
+LINE = re.compile(r"^(\w+):(\w+) \[(.*)\] (/.*)$")
+FIELD = re.compile(r'(\w+)=("(?:[^"\\]|\\.)*"|-?\w+)')
+
+
+def answer(result, **more):
+    print(json.dumps({"result": result, **more}, ensure_ascii=False))
+    return 0
+
+
+def plain_name(space, rule):
+    """ReversingLabs names its rules Platform_Kind_Family; people get
+    "WannaCry ransomware". Other names have no such order to rely on."""
+    parts = rule.split("_")
+    if space == "reversinglabs" and len(parts) >= 3:
+        for at, part in enumerate(parts[:-1]):
+            if part.lower() in KINDS:
+                return " ".join(parts[at + 1:]) + " " + KINDS[part.lower()]
+    return " ".join(parts)
+
+
+def runs(head):
+    return head.startswith((b"\x7fELF", b"#!", b"MZ"))
+
+
+def unpack_deb(path, out):
+    """What a package would run: the programs and scripts in it, and the
+    scripts that run as root while it installs."""
+    os.makedirs(f"{out}/control", exist_ok=True)
+    subprocess.run(["dpkg-deb", "--ctrl-tarfile", path], stdout=open(f"{out}/control.tar", "wb"), stderr=subprocess.DEVNULL, check=False)
+    left, count = MAX_UNPACKED, 0
+    whole = True
+    with subprocess.Popen(["dpkg-deb", "--fsys-tarfile", path], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as data:
+        with open(f"{out}/control.tar", "rb") as control:
+            for stream, mode in ((control, "r|*"), (data.stdout, "r|")):
+                try:
+                    with tarfile.open(fileobj=stream, mode=mode) as tar:
+                        for member in tar:
+                            if not member.isfile():
+                                continue
+                            source = tar.extractfile(member)
+                            head = source.read(4096)
+                            if not runs(head):
+                                continue
+                            if count >= MAX_FILES or member.size > left:
+                                whole = False
+                                continue
+                            with open(f"{out}/{count}", "wb") as f:
+                                f.write(head)
+                                shutil.copyfileobj(source, f)
+                            left -= member.size
+                            count += 1
+                except (tarfile.TarError, OSError):
+                    whole = False
+        data.kill()
+    return whole
+
+
+def unpack_archive(path, out):
+    """What is in a zip or tar file, one layer deep. Returns why not all of
+    it could be read, or nothing."""
+    left, count = MAX_UNPACKED, 0
+    os.makedirs(out, exist_ok=True)
+
+    def keep(source, size):
+        nonlocal left, count
+        if count >= MAX_FILES or size > left:
+            return False
+        with open(f"{out}/{count}", "wb") as f:
+            while block := source.read(min(1 << 20, left + 1)):
+                left -= len(block)
+                if left < 0:
+                    return False
+                f.write(block)
+        count += 1
+        return True
+
+    try:
+        if zipfile.is_zipfile(path):
+            with zipfile.ZipFile(path) as archive:
+                for member in archive.infolist():
+                    if member.is_dir():
+                        continue
+                    if member.flag_bits & 1:
+                        return "locked"
+                    with archive.open(member) as source:
+                        if not keep(source, member.file_size):
+                            return "big"
+        else:
+            with tarfile.open(path, "r|*") as archive:
+                for member in archive:
+                    if member.isfile() and not keep(archive.extractfile(member), member.size):
+                        return "big"
+    except (tarfile.TarError, zipfile.BadZipFile, NotImplementedError, EOFError, OSError, ValueError, RuntimeError, zlib.error, lzma.LZMAError):
+        return "archive"
+    return ""
+
+
+def is_tar(path):
+    try:
+        return tarfile.is_tarfile(path)
+    except (OSError, EOFError, ValueError, zlib.error, lzma.LZMAError):
+        return False
+
+
+def is_archive(path, head):
+    # tarfile takes a run of zeros for an archive with nothing in it, and is
+    # slow about it: a part-finished download got no answer within LIMIT.
+    if runs(head) or not head.strip(b"\0"):
+        return False
+    return zipfile.is_zipfile(path) or is_tar(path)
+
+
+def appimage_offset(path):
+    """Where the squashfs starts: just past the ELF runtime before it."""
+    with open(path, "rb") as f:
+        head = f.read(64)
+        if len(head) < 64 or head[:4] != b"\x7fELF" or head[8:10] != b"AI" or head[4] != 2:
+            return 0
+        table, = struct.unpack_from("<Q", head, 40)
+        size, number = struct.unpack_from("<HH", head, 58)
+        offset = table + size * number
+        f.seek(offset)
+        return offset if f.read(4) == b"hsqs" else 0
+
+
+def unpack_appimage(path, offset, out):
+    process = subprocess.Popen(["unsquashfs", "-q", "-n", "-no-xattrs", "-f", "-o", str(offset), "-d", f"{out}/app", path],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    while True:
+        try:
+            return process.wait(0.3) == 0
+        except subprocess.TimeoutExpired:
+            used = sum(os.lstat(os.path.join(folder, name)).st_size
+                       for folder, _, names in os.walk(out) for name in names
+                       if os.path.lexists(os.path.join(folder, name)))
+            if used > MAX_UNPACKED:
+                process.kill()
+                process.wait()
+                return False
+
+
+def scan(targets):
+    """The matches that say malware, and whether the scan finished."""
+    command = ["yara", "-C", "-w", "-e", "-m", "-r", "-N"]
+    for name in ("filename", "filepath", "extension", "filetype", "owner"):
+        command += ["-d", f"{name}="]
+    found, finished = [], True
+    for target in targets:
+        done = subprocess.run(command + [RULES, target], capture_output=True, text=True, errors="replace", check=False)
+        finished = finished and done.returncode == 0
+        for line in done.stdout.splitlines():
+            parts = LINE.match(line)
+            if not parts:
+                continue
+            space, rule, fields, _ = parts.groups()
+            meta = {key: value.strip('"') for key, value in FIELD.findall(fields)}
+            if space == "signaturebase":
+                score = meta.get("score", "0")
+                if NOT_MALWARE.match(rule) or not score.isdigit() or int(score) < MIN_SCORE:
+                    continue
+            found.append({"name": plain_name(space, rule), "about": meta.get("description", ""),
+                          "author": meta.get("author", ""), "source": SOURCES.get(space, "")})
+    return found, finished
+
+
+def inside(path, asked):
+    resource.setrlimit(resource.RLIMIT_FSIZE, (MAX_UNPACKED, MAX_UNPACKED))
+    out = "/work/out"
+    os.makedirs(out)
+    with open(path, "rb") as f:
+        head = f.read(8)
+    why, whole, targets = "", True, [path]
+    offset = appimage_offset(path)
+    if head.startswith(b"!<arch>"):
+        whole = unpack_deb(path, out)
+        targets.append(out)
+    elif offset:
+        whole = unpack_appimage(path, offset, out)
+        targets.append(out)
+    elif asked and head.startswith(CLOSED_ARCHIVES):
+        why = "archive"
+    elif asked and is_archive(path, head):
+        why = unpack_archive(path, out)
+        targets.append(out)
+    found, finished = scan(targets)
+    if found:
+        return answer("match", **found[0])
+    why = why or ("" if whole else "big") or ("" if finished else "stopped")
+    return answer("unchecked", why=why) if why else answer("clean")
+
+
+def rules_load():
+    if not os.path.exists(RULES):
+        return False
+    command = ["yara", "-C", "-w"]
+    for name in ("filename", "filepath", "extension", "filetype", "owner"):
+        command += ["-d", f"{name}="]
+    try:
+        return subprocess.run(command + [RULES, SELF], capture_output=True, timeout=LIMIT, check=False).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def main():
+    arguments = sys.argv[1:]
+    if arguments == ["--rules"]:
+        return 0 if rules_load() else 1
+    asked = arguments[:1] == ["--asked"]
+    if asked:
+        arguments = arguments[1:]
+    if len(arguments) == 2 and arguments[0] == "--inside":
+        return inside(arguments[1], asked)
+    if len(arguments) != 1 or arguments[0].startswith("-"):
+        print(__doc__.strip(), file=sys.stderr)
+        return 2
+    config = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    if not asked and os.path.exists(os.path.join(config, "vergos-filecheck/off")):
+        return answer("unchecked", why="off")
+    # Cancel in Settings ends this with SIGTERM, which has to tidy up too.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
+    path = os.path.realpath(arguments[0])
+    try:
+        info = os.stat(path)
+        with open(path, "rb"):
+            pass
+    except OSError:
+        return answer("unchecked", why="unreadable")
+    if not stat.S_ISREG(info.st_mode):
+        return answer("unchecked", why="unreadable")
+    if info.st_size > MAX_FILE:
+        return answer("unchecked", why="big")
+    if not os.path.exists(RULES):
+        return answer("unchecked", why="rules")
+    cache = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "vergos-filecheck")
+    work = os.path.join(cache, str(os.getpid()))
+    os.makedirs(work, mode=0o700, exist_ok=True)
+    box = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--cap-drop", "ALL", "--clearenv",
+           "--setenv", "PATH", "/usr/bin", "--setenv", "LC_ALL", "C.UTF-8", "--setenv", "VERGOS_FILECHECK_RULES", "/rules.yac",
+           "--ro-bind", "/usr", "/usr", "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
+           "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--bind", work, "/work",
+           "--ro-bind", RULES, "/rules.yac", "--ro-bind", SELF, "/filecheck", "--ro-bind", path, "/file",
+           "/usr/bin/python3", "-I", "/filecheck", *(["--asked"] if asked else []), "--inside", "/file"]
+    try:
+        process = subprocess.Popen(box, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, start_new_session=True)
+        try:
+            text, _ = process.communicate(timeout=LIMIT)
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL)
+            process.communicate()
+            return answer("unchecked", why="stopped")
+        except SystemExit:
+            os.killpg(process.pid, signal.SIGKILL)
+            process.communicate()
+            raise
+        reply = json.loads(text)
+        if reply.get("why") == "stopped" and not rules_load():
+            reply["why"] = "rules"
+        return answer(reply.pop("result"), **reply)
+    except (OSError, ValueError, KeyError):
+        return answer("unchecked", why="stopped")
+    finally:
+        for folder, _, _ in os.walk(work):
+            os.chmod(folder, 0o700)
+        shutil.rmtree(work, ignore_errors=True)
+
+
+sys.exit(main())

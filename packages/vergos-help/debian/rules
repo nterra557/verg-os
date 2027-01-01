@@ -1,0 +1,20 @@
+#!/usr/bin/make -f
+
+include guides.pin
+
+%:
+	dh $@
+
+# The guides are the archive tools/update-guides.sh made of one commit of the
+# vergos-help repo, and the model is the file tools/fetch-model.sh pinned.
+override_dh_auto_configure:
+	echo "$(GUIDES_SHA256)  guides.tar.xz" | sha256sum -c -
+	cd model && sha256sum -c SHA256SUMS || { echo "ERROR: the search model is missing or not the pinned one: run tools/fetch-model.sh" >&2; exit 1; }
+	test -f settings/Pages.js || { echo "ERROR: build/build.sh copies Settings' Pages.js to settings/" >&2; exit 1; }
+	rm -rf build-guides && mkdir build-guides
+	tar -xJf guides.tar.xz -C build-guides
+	dh_auto_configure -- -Wno-dev -DCMAKE_BUILD_TYPE=Release
+
+override_dh_auto_clean:
+	dh_auto_clean
+	rm -rf build-guides

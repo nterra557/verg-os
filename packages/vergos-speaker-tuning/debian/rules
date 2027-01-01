@@ -1,0 +1,10 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -Wall -shared -fPIC $(LDFLAGS) -o vergos-speakertune.so src/speakertune.cpp
+
+override_dh_auto_clean:
+	rm -f vergos-speakertune.so

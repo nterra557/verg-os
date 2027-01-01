@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=org.vergos.WalletKeys1
+Exec=/usr/libexec/vergos/vergos-wallet-keys
+User=root
+SystemdService=vergos-wallet-keys.service

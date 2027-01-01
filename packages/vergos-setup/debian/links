@@ -1,0 +1,2 @@
+usr/lib/systemd/user/vergos-setup-wallet.service usr/lib/systemd/user/plasma-workspace.target.wants/vergos-setup-wallet.service
+usr/lib/systemd/user/vergos-wallet-notice.service usr/lib/systemd/user/plasma-workspace.target.wants/vergos-wallet-notice.service

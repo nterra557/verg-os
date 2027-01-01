@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.vergos.help</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Help</name>
+  <summary>Guides and answers for VERGOS</summary>
+  <description>
+    <p>
+      Every guide from help.vergos.example, on this PC and readable offline: how
+      to use VERGOS, its apps and Windows mode, and what to do when
+      something goes wrong. Ask for what you want to do in your own words
+      and Help finds the answer.
+    </p>
+    <p>
+      Questions are answered on this PC. Nothing you ask is sent anywhere or
+      kept.
+    </p>
+  </description>
+  <launchable type="desktop-id">org.vergos.help.desktop</launchable>
+  <icon type="stock">org.vergos.help</icon>
+  <categories>
+    <category>System</category>
+    <category>Documentation</category>
+  </categories>
+  <provides>
+    <binary>vergos-help</binary>
+  </provides>
+  <pkgname>vergos-help</pkgname>
+  <url type="homepage">https://help.vergos.example</url>
+  <developer id="io.vergos">
+    <name>VERGOS</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-31"/>
+  </releases>
+</component>

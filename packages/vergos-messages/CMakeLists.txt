@@ -1,0 +1,95 @@
+cmake_minimum_required(VERSION 3.25)
+project(vergos-messages VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+include(GNUInstallDirs)
+
+option(VERGOS_MESSAGES_TESTS "Build the tests" OFF)
+
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets DBus Qml Quick QuickControls2)
+find_package(KF6DBusAddons REQUIRED)
+find_package(KF6WindowSystem REQUIRED)
+find_package(LayerShellQt REQUIRED)
+find_package(packagekitqt6 REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(ECAL REQUIRED IMPORTED_TARGET libecal-2.0)
+
+qt_standard_project_setup(REQUIRES 6.8)
+
+qt_add_executable(vergos-messages src/main.cpp)
+target_compile_definitions(vergos-messages PRIVATE VERGOS_MESSAGES_VERSION="${PROJECT_VERSION}" QT_NO_KEYWORDS)
+
+file(GLOB QML_SOURCES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} qml/*.qml)
+set_source_files_properties(qml/Look.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+foreach(file ${QML_SOURCES})
+    get_filename_component(name ${file} NAME)
+    set_source_files_properties(${file} PROPERTIES QT_RESOURCE_ALIAS ${name})
+endforeach()
+
+qt_add_qml_module(vergos-messages
+    URI Vergos.Messages
+    QML_FILES ${QML_SOURCES}
+    SOURCES
+        src/calendar.cpp src/calendar.h
+        src/datefinder.cpp src/datefinder.h
+        src/emoji.cpp src/emoji.h
+        src/installer.cpp src/installer.h
+        src/items.cpp src/items.h
+        src/phone.cpp src/phone.h
+        src/pictures.cpp src/pictures.h
+        src/shell.cpp src/shell.h
+        src/source.h
+        src/whatsapp.cpp src/whatsapp.h
+)
+
+target_include_directories(vergos-messages PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(vergos-messages PRIVATE
+    Qt6::Widgets Qt6::Gui Qt6::DBus Qt6::Qml Qt6::Quick Qt6::QuickControls2
+    KF6::DBusAddons KF6::WindowSystem LayerShellQt::Interface PkgConfig::ECAL PK::packagekitqt6
+)
+
+# The messengers someone has connected, kept signed in while the app is closed.
+qt_add_executable(vergos-messages-accounts
+    accounts/main.cpp
+    accounts/accounts.cpp accounts/accounts.h
+    accounts/messenger.cpp accounts/messenger.h
+)
+target_compile_definitions(vergos-messages-accounts PRIVATE QT_NO_KEYWORDS)
+target_link_libraries(vergos-messages-accounts PRIVATE Qt6::Core Qt6::DBus)
+
+if(VERGOS_MESSAGES_TESTS)
+    qt_add_executable(messages-datefinder tests/datefinder.cpp src/datefinder.cpp)
+    target_include_directories(messages-datefinder PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(messages-datefinder PRIVATE Qt6::Core)
+endif()
+
+install(TARGETS vergos-messages RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS vergos-messages-accounts RUNTIME DESTINATION libexec/vergos)
+install(FILES data/org.vergos.messages.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES data/org.vergos.messages.service data/org.vergos.Messages.Accounts.service DESTINATION ${CMAKE_INSTALL_DATADIR}/dbus-1/services)
+install(FILES data/vergos-messages-accounts.service DESTINATION lib/systemd/user)
+install(FILES data/org.vergos.messages.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+# Also in the VERGOS icon theme (vergos-branding); here too so Messages has
+# its icon under any theme.
+install(FILES data/vergos-messages.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+
+# WhatsApp's page, made when its tab is opened: the web engine is only read then.
+install(FILES web/WhatsApp.qml web/fit.js DESTINATION ${CMAKE_INSTALL_DATADIR}/vergos/messages/web)
+
+# Translations: i18n/<package>_<lang>.ts, compiled to .qm and loaded by
+# Vergos.UI for the language chosen in Settings.
+find_package(Qt6 REQUIRED COMPONENTS LinguistTools)
+file(GLOB TS_FILES ${CMAKE_CURRENT_SOURCE_DIR}/i18n/*.ts)
+set(QM_FILES)
+foreach(ts ${TS_FILES})
+    get_filename_component(name ${ts} NAME_WE)
+    set(qm ${CMAKE_CURRENT_BINARY_DIR}/i18n/${name}.qm)
+    add_custom_command(OUTPUT ${qm}
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_CURRENT_BINARY_DIR}/i18n
+        COMMAND Qt6::lrelease -silent ${ts} -qm ${qm}
+        DEPENDS ${ts} VERBATIM)
+    list(APPEND QM_FILES ${qm})
+endforeach()
+add_custom_target(translations ALL DEPENDS ${QM_FILES})
+install(FILES ${QM_FILES} DESTINATION ${CMAKE_INSTALL_DATADIR}/vergos/translations)

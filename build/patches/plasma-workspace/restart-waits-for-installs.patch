@@ -3,12 +3,12 @@ Description: A restart waits for updates that are still installing
  whole session first and only then asked logind, which refused, so the PC was
  left on a black screen with the install still running behind it. A restart or
  shut down now looks for a block held by root before anything closes, says so
- through Wild OS's dialogs (InstallWait), keeps the desktop up and goes on by
+ through VERGOS's dialogs (InstallWait), keeps the desktop up and goes on by
  itself once the block has gone. It looks again when the apps have closed, and
  asks logind again if an install begins after that. Signing out never waits.
-Author: Wild OS Developers <dev@wildos.io>
+Author: VERGOS Developers <dev@vergos.example>
 Forwarded: no
-Bug: https://github.com/wildorigins/wildos/issues/738
+Bug: https://github.com/vergos/vergos/issues/738
 
 --- a/startkde/plasma-shutdown/shutdown.cpp
 +++ b/startkde/plasma-shutdown/shutdown.cpp
@@ -58,13 +58,13 @@ Bug: https://github.com/wildorigins/wildos/issues/738
 +    return found;
 +}
 +
-+// Wild OS's dialogs say it, in the person's language: "restart" or
++// VERGOS's dialogs say it, in the person's language: "restart" or
 +// "shutdown" when waiting begins, "done" when it is over.
 +void tellWaiting(const QString &action)
 +{
-+    auto message = QDBusMessage::createMethodCall(QStringLiteral("org.wildos.SystemDialogs"),
++    auto message = QDBusMessage::createMethodCall(QStringLiteral("org.vergos.SystemDialogs"),
 +                                                  QStringLiteral("/Dialogs"),
-+                                                  QStringLiteral("org.wildos.SystemDialogs"),
++                                                  QStringLiteral("org.vergos.SystemDialogs"),
 +                                                  QStringLiteral("InstallWait"));
 +    message << action;
 +    QDBusConnection::sessionBus().asyncCall(message);

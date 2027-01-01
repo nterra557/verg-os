@@ -10,3 +10,4 @@ endif
 
 execute_after_dh_fixperms:
 	chmod 0755 debian/vergos-wine/usr/bin/vergos-wine-run
+	chmod 0755 debian/vergos-wine/usr/bin/vergos-wine-config

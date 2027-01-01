@@ -1,0 +1,208 @@
+Description: Let a monitor stay black while screen casts of it carry on
+ For hiding the screen from people beside the PC while someone works on it
+ from elsewhere. Screen casts are copies of the picture before it gets its
+ final colours for the monitor, so black put in at that last step reaches the
+ monitor alone. The hardware pointer and direct scanout would go round it and
+ are off meanwhile. vergos-shell's remoteprivacy plugin asks for it through a
+ dynamic property on the output and reads how many casts show the output from
+ another, so nothing built against KWin has to change.
+Forwarded: no
+--- a/src/backends/drm/drm_egl_layer.cpp
++++ b/src/backends/drm/drm_egl_layer.cpp
+@@ -63,7 +63,8 @@ std::optional<OutputLayerBeginFrameInfo> EglGbmLayer::doBeginFrame()
+                                     m_pipeline->output()->needsShadowBuffer() ? m_pipeline->output()->adaptedChannelFactors() : QVector3D(1, 1, 1),
+                                     m_pipeline->output()->needsShadowBuffer() ? m_pipeline->iccProfile() : nullptr,
+                                     m_pipeline->output()->scale(),
+-                                    m_pipeline->output()->colorPowerTradeoff());
++                                    m_pipeline->output()->colorPowerTradeoff(),
++                                    m_type == DrmPlane::TypeIndex::Primary && m_pipeline->output()->blackout());
+ }
+ 
+ bool EglGbmLayer::doEndFrame(const QRegion &renderedRegion, const QRegion &damagedRegion, OutputFrame *frame)
+@@ -98,7 +99,7 @@ bool EglGbmLayer::doImportScanoutBuffer(GraphicsBuffer *buffer, const ColorDescr
+ {
+     static bool valid;
+     static const bool directScanoutDisabled = qEnvironmentVariableIntValue("KWIN_DRM_NO_DIRECT_SCANOUT", &valid) == 1 && valid;
+-    if (directScanoutDisabled) {
++    if (directScanoutDisabled || m_pipeline->output()->blackout()) {
+         return false;
+     }
+     if (m_pipeline->gpu()->needsModeset()) {
+--- a/src/backends/drm/drm_egl_layer_surface.cpp
++++ b/src/backends/drm/drm_egl_layer_surface.cpp
+@@ -110,7 +110,7 @@ static QList<FormatInfo> filterAndSortFormats(const QHash<uint32_t, QList<uint64
+     return ret;
+ }
+ 
+-std::optional<OutputLayerBeginFrameInfo> EglGbmLayerSurface::startRendering(const QSize &bufferSize, OutputTransform transformation, const QHash<uint32_t, QList<uint64_t>> &formats, const ColorDescription &colorDescription, const QVector3D &channelFactors, const std::shared_ptr<IccProfile> &iccProfile, double scale, Output::ColorPowerTradeoff tradeoff)
++std::optional<OutputLayerBeginFrameInfo> EglGbmLayerSurface::startRendering(const QSize &bufferSize, OutputTransform transformation, const QHash<uint32_t, QList<uint64_t>> &formats, const ColorDescription &colorDescription, const QVector3D &channelFactors, const std::shared_ptr<IccProfile> &iccProfile, double scale, Output::ColorPowerTradeoff tradeoff, bool blackout)
+ {
+     if (!checkSurface(bufferSize, formats, tradeoff)) {
+         return std::nullopt;
+@@ -132,12 +132,13 @@ std::optional<OutputLayerBeginFrameInfo> EglGbmLayerSurface::startRendering(cons
+     m_surface->currentSlot = slot;
+     m_surface->scale = scale;
+ 
+-    if (m_surface->targetColorDescription != colorDescription || m_surface->channelFactors != channelFactors || m_surface->iccProfile != iccProfile) {
++    if (m_surface->targetColorDescription != colorDescription || m_surface->channelFactors != channelFactors || m_surface->iccProfile != iccProfile || m_surface->blackout != blackout) {
+         m_surface->damageJournal.clear();
+         m_surface->shadowDamageJournal.clear();
+-        m_surface->needsShadowBuffer = channelFactors != QVector3D(1, 1, 1) || iccProfile || colorDescription.transferFunction().type != TransferFunction::gamma22;
++        m_surface->needsShadowBuffer = blackout || channelFactors != QVector3D(1, 1, 1) || iccProfile || colorDescription.transferFunction().type != TransferFunction::gamma22;
+         m_surface->targetColorDescription = colorDescription;
+         m_surface->channelFactors = channelFactors;
++        m_surface->blackout = blackout;
+         m_surface->iccProfile = iccProfile;
+         if (iccProfile) {
+             if (!m_surface->iccShader) {
+@@ -292,7 +293,11 @@ bool EglGbmLayerSurface::endRendering(const QRegion &damagedRegion, OutputFrame
+         mat.ortho(QRectF(QPointF(), fbo->size()));
+         binder.shader()->setUniform(GLShader::Mat4Uniform::ModelViewProjectionMatrix, mat);
+         glDisable(GL_BLEND);
+-        if (const auto vbo = uploadGeometry(repaint, m_surface->gbmSwapchain->size())) {
++        if (m_surface->blackout) {
++            // Screen casts read the shadow buffer, which stays as drawn.
++            glClearColor(0, 0, 0, 1);
++            glClear(GL_COLOR_BUFFER_BIT);
++        } else if (const auto vbo = uploadGeometry(repaint, m_surface->gbmSwapchain->size())) {
+             m_surface->currentShadowSlot->texture()->bind();
+             vbo->render(GL_TRIANGLES);
+             m_surface->currentShadowSlot->texture()->unbind();
+--- a/src/backends/drm/drm_egl_layer_surface.h
++++ b/src/backends/drm/drm_egl_layer_surface.h
+@@ -56,7 +56,7 @@ public:
+     EglGbmLayerSurface(DrmGpu *gpu, EglGbmBackend *eglBackend, BufferTarget target = BufferTarget::Normal, FormatOption formatOption = FormatOption::PreferAlpha);
+     ~EglGbmLayerSurface();
+ 
+-    std::optional<OutputLayerBeginFrameInfo> startRendering(const QSize &bufferSize, OutputTransform transformation, const QHash<uint32_t, QList<uint64_t>> &formats, const ColorDescription &colorDescription, const QVector3D &channelFactors, const std::shared_ptr<IccProfile> &iccProfile, double scale, Output::ColorPowerTradeoff tradeoff);
++    std::optional<OutputLayerBeginFrameInfo> startRendering(const QSize &bufferSize, OutputTransform transformation, const QHash<uint32_t, QList<uint64_t>> &formats, const ColorDescription &colorDescription, const QVector3D &channelFactors, const std::shared_ptr<IccProfile> &iccProfile, double scale, Output::ColorPowerTradeoff tradeoff, bool blackout = false);
+     bool endRendering(const QRegion &damagedRegion, OutputFrame *frame);
+ 
+     std::shared_ptr<GLTexture> texture() const;
+@@ -102,6 +102,7 @@ private:
+         ColorDescription targetColorDescription = ColorDescription::sRGB;
+         ColorDescription intermediaryColorDescription = ColorDescription::sRGB;
+         QVector3D channelFactors = {1, 1, 1};
++        bool blackout = false;
+         double brightness = 1.0;
+         std::unique_ptr<IccShader> iccShader;
+         std::shared_ptr<IccProfile> iccProfile;
+--- a/src/backends/drm/drm_output.cpp
++++ b/src/backends/drm/drm_output.cpp
+@@ -113,8 +113,17 @@ DrmLease *DrmOutput::lease() const
+     return m_lease;
+ }
+ 
++bool DrmOutput::blackout() const
++{
++    return property("_vergos_blackout").toBool();
++}
++
+ bool DrmOutput::shouldDisableCursorPlane() const
+ {
++    // The plane goes to the monitor by itself, past the black.
++    if (blackout()) {
++        return true;
++    }
+     // The kernel rejects async commits that change anything but the primary plane FB_ID
+     // This disables the hardware cursor, so it doesn't interfere with that
+     return m_desiredPresentationMode == PresentationMode::Async || m_desiredPresentationMode == PresentationMode::AdaptiveAsync
+--- a/src/backends/drm/drm_output.h
++++ b/src/backends/drm/drm_output.h
+@@ -50,6 +50,11 @@ public:
+     void updateDpmsMode(DpmsMode dpmsMode);
+ 
+     bool shouldDisableCursorPlane() const;
++    /**
++     * @returns whether the monitor is to stay black while screen casts carry on.
++     * A dynamic property, so that Output stays as plugins were built against it.
++     */
++    bool blackout() const;
+     bool updateCursorLayer(std::optional<std::chrono::nanoseconds> allowedVrrDelay) override;
+ 
+     DrmLease *lease() const;
+--- a/src/plugins/screencast/outputscreencastsource.cpp
++++ b/src/plugins/screencast/outputscreencastsource.cpp
+@@ -104,6 +104,7 @@ void OutputScreenCastSource::resume()
+ 
+     connect(m_output, &Output::outputChange, this, &OutputScreenCastSource::report);
+     report(m_output->rect());
++    countViewers(m_output, 1);
+ 
+     m_active = true;
+ }
+@@ -116,6 +117,7 @@ void OutputScreenCastSource::pause()
+ 
+     if (m_output) {
+         disconnect(m_output, &Output::outputChange, this, &OutputScreenCastSource::report);
++        countViewers(m_output, -1);
+     }
+ 
+     m_active = false;
+--- a/src/plugins/screencast/regionscreencastsource.cpp
++++ b/src/plugins/screencast/regionscreencastsource.cpp
+@@ -41,6 +41,13 @@ RegionScreenCastScrapper::RegionScreenCastScrapper(RegionScreenCastSource *sourc
+             m_source->update(m_output, damage);
+         }
+     });
++
++    countViewers(output, 1);
++}
++
++RegionScreenCastScrapper::~RegionScreenCastScrapper()
++{
++    countViewers(m_output, -1);
+ }
+ 
+ RegionScreenCastSource::RegionScreenCastSource(const QRect &region, qreal scale, QObject *parent)
+--- a/src/plugins/screencast/regionscreencastsource.h
++++ b/src/plugins/screencast/regionscreencastsource.h
+@@ -11,6 +11,8 @@
+ #include "opengl/gltexture.h"
+ #include "opengl/glutils.h"
+ 
++#include <QPointer>
++
+ namespace KWin
+ {
+ 
+@@ -23,10 +25,11 @@ class RegionScreenCastScrapper : public QObject
+ 
+ public:
+     explicit RegionScreenCastScrapper(RegionScreenCastSource *source, Output *output);
++    ~RegionScreenCastScrapper() override;
+ 
+ private:
+     RegionScreenCastSource *m_source;
+-    Output *m_output;
++    QPointer<Output> m_output;
+ };
+ 
+ class RegionScreenCastSource : public ScreenCastSource
+--- a/src/plugins/screencast/screencastsource.h
++++ b/src/plugins/screencast/screencastsource.h
+@@ -7,6 +7,7 @@
+ #pragma once
+ 
+ #include <QObject>
++#include <QVariant>
+ 
+ class QImage;
+ 
+@@ -17,6 +18,16 @@ class Cursor;
+ class GLFramebuffer;
+ class GLTexture;
+ 
++/**
++ * Keeps count of the screen casts showing an output, as a dynamic property on it.
++ */
++inline void countViewers(QObject *output, int change)
++{
++    if (output) {
++        output->setProperty("_vergos_viewers", output->property("_vergos_viewers").toInt() + change);
++    }
++}
++
+ class ScreenCastSource : public QObject
+ {
+     Q_OBJECT
