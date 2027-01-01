@@ -3,6 +3,13 @@
 # is easy to set off by accident. Accounts made before hot corners had these
 # keep the corners they had: KWin's wildos_hotcorners plugin copies them over
 # once.
+[Theme]
+Id=tide
+
+[Taskbar]
+Style=floating
+Search=box
+
 [HotCorners]
 TopLeft=none
 TopRight=none

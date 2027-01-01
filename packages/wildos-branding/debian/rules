@@ -1,7 +1,7 @@
 #!/usr/bin/make -f
 
 WALL := debian/wildos-branding/usr/share/wallpapers/WildOS
-SRC_WALL := branding/wallpaper/misty-lake.jpg
+SRC_WALL := branding/wallpaper/tide.jpg
 LOGO := branding/logo
 AVATAR_DIR := debian/wildos-branding/usr/share/wildos
 
@@ -31,14 +31,15 @@ execute_after_dh_install:
 	python3 tools/wallpapers.py branding debian/wildos-branding/usr/share/wallpapers
 	# A Plasma style per theme glass, for Start, the flyouts and tooltips.
 	python3 tools/theme-variants.py files/desktoptheme files/themes 		debian/wildos-branding/usr/share/plasma/desktoptheme
-	# The default account picture is a square of the same photo centred on
-	# the island, so it stays a proper picture when cropped to a circle.
-	# The offsets are the island's place in misty-lake.jpg (7792x5197).
+	# The default account picture is a square from the middle of the Tide
+	# wallpaper, so it stays a proper picture when cropped to a circle.
 	install -d $(AVATAR_DIR)
-	magick $(SRC_WALL) -crop 2600x2600+2320+2000 +repage -resize 512x512 \
+	magick $(SRC_WALL) -gravity center -crop 1600x1600+0+0 +repage -resize 512x512 \
 		-strip $(AVATAR_DIR)/avatar-default.png
-	magick $(SRC_WALL) -crop 2600x2600+2320+2000 +repage -resize 256x256 \
+	magick $(SRC_WALL) -gravity center -crop 1600x1600+0+0 +repage -resize 256x256 \
 		-strip $(AVATAR_DIR)/avatar-default-256.png
+	# Files' preview stage still asks for this older name.
+	install -Dm644 $(SRC_WALL) $(WALL)/contents/images/misty-lake.jpg
 	# New accounts start with it as their picture: the desktop reads
 	# ~/.face.icon and AccountsService falls back to ~/.face. A copy rather
 	# than a link, so tools that save a new picture over it cannot reach the
@@ -71,10 +72,10 @@ execute_after_dh_install:
 		debian/wildos-branding/usr/share/plasma/look-and-feel/org.wildos.desktop/contents/previews/fullscreenpreview.jpg
 	magick $(SRC_WALL) -resize 320x200^ -gravity center -extent 320x200 \
 		debian/wildos-branding/usr/share/plasma/look-and-feel/org.wildos.desktop/contents/previews/preview.png
-	# Every colour of the WildOS scheme goes into the system kdeglobals,
-	# generated from WildOS.colors so the two cannot drift apart.
-	{ echo; echo "# Generated at build time from WildOS.colors."; \
-		awk -f debian/scheme-to-kdeglobals.awk files/WildOS.colors; } \
+	# Every colour of the default light scheme goes into the system
+	# kdeglobals, generated from WildOSLight.colors so the two cannot drift.
+	{ echo; echo "# Generated at build time from WildOSLight.colors."; \
+		awk -f debian/scheme-to-kdeglobals.awk files/WildOSLight.colors; } \
 		>> debian/wildos-branding/etc/xdg/kdeglobals
 	# The yellow and sea glass pointers Settings > Accessibility offers,
 	# recoloured from the Breeze Light this is built against so they keep

@@ -53,7 +53,7 @@ class Theme : public QObject
     // muted text brighter.
     Q_PROPERTY(bool strongerText READ strongerText NOTIFY strongerTextChanged)
 
-    // The theme picked in Settings > Personalisation > Themes ("dawn" when
+    // The theme picked in Settings > Personalisation > Themes ("tide" when
     // none has been).
     Q_PROPERTY(QString themeId READ themeId NOTIFY themeChanged)
     // Every glass surface is tinted relative to glassReference, the colour

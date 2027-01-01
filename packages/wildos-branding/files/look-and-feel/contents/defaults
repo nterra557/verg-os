@@ -1,19 +1,19 @@
 [kdeglobals][General]
-ColorScheme=WildOS
-AccentColor=143,180,255
+ColorScheme=WildOSLight
+AccentColor=13,107,114
 
 [kdeglobals][Icons]
-Theme=WildOS-dark
+Theme=WildOS
 
 [kdeglobals][KDE]
 widgetStyle=kvantum
 
 [plasmarc][Theme]
-name=wildos
+name=wildos-tide
 
 [kwinrc][org.kde.kdecoration2]
 library=org.kde.kwin.aurorae
-theme=__aurorae__svg__WildOS
+theme=__aurorae__svg__WildOSLight
 BorderSize=Tiny
 BorderSizeAuto=false
 ButtonsOnLeft=

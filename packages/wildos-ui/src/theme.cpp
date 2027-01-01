@@ -41,7 +41,7 @@ QColor parseColour(const QString &value)
 // glass is given as this one surface; every other surface keeps its
 // relation to it (see Style.tinted).
 const QColor darkReference = QColor::fromRgbF(24 / 255.0, 26 / 255.0, 34 / 255.0, 0.95);
-const QColor lightReference = QColor::fromRgbF(243 / 255.0, 243 / 255.0, 243 / 255.0, 0.96);
+const QColor lightReference = QColor::fromRgbF(231 / 255.0, 244 / 255.0, 248 / 255.0, 0.90);
 
 // {"colour": "#rrggbb", "alpha": 0.86}, or a bare "#rrggbb".
 QColor jsonColour(const QJsonValue &value)
@@ -210,7 +210,7 @@ void Theme::read()
         Q_EMIT fontFamilyChanged();
     }
 
-    const qreal factor = std::clamp(config->group(QStringLiteral("KDE")).readEntry("AnimationDurationFactor", 0.75), 0.0, 4.0);
+    const qreal factor = std::clamp(config->group(QStringLiteral("KDE")).readEntry("AnimationDurationFactor", 0.5), 0.0, 4.0);
     const bool reduced = factor <= 0.0;
     Spring::setReduced(reduced);
     if (reduced != m_reducedMotion || !qFuzzyCompare(1.0 + factor, 1.0 + m_animationFactor)) {
@@ -223,7 +223,7 @@ void Theme::read()
 
 qreal Theme::motionPace() const
 {
-    constexpr qreal shipped = 0.75;
+    constexpr qreal shipped = 0.5;
     return m_animationFactor <= 0.0 ? 1.0 : m_animationFactor / shipped;
 }
 
@@ -231,7 +231,7 @@ void Theme::readTheme()
 {
     KSharedConfigPtr config = KSharedConfig::openConfig(QStringLiteral("wildosrc"));
     config->reparseConfiguration();
-    const QString id = config->group(QStringLiteral("Theme")).readEntry("Id", QStringLiteral("dawn"));
+    const QString id = config->group(QStringLiteral("Theme")).readEntry("Id", QStringLiteral("tide"));
 
     QJsonObject theme;
     const QString path = QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("wildos/themes/%1.json").arg(id));

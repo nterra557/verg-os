@@ -13,7 +13,7 @@ QtObject {
     readonly property int sectionGap: 18
     readonly property int tileButtonHeight: 76
     readonly property int tileGap: 8
-    readonly property int tileRadius: 14
+    readonly property int tileRadius: 22
     readonly property int footerHeight: 56
     // Plasma's popup frame is drawn with a 22 px corner.
     readonly property int frameRadius: 22

@@ -2,11 +2,11 @@
     "KPlugin": {
         "Authors": [
             {
-                "Name": "Quang Nguyen Vinh"
+                "Name": "Verg OS project"
             }
         ],
         "Id": "WildOS",
-        "License": "Pexels License",
-        "Name": "Dawn"
+        "License": "GPL-3.0-or-later",
+        "Name": "Tide"
     }
 }

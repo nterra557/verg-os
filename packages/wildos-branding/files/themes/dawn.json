@@ -2,7 +2,7 @@
     "id": "dawn",
     "name": "Dawn",
     "order": 1,
-    "default": true,
+    "default": false,
     "description": "The Wild OS look. Calm and easy on the eyes, day or night.",
     "mode": "dark",
     "accent": {

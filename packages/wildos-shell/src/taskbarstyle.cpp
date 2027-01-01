@@ -76,7 +76,7 @@ void TaskbarStyle::read()
     KSharedConfigPtr config = KSharedConfig::openConfig(QStringLiteral("wildosrc"));
     config->reparseConfiguration();
     const KConfigGroup taskbar = config->group(QStringLiteral("Taskbar"));
-    const bool floating = taskbar.readEntry("Style") == QLatin1String("floating");
+    const bool floating = taskbar.readEntry("Style", QStringLiteral("floating")) != QLatin1String("docked");
     if (floating != m_floating) {
         m_floating = floating;
         Q_EMIT floatingChanged();
@@ -93,7 +93,7 @@ void TaskbarStyle::read()
     const bool battery = taskbar.readEntry("BatteryPercent", false);
     const bool input = taskbar.readEntry("InputIndicator", false);
     const bool taskView = taskbar.readEntry("TaskView", true);
-    QString search = taskbar.readEntry("Search", QStringLiteral("off"));
+    QString search = taskbar.readEntry("Search", QStringLiteral("box"));
     if (search != QLatin1String("icon") && search != QLatin1String("box")) {
         search = QStringLiteral("off");
     }
