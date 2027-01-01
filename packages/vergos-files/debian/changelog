@@ -1,3 +1,10 @@
+vergos-files (0.1.123) trixie; urgency=medium
+
+  * Files is no longer built. The package is a compatibility launcher that
+    opens folders in rustyfiles, the default file manager.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 15:30:00 +0000
+
 vergos-files (0.1.122) trixie; urgency=medium
 
   * Properties fits its window in every language: the tabs, buttons and long

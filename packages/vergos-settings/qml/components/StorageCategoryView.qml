@@ -30,7 +30,7 @@ ColumnLayout {
     }
 
     function openInFiles(path) {
-        System.launch("vergos-files", [path]);
+        System.launch("rustyfiles", [path]);
     }
 
     spacing: 14

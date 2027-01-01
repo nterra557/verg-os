@@ -125,7 +125,7 @@ Item {
         }
 
         Repeater {
-            model: ["org.vergos.files", "brave-browser", "org.vergos.mail", "org.vergos.store", "org.vergos.settings"]
+            model: ["rustyfiles", "brave-browser", "org.vergos.mail", "org.vergos.store", "org.vergos.settings"]
 
             Cell {
                 required property string modelData

@@ -64,7 +64,7 @@ appsDivider.writeConfig("sideMargin", "6");
 var tasks = bar.addWidget("org.vergos.tasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", [
-    "applications:org.vergos.files.desktop",
+    "applications:rustyfiles.desktop",
     "applications:brave-browser.desktop",
     "applications:org.vergos.mail.desktop",
     "applications:org.vergos.store.desktop",

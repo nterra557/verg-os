@@ -1,3 +1,9 @@
+vergos-system-dialogs (0.1.78) trixie; urgency=medium
+
+  * Opening a plugged-in drive opens it in rustyfiles.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 15:30:00 +0000
+
 vergos-system-dialogs (0.1.77) trixie; urgency=medium
 
   * The box that asks for your password before a change takes a pasted one,

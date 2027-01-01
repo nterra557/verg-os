@@ -156,7 +156,7 @@ QString autoPlayKey(const QString &kind)
 
 void openInFiles(const QString &location)
 {
-    QProcess::startDetached(QStringLiteral("vergos-files"), {location});
+    QProcess::startDetached(QStringLiteral("rustyfiles"), {location});
 }
 
 QString importer()

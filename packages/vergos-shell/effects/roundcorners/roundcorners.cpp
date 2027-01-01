@@ -57,6 +57,8 @@ static bool isFramelessVergosApp(EffectWindow *w)
 {
     static const QStringList apps = {
         QStringLiteral("org.vergos.files"),
+        QStringLiteral("rustyfiles"),
+        QStringLiteral("com.rustyfiles.linux"),
         QStringLiteral("org.vergos.settings"),
         QStringLiteral("org.vergos.store"),
         QStringLiteral("org.vergos.terminal"),

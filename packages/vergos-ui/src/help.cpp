@@ -114,6 +114,7 @@ QString Help::pageOf(const QString &desktopFileName)
         {u"org.vergos.disks"_s, u"apps/disks"_s},
         {u"org.vergos.edgewidgets"_s, u"using/widgets"_s},
         {u"org.vergos.files"_s, u"using/files"_s},
+        {u"rustyfiles"_s, u"using/files"_s},
         {u"org.vergos.games"_s, u"apps/games"_s},
         {u"org.vergos.mail"_s, u"using/mail"_s},
         {u"org.vergos.music"_s, u"apps/notes-music-videos-and-archive#music"_s},

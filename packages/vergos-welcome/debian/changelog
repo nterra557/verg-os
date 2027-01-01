@@ -2,8 +2,9 @@ vergos-welcome (0.1.23) trixie; urgency=medium
 
   * First start still treats a missing taskbar Style as docked. New
     accounts get floating from skel.
+  * The first-start taskbar picture shows rustyfiles.
 
- -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 16:00:00 +0000
+ -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 17:10:00 +0000
 
 vergos-welcome (0.1.22) trixie; urgency=medium
 

@@ -7,7 +7,8 @@ const friendlyNames = {
     "brave-browser": "Brave",
     "mullvad-browser": "Mullvad Browser",
     "org.kde.discover": QT_TR_NOOP("Store"),
-    "org.vergos.files": QT_TR_NOOP("Files"),
+    "rustyfiles": QT_TR_NOOP("rustyfiles"),
+    "org.vergos.files": QT_TR_NOOP("rustyfiles"),
     "org.vergos.store": QT_TR_NOOP("Store"),
     "systemsettings": QT_TR_NOOP("Settings"),
     "org.vergos.settings": QT_TR_NOOP("Settings"),
@@ -24,7 +25,7 @@ const friendlyNames = {
 
 // The default Start pins before Write and Tables, which every account made
 // until then was given.
-const pinsBeforeOffice = ["org.vergos.mail.desktop", "org.vergos.files.desktop", "org.vergos.calendar.desktop", "brave-browser.desktop", "mullvad-browser.desktop", "org.vergos.store.desktop", "org.vergos.settings.desktop", "org.vergos.terminal.desktop", "org.kde.kcalc.desktop", "org.kde.kwrite.desktop", "org.kde.okular.desktop", "org.kde.gwenview.desktop", "org.keepassxc.KeePassXC.desktop"];
+const pinsBeforeOffice = ["org.vergos.mail.desktop", "rustyfiles.desktop", "org.vergos.calendar.desktop", "brave-browser.desktop", "mullvad-browser.desktop", "org.vergos.store.desktop", "org.vergos.settings.desktop", "org.vergos.terminal.desktop", "org.kde.kcalc.desktop", "org.kde.kwrite.desktop", "org.kde.okular.desktop", "org.kde.gwenview.desktop", "org.keepassxc.KeePassXC.desktop"];
 
 // A default pin that takes over from an app pinned before it: an account
 // that still has the old one pinned gets the new one in its place, once.
@@ -47,7 +48,7 @@ const newAccountPins = ["org.vergos.music.desktop", "org.vergos.videos.desktop",
 
 // Apps that make up the system itself. Windows does not offer to uninstall
 // these from Start either.
-const coreApps = ["org.vergos.files", "org.vergos.store", "org.kde.dolphin", "org.kde.discover", "systemsettings", "org.vergos.settings", "org.kde.konsole",
+const coreApps = ["rustyfiles", "org.vergos.files", "org.vergos.store", "org.kde.dolphin", "org.kde.discover", "systemsettings", "org.vergos.settings", "org.kde.konsole",
     "org.vergos.report", "org.vergos.guide", "org.vergos.help", "org.vergos.taskmanager", "org.vergos.welcome", "org.vergos.winmode", "org.vergos.run", "org.vergos.security", "org.vergos.access"];
 
 // VERGOS's own apps, which the Store does not list: Settings removes them.

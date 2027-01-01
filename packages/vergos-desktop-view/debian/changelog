@@ -1,3 +1,10 @@
+vergos-desktop-view (0.1.55) trixie; urgency=medium
+
+  * Desktop icons open folders in rustyfiles. This computer opens the root
+    folder.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 15:30:00 +0000
+
 vergos-desktop-view (0.1.54) trixie; urgency=medium
 
   * Tells the taskbar whether the wallpaper behind it is pale.

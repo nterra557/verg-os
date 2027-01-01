@@ -524,7 +524,7 @@ void DeskOps::answer(const QString &choice, bool applyToAll)
 // handing them over to this.
 static void showProgress(KJob *job)
 {
-    job->setProperty("desktopFileName", QStringLiteral("org.vergos.files"));
+    job->setProperty("desktopFileName", QStringLiteral("rustyfiles"));
     if (auto tracker = KIO::getJobTracker()) {
         tracker->registerJob(job);
     }
@@ -561,11 +561,11 @@ void DeskOps::open(const QList<QUrl> &urls)
 {
     for (const QUrl &given : urls) {
         const QUrl url = Shortcuts::follow(given);
-        // vergos: addresses (This computer) are pages inside Files, not
-        // places KIO can reach, so they go straight to Files.
+        // vergos: addresses (This computer) were pages inside Files. rustyfiles
+        // has no such pages, so This computer opens the root folder.
         if (url.scheme() == QLatin1String("vergos")) {
             auto job = new KIO::CommandLauncherJob(QStringLiteral("vergos-files"), {url.toString()});
-            job->setDesktopName(QStringLiteral("org.vergos.files"));
+            job->setDesktopName(QStringLiteral("rustyfiles"));
             job->setUiDelegate(delegate());
             job->start();
             continue;
@@ -738,14 +738,14 @@ void DeskOps::openInFiles(const QList<QUrl> &urls)
     if (urls.isEmpty()) {
         return;
     }
-    const KService::Ptr files = KService::serviceByDesktopName(QStringLiteral("org.vergos.files"));
+    const KService::Ptr files = KService::serviceByDesktopName(QStringLiteral("rustyfiles"));
     if (!files) {
         open(urls);
         return;
     }
-    // vergos: addresses are pages inside Files that KIO cannot reach, and
-    // handing one to a launcher job sends it to kioexec to download, which
-    // fails and leaves Files never opening. They go to Files as arguments.
+    // vergos: addresses were pages inside Files that KIO cannot reach.
+    // They go through the vergos-files launcher, which maps them for
+    // rustyfiles.
     QStringList pages;
     for (const QUrl &url : urls) {
         if (url.scheme() == QLatin1String("vergos")) {
@@ -758,7 +758,7 @@ void DeskOps::openInFiles(const QList<QUrl> &urls)
             arguments.append(url.scheme() == QLatin1String("vergos") ? url.toString() : url.toString(QUrl::PreferLocalFile));
         }
         auto job = new KIO::CommandLauncherJob(QStringLiteral("vergos-files"), arguments);
-        job->setDesktopName(QStringLiteral("org.vergos.files"));
+        job->setDesktopName(QStringLiteral("rustyfiles"));
         job->setUiDelegate(delegate());
         job->start();
         return;

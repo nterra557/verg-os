@@ -899,17 +899,12 @@ PageScroll {
                     visible: page.installed.scrub_files === true
                     glyph: "image-off"
                     title: qsTr("Remove personal details from files")
-                    description: qsTr("Location, device and author names. Right-click a file in Files to use it.")
+                    description: qsTr("Location, device and author names. This belonged to VERGOS Files and is no longer offered.")
                     on: page.values.scrub_files === "on"
                     onSwitched: on => Advanced.set("scrub_files", on)
 
-                    // Files keeps which details go (vergos-files).
-                    extra: UI.LinkButton {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("Choose what is removed")
-                        enabled: page.values.scrub_files === "on"
-                        onClicked: UI.System.run("vergos-files", ["--remove-details-choices"])
-                    }
+                    // The Files dialog that chose which details go is gone
+                    // with VERGOS Files.
                 }
 
                 // Files' format window offers encryption only while it is on.

@@ -1,0 +1,51 @@
+#!/usr/bin/make -f
+
+DEB := upstream/rustyfiles-1.3.5-linux-x86_64.deb
+SHA256 := db07a72e9d6dbcc4235c48d9936bae36d86751d081bd61a80353f4bd919c5f89
+DEST := debian/vergos-rustyfiles
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+override_dh_auto_build:
+	echo "$(SHA256)  $(DEB)" | sha256sum -c -
+	# The GitHub release names the same bytes rustyfiles-linux-x86_64.deb.
+	grep -F "$(SHA256)  rustyfiles-linux-x86_64.deb" upstream/rustyfiles-linux-SHA256SUMS
+	rm -rf debian/upstream
+	dpkg-deb -x $(DEB) debian/upstream
+	test -x debian/upstream/usr/bin/rustyfiles
+
+override_dh_auto_test:
+	echo "$(SHA256)  $(DEB)" | sha256sum -c -
+
+override_dh_auto_install:
+	install -d $(DEST)/usr/bin \
+		$(DEST)/usr/share/applications \
+		$(DEST)/usr/share/icons/hicolor/256x256/apps \
+		$(DEST)/usr/share/icons/hicolor/scalable/apps \
+		$(DEST)/usr/share/doc/vergos-rustyfiles \
+		$(DEST)/usr/share/dbus-1/services \
+		$(DEST)/usr/lib/systemd/user/fm-shim.service.d
+	install -m755 debian/upstream/usr/bin/rustyfiles $(DEST)/usr/bin/rustyfiles
+	install -m644 data/rustyfiles.desktop $(DEST)/usr/share/applications/rustyfiles.desktop
+	install -m644 debian/upstream/usr/share/icons/hicolor/256x256/apps/rustyfiles.png \
+		$(DEST)/usr/share/icons/hicolor/256x256/apps/rustyfiles.png
+	install -m644 debian/upstream/usr/share/icons/hicolor/scalable/apps/rustyfiles.svg \
+		$(DEST)/usr/share/icons/hicolor/scalable/apps/rustyfiles.svg
+	install -m644 debian/upstream/usr/share/doc/rustyfiles/copyright \
+		$(DEST)/usr/share/doc/vergos-rustyfiles/copyright-upstream
+	install -m644 debian/copyright $(DEST)/usr/share/doc/vergos-rustyfiles/copyright
+	install -m644 upstream/SOURCE $(DEST)/usr/share/doc/vergos-rustyfiles/SOURCE
+	install -m644 data/org.rustyfiles.FileManager1.service \
+		$(DEST)/usr/share/dbus-1/services/org.rustyfiles.FileManager1.service
+	install -m644 data/fm-shim-rustyfiles.conf \
+		$(DEST)/usr/lib/systemd/user/fm-shim.service.d/50-vergos-rustyfiles.conf
+
+override_dh_auto_clean:
+	rm -rf debian/upstream
+
+# The official binary is already stripped.
+override_dh_strip:
+override_dh_shlibdeps:
+	dh_shlibdeps --dpkg-shlibdeps-params=--ignore-missing-info

@@ -1,3 +1,9 @@
+vergos-voice (0.1.21) trixie; urgency=medium
+
+  * Show in folder opens the recording in rustyfiles.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 15:30:00 +0000
+
 vergos-voice (0.1.20) trixie; urgency=medium
 
   * Recordings play through the speakers or headset you pick,

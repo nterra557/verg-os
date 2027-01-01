@@ -200,8 +200,8 @@ text/x-readme=org.kde.kwrite.desktop
 # Email links open in VERGOS Mail.
 x-scheme-handler/mailto=org.vergos.mail.desktop
 
-# Folders open in VERGOS Files, links to apps in the VERGOS Store.
-inode/directory=org.vergos.files.desktop
+# Folders open in rustyfiles, links to apps in the VERGOS Store.
+inode/directory=rustyfiles.desktop
 x-scheme-handler/appstream=org.vergos.store.desktop
 # Flathub's Install button hands its .flatpakref over as a flatpak+https:
 # link, which the Store opens on the app's page.

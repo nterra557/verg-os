@@ -1,3 +1,9 @@
+vergos-taskmanager (0.1.27) trixie; urgency=medium
+
+  * Open file location shows the program in rustyfiles.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 15:30:00 +0000
+
 vergos-taskmanager (0.1.26) trixie; urgency=medium
 
   * Show me, in Start's search and Help, points at End task.

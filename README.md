@@ -138,7 +138,7 @@ VERGOS has three parts.
 | Part | What it does |
 | --- | --- |
 | **Hardened base** | Debian 13 with Kicksecure's security packages: kernel and sysctl hardening, AppArmor, USB device control and RAM wiped on shutdown. Full-disk encryption is on by default at install, and updates are signed. |
-| **The Wild desktop** | KDE Plasma 6 underneath, with the screens you use redesigned: Start, the taskbar, Settings, Files, the Store, edge widgets, the installer, first start and the system dialogs. |
+| **The VERGOS desktop** | KDE Plasma 6 underneath, with the screens you use redesigned: Start, the taskbar, Settings, rustyfiles, the Store, edge widgets, the installer, first start and the system dialogs. |
 | **Windows mode** | A copy of Windows 11 Pro running out of sight, with each Windows program shown as its own window on your desktop. |
 
 On top sit our own apps: Write, Tables, Slides, Mail and Calendar, PDF, Capture, Notes, [Remote](https://github.com/vergos/remote), Music, Videos, Voice, Backup and Archive. [Ganger](https://github.com/vergos/ganger) and [Cooler](https://github.com/vergos/cooler) are in the Store and have their own repositories.
@@ -153,7 +153,8 @@ Most of what runs on a VERGOS PC is other people's work. VERGOS installs it from
 
 - **[Debian 13](https://www.debian.org)**: the base system and most packages, with a newer Linux kernel and Mesa from Debian's backports.
 - **[Kicksecure](https://www.kicksecure.com)**: the security hardening packages. One of them, security-misc, is rebuilt with a fix to its emergency shutdown helper.
-- **[KDE Plasma 6](https://kde.org/plasma-desktop/)**: KWin, the desktop shell and KDE's frameworks, under VERGOS's own Start, taskbar, Settings and Files.
+- **[KDE Plasma 6](https://kde.org/plasma-desktop/)**: KWin, the desktop shell and KDE's frameworks, under VERGOS's own Start, taskbar and Settings.
+- **[rustyfiles](https://rustyfiles.com)**: the default file manager, MIT licensed, from the official [GitHub releases](https://github.com/gelenmedya/rustyfiles) (Linux public beta). Only rustyfiles.com and that repository are official; rustyfiles.org is not the project.
 - **[LibreOffice](https://www.libreoffice.org)**: the engine under Write, Tables and Slides, patched for their look.
 - **[Calamares](https://calamares.io)**: the installer.
 - **[Evolution Data Server](https://gitlab.gnome.org/GNOME/evolution-data-server)**: accounts, mail and calendars for Mail.
@@ -400,7 +401,7 @@ The ISO is written to `out/`. The first build downloads about 3 GB of packages; 
 ## Roadmap
 
 - [x] Bootable live ISO and installer, with Secure Boot and encryption by default
-- [x] The Wild desktop: Start, taskbar, Settings, Files, Store, welcome, light and dark
+- [x] The VERGOS desktop: Start, taskbar, Settings, rustyfiles, Store, welcome, light and dark
 - [x] Signed update channel with stable and beta
 - [x] Windows mode for PCs with Windows 11 Pro, with pause, save to disk, restart and shut down
 - [x] Windows mode devices: printers, camera, microphone, USB devices, any folder or drive, and graphics (a slice of Intel's built-in graphics, or a whole spare card)

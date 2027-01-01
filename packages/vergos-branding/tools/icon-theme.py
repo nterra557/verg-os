@@ -927,7 +927,7 @@ SYMBOLIC_ONLY = {
 # renames (vergos-app-names) or replaces, and the generic names Plasma falls
 # back to. The board draws one set for light and dark.
 DRAWN_APPS = {
-    "vergos-files.svg": ["org.vergos.files", "system-file-manager", "org.kde.dolphin", "dolphin"],
+    "vergos-files.svg": ["rustyfiles", "org.vergos.files", "system-file-manager", "org.kde.dolphin", "dolphin"],
     "vergos-settings.svg": ["org.vergos.settings", "preferences-system", "systemsettings", "org.kde.systemsettings"],
     "vergos-store.svg": ["org.vergos.store", "plasmadiscover", "org.kde.discover", "system-software-install"],
     # Brave and Mullvad Browser keep their own icons; this is for anything

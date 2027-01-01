@@ -15,7 +15,7 @@
   <group name="General">
     <entry name="launchers" type="StringList">
       <label>The apps pinned to the taskbar, in order.</label>
-      <default>applications:org.vergos.files.desktop,applications:org.vergos.store.desktop,applications:org.vergos.settings.desktop</default>
+      <default>applications:rustyfiles.desktop,applications:org.vergos.store.desktop,applications:org.vergos.settings.desktop</default>
     </entry>
     <entry name="groupingAppIdBlacklist" type="StringList">
       <default></default>

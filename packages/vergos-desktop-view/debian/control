@@ -38,6 +38,7 @@ Depends:
 # "Widgets on the desktop" in Settings.
  plasma-widgets-addons,
 Recommends:
+ vergos-rustyfiles,
  vergos-files,
  vergos-settings,
  vergos-terminal,

@@ -1,3 +1,9 @@
+vergos-branding (0.1.394) trixie; urgency=medium
+
+  * Folders, Super+E, Start and the taskbar open rustyfiles.
+
+ -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 17:10:00 +0000
+
 vergos-branding (0.1.393) trixie; urgency=medium
 
   * Update status reads the VERGOS package source.
@@ -10,7 +16,7 @@ vergos-branding (0.1.393) trixie; urgency=medium
 vergos-branding (0.1.392) trixie; urgency=medium
 
   * .exe and .msi files open with Wine by default.
-  * Boot menu artwork and the VERGOS mark replace VERGOS identity.
+  * Boot menu artwork and the VERGOS mark replace the previous identity.
   * vergos-effects is on PATH, as the Personalisation notes say.
 
  -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:10:00 +0000

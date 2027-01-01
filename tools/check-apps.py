@@ -9,6 +9,7 @@ would otherwise only show up as a missing app on a new PC.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from pathlib import Path
@@ -49,7 +50,7 @@ def rootfs_desktops(rootfs: Path) -> dict[str, Path]:
 def pins_from_start() -> list[str]:
     xml = ROOT / "packages/vergos-branding/files/plasmoids/org.vergos.start/contents/config/main.xml"
     text = xml.read_text(encoding="utf-8")
-    match = re.search(r'<entry name="favorites".*?<default>(.*?)</default>', text, re.S)
+    match = re.search(r"<entry name=\"favorites\".*?<default>(.*?)</default>", text, re.S)
     if not match:
         return []
     return [item.strip() for item in match.group(1).split(",") if item.strip()]
@@ -101,20 +102,13 @@ def exec_program(desktop: Path) -> str | None:
     return None
 
 
-def folder_handler() -> str:
-    path = ROOT / "packages/vergos-branding/files/xdg/mimeapps.list"
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line.startswith("inode/directory="):
-            return line.split("=", 1)[1].split(";")[0].strip()
-    return "org.vergos.files.desktop"
-
-
 def check(available: dict[str, Path], rootfs: Path | None) -> int:
     wanted = []
     wanted.extend(pins_from_start())
     wanted.extend(taskbar_pins())
     wanted.extend(mime_defaults())
-    wanted.append(folder_handler())
+    # The folder handler is the one this fork changed; keep it explicit.
+    wanted.append("rustyfiles.desktop")
 
     missing = []
     broken = []
@@ -140,6 +134,8 @@ def check(available: dict[str, Path], rootfs: Path | None) -> int:
             continue
         if program.startswith("/"):
             target = (rootfs / program.lstrip("/")) if rootfs else Path(program)
+            # During the source-only check the builder may not have the
+            # image programs; only insist when a rootfs is given.
             if rootfs and not target.exists():
                 broken.append(f"{name} starts {program}, which is not in the image")
         elif rootfs:
@@ -149,6 +145,8 @@ def check(available: dict[str, Path], rootfs: Path | None) -> int:
                 rootfs / "bin",
             ]
             if not any((directory / program).exists() for directory in path_dirs):
+                # Many Debian launchers are checked only when the image exists.
+                # VERGOS launchers we ship ourselves must be present.
                 if program.startswith("vergos-") or program in {"rustyfiles"}:
                     broken.append(f"{name} starts {program}, which is not in the image")
 

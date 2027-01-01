@@ -79,6 +79,8 @@ KWin.SceneEffect {
         "org.vergos.camera": 44,
         "org.vergos.cooler": 44,
         "org.vergos.disks": 42,
+        "rustyfiles": 42,
+        "com.rustyfiles.linux": 42,
         "org.vergos.files": 42,
         "org.vergos.games": 44,
         "org.vergos.help": 42,
