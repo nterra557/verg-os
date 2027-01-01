@@ -139,8 +139,8 @@ MouseArea {
         if (start.hasWildSettings) {
             entries.push({ text: qsTr("Settings"), icon: "menu-settings", accessKey: "N", shortcut: "Win+I", run: () => start.openSettings() });
         }
-        if (has("org.wildos.files.desktop")) {
-            entries.push({ text: qsTr("Files"), icon: "folder", accessKey: "E", shortcut: "Win+E", run: () => start.launchApp("org.wildos.files.desktop", "") });
+        if (has("rustyfiles.desktop")) {
+            entries.push({ text: qsTr("rustyfiles"), icon: "folder", accessKey: "E", shortcut: "Win+E", run: () => start.launchApp("rustyfiles.desktop", "") });
         }
         if (has("org.wildos.terminal.desktop")) {
             entries.push({ text: qsTr("Terminal"), icon: "terminal", accessKey: "I", run: () => start.launchApp("org.wildos.terminal.desktop", "") });

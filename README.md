@@ -149,7 +149,8 @@ Most of what runs on a Wild OS PC is other people's work. Wild OS installs it fr
 
 - **[Debian 13](https://www.debian.org)**: the base system and most packages, with a newer Linux kernel and Mesa from Debian's backports.
 - **[Kicksecure](https://www.kicksecure.com)**: the security hardening packages. One of them, security-misc, is rebuilt with a fix to its emergency shutdown helper.
-- **[KDE Plasma 6](https://kde.org/plasma-desktop/)**: KWin, the desktop shell and KDE's frameworks, under Wild OS's own Start, taskbar, Settings and Files.
+- **[KDE Plasma 6](https://kde.org/plasma-desktop/)**: KWin, the desktop shell and KDE's frameworks, under Wild OS's own Start, taskbar and Settings.
+- **[rustyfiles](https://rustyfiles.com)**: the default file manager, MIT licensed, from the official [GitHub releases](https://github.com/gelenmedya/rustyfiles) (Linux public beta). Only rustyfiles.com and that repository are official; rustyfiles.org is not the project.
 - **[LibreOffice](https://www.libreoffice.org)**: the engine under Write, Tables and Slides, patched for their look.
 - **[Calamares](https://calamares.io)**: the installer.
 - **[Evolution Data Server](https://gitlab.gnome.org/GNOME/evolution-data-server)**: accounts, mail and calendars for Mail.

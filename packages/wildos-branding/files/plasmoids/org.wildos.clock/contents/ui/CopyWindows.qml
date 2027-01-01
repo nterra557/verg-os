@@ -41,7 +41,7 @@ Item {
     // from a program that doesn't say what it is, go under Files.
     function appIdFor(desktopEntry: string): string {
         const entry = desktopEntry.replace(/\.desktop$/, "");
-        return entry.length === 0 || entry === "org.kde.plasmashell" ? "org.wildos.files" : entry;
+        return entry.length === 0 || entry === "org.kde.plasmashell" ? "rustyfiles" : entry;
     }
 
     // All of them, unlike the pop-ups, which keep to the newest three.

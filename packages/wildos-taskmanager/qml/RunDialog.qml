@@ -28,7 +28,7 @@ UI.Dialog {
     UI.TextField {
         id: field
         Layout.fillWidth: true
-        placeholderText: qsTr("For example, wildos-files")
+        placeholderText: qsTr("For example, rustyfiles")
         error: errorLabel.text.length > 0
         Accessible.name: qsTr("Open")
         onAccepted: dialog.run()

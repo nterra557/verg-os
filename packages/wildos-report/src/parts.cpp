@@ -9,7 +9,7 @@ namespace Parts
 const QList<Part> &all()
 {
     static const QList<Part> parts{
-        {QStringLiteral("files"), QStringLiteral(QT_TRANSLATE_NOOP("Parts", "Files")), {QStringLiteral("wildos-files")}, QStringLiteral("wildos-files")},
+        {QStringLiteral("files"), QStringLiteral(QT_TRANSLATE_NOOP("Parts", "rustyfiles")), {QStringLiteral("rustyfiles"), QStringLiteral("wildos-files")}, QStringLiteral("wildos-rustyfiles")},
         {QStringLiteral("settings"), QStringLiteral(QT_TRANSLATE_NOOP("Parts", "Settings")), {QStringLiteral("wildos-settings")}, QStringLiteral("wildos-settings")},
         {QStringLiteral("store"), QStringLiteral(QT_TRANSLATE_NOOP("Parts", "Store")), {QStringLiteral("wildos-store"), QStringLiteral("packagekitd"), QStringLiteral("flatpak")},
          QStringLiteral("wildos-store")},

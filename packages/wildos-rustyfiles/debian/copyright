@@ -1,0 +1,43 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: rustyfiles
+Upstream-Contact: gelenmedya <https://github.com/gelenmedya/rustyfiles>
+Source: https://github.com/gelenmedya/rustyfiles
+Comment:
+ The binary in this package is the official Linux x86-64 .deb of rustyfiles
+ 1.3.5 from https://github.com/gelenmedya/rustyfiles/releases/tag/v1.3.5
+ SHA-256 db07a72e9d6dbcc4235c48d9936bae36d86751d081bd61a80353f4bd919c5f89
+ Only rustyfiles.com and that GitHub repository are official. rustyfiles.org
+ is not the project.
+
+Files: *
+Copyright: 2026 Özer Güzel (gelenmedya)
+License: MIT
+
+Files: debian/* data/*
+Copyright: Wild OS Developers
+License: GPL-3+
+
+License: MIT
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in all
+ copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ SOFTWARE.
+
+License: GPL-3+
+ This packaging is free software; you can redistribute it and/or modify it
+ under the terms of the GNU General Public License as published by the Free
+ Software Foundation, either version 3 of the License, or (at your option)
+ any later version.

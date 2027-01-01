@@ -38,6 +38,7 @@ Depends:
 # "Widgets on the desktop" in Settings.
  plasma-widgets-addons,
 Recommends:
+ wildos-rustyfiles,
  wildos-files,
  wildos-settings,
  wildos-terminal,

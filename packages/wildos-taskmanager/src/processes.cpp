@@ -1173,7 +1173,7 @@ void Processes::openFileLocation(const QString &key)
     if (exe.isEmpty()) {
         return;
     }
-    QProcess::startDetached(QStringLiteral("wildos-files"), {QStringLiteral("--select"), exe});
+    QProcess::startDetached(QStringLiteral("rustyfiles"), {QStringLiteral("--select"), exe});
 }
 
 QVariantList Processes::top(const QString &metric, int count) const

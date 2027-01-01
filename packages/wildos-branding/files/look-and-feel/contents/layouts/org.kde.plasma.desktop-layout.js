@@ -65,7 +65,7 @@ appsDivider.writeConfig("sideMargin", "6");
 var tasks = bar.addWidget("org.wildos.tasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", [
-    "applications:org.wildos.files.desktop",
+    "applications:rustyfiles.desktop",
     "applications:brave-browser.desktop",
     "applications:org.wildos.mail.desktop",
     "applications:org.wildos.store.desktop",

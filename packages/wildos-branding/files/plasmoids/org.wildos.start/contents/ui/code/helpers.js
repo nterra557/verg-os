@@ -7,7 +7,8 @@ const friendlyNames = {
     "brave-browser": "Brave",
     "mullvad-browser": "Mullvad Browser",
     "org.kde.discover": QT_TR_NOOP("Store"),
-    "org.wildos.files": QT_TR_NOOP("Files"),
+    "rustyfiles": QT_TR_NOOP("rustyfiles"),
+    "org.wildos.files": QT_TR_NOOP("rustyfiles"),
     "org.wildos.store": QT_TR_NOOP("Store"),
     "systemsettings": QT_TR_NOOP("Settings"),
     "org.wildos.settings": QT_TR_NOOP("Settings"),
@@ -24,7 +25,7 @@ const friendlyNames = {
 
 // The default Start pins before Write and Tables, which every account made
 // until then was given.
-const pinsBeforeOffice = ["org.wildos.mail.desktop", "org.wildos.files.desktop", "org.wildos.calendar.desktop", "brave-browser.desktop", "mullvad-browser.desktop", "org.wildos.store.desktop", "org.wildos.settings.desktop", "org.wildos.terminal.desktop", "org.kde.kcalc.desktop", "org.kde.kwrite.desktop", "org.kde.okular.desktop", "org.kde.gwenview.desktop", "org.keepassxc.KeePassXC.desktop"];
+const pinsBeforeOffice = ["org.wildos.mail.desktop", "rustyfiles.desktop", "org.wildos.calendar.desktop", "brave-browser.desktop", "mullvad-browser.desktop", "org.wildos.store.desktop", "org.wildos.settings.desktop", "org.wildos.terminal.desktop", "org.kde.kcalc.desktop", "org.kde.kwrite.desktop", "org.kde.okular.desktop", "org.kde.gwenview.desktop", "org.keepassxc.KeePassXC.desktop"];
 
 // A default pin that takes over from an app pinned before it: an account
 // that still has the old one pinned gets the new one in its place, once.
@@ -47,7 +48,7 @@ const newAccountPins = ["org.wildos.music.desktop", "org.wildos.videos.desktop",
 
 // Apps that make up the system itself. Windows does not offer to uninstall
 // these from Start either.
-const coreApps = ["org.wildos.files", "org.wildos.store", "org.kde.dolphin", "org.kde.discover", "systemsettings", "org.wildos.settings", "org.kde.konsole",
+const coreApps = ["rustyfiles", "org.wildos.files", "org.wildos.store", "org.kde.dolphin", "org.kde.discover", "systemsettings", "org.wildos.settings", "org.kde.konsole",
     "org.wildos.report", "org.wildos.guide", "org.wildos.help", "org.wildos.taskmanager", "org.wildos.welcome", "org.wildos.winmode", "org.wildos.run", "org.wildos.security", "org.wildos.access"];
 
 // Wild OS's own apps, which the Store does not list: Settings removes them.

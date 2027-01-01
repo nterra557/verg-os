@@ -79,6 +79,8 @@ KWin.SceneEffect {
         "org.wildos.camera": 44,
         "org.wildos.cooler": 44,
         "org.wildos.disks": 42,
+        "rustyfiles": 42,
+        "com.rustyfiles.linux": 42,
         "org.wildos.files": 42,
         "org.wildos.games": 44,
         "org.wildos.help": 42,

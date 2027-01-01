@@ -20,6 +20,7 @@ private Q_SLOTS:
         QTest::newRow("calendar") << QStringLiteral("wildos-calendar") << QStringLiteral("calendar");
         QTest::newRow("calendar service") << QStringLiteral("evolution-calendar-factory") << QStringLiteral("calendar");
         QTest::newRow("files") << QStringLiteral("wildos-files") << QStringLiteral("files");
+        QTest::newRow("rustyfiles") << QStringLiteral("rustyfiles") << QStringLiteral("files");
         QTest::newRow("unknown") << QStringLiteral("someapp") << QStringLiteral("other");
     }
 

@@ -125,7 +125,7 @@ Item {
         }
 
         Repeater {
-            model: ["org.wildos.files", "brave-browser", "org.wildos.mail", "org.wildos.store", "org.wildos.settings"]
+            model: ["rustyfiles", "brave-browser", "org.wildos.mail", "org.wildos.store", "org.wildos.settings"]
 
             Cell {
                 required property string modelData

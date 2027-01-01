@@ -29,7 +29,8 @@ Depends:
 # Phone link, experimental: Settings > Phone and the phone widget. Its
 # service starts only when Settings > Phone is open or a phone is paired.
  wildos-link (>= 0.1.1),
- wildos-files (>= 0.1.13),
+ wildos-rustyfiles (>= 1.3.5),
+ wildos-files (>= 0.1.123),
  wildos-store,
  wildos-welcome,
  wildos-appbridge,
