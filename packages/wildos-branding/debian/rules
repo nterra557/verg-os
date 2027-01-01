@@ -1,7 +1,7 @@
 #!/usr/bin/make -f
 
 WALL := debian/wildos-branding/usr/share/wallpapers/WildOS
-SRC_WALL := branding/wallpaper/misty-lake.jpg
+SRC_WALL := branding/wallpaper/tide.jpg
 LOGO := branding/logo
 AVATAR_DIR := debian/wildos-branding/usr/share/wildos
 
@@ -29,16 +29,29 @@ execute_after_dh_install:
 	# The themes' photos, one package each, from the 5K masters in
 	# branding/wallpaper/photos (see the tool and photos.json).
 	python3 tools/wallpapers.py branding debian/wildos-branding/usr/share/wallpapers
+	# Dawn keeps its own misty-lake package now that WildOS is Tide.
+	install -d debian/wildos-branding/usr/share/wallpapers/WildOS-misty-lake/contents/images
+	for size in 7680x4320 5120x2880 3840x2160 2560x1600 2560x1440 1920x1200 1920x1080 1680x1050 1366x768 1280x800; do \
+		magick branding/wallpaper/misty-lake.jpg -resize "$$size^" -gravity center -extent $$size \
+			-quality 90 debian/wildos-branding/usr/share/wallpapers/WildOS-misty-lake/contents/images/$$size.jpg; \
+	done
+	magick branding/wallpaper/misty-lake.jpg -resize 600x375^ -gravity center -extent 600x375 \
+		-quality 85 debian/wildos-branding/usr/share/wallpapers/WildOS-misty-lake/contents/screenshot.jpg
+	printf '%s\n' '{' '    "KPlugin": {' '        "Authors": [{"Name": "Quang Nguyen Vinh"}],' \
+		'        "Id": "WildOS-misty-lake",' '        "License": "Pexels License",' \
+		'        "Name": "Misty Lake"' '    }' '}' \
+		> debian/wildos-branding/usr/share/wallpapers/WildOS-misty-lake/metadata.json
 	# A Plasma style per theme glass, for Start, the flyouts and tooltips.
 	python3 tools/theme-variants.py files/desktoptheme files/themes 		debian/wildos-branding/usr/share/plasma/desktoptheme
-	# The default account picture is a square of the same photo centred on
-	# the island, so it stays a proper picture when cropped to a circle.
-	# The offsets are the island's place in misty-lake.jpg (7792x5197).
+	# The default account picture is a square from the middle of the Tide
+	# wallpaper, so it stays a proper picture when cropped to a circle.
 	install -d $(AVATAR_DIR)
-	magick $(SRC_WALL) -crop 2600x2600+2320+2000 +repage -resize 512x512 \
+	magick $(SRC_WALL) -gravity center -crop 1600x1600+0+0 +repage -resize 512x512 \
 		-strip $(AVATAR_DIR)/avatar-default.png
-	magick $(SRC_WALL) -crop 2600x2600+2320+2000 +repage -resize 256x256 \
+	magick $(SRC_WALL) -gravity center -crop 1600x1600+0+0 +repage -resize 256x256 \
 		-strip $(AVATAR_DIR)/avatar-default-256.png
+	# Files' preview stage still asks for this older name.
+	install -Dm644 $(SRC_WALL) $(WALL)/contents/images/misty-lake.jpg
 	# New accounts start with it as their picture: the desktop reads
 	# ~/.face.icon and AccountsService falls back to ~/.face. A copy rather
 	# than a link, so tools that save a new picture over it cannot reach the

@@ -1,8 +1,8 @@
 import QtQuick
 import WildOS.UI as UI
 
-// The darker strip along the bottom: who is signed in on the left, Files,
-// Settings and Power on the right.
+// The darker strip along the bottom: Files, Settings and Power as dark-teal
+// pills. The account picture sits at the top of Start.
 Item {
     id: footer
 
@@ -42,6 +42,7 @@ Item {
 
     WButton {
         id: userButton
+        visible: false
         x: 22
         anchors.verticalCenter: parent.verticalCenter
         width: userRow.implicitWidth + 18
@@ -109,21 +110,21 @@ Item {
             id: filesButton
             width: 44
             height: 44
-            radius: 10
+            radius: 22
             focusPolicy: Qt.NoFocus
             iconName: "folder"
             iconSize: 19
             stroke: 1.8
             tip: qsTr("Files")
             onClicked: footer.launcher.launchApp("org.wildos.files.desktop", footer.launcher.homeUrl)
-            Keys.onPressed: event => footer.arrows(event, userButton, settingsButton)
+            Keys.onPressed: event => footer.arrows(event, null, settingsButton)
         }
 
         UI.IconButton {
             id: settingsButton
             width: 44
             height: 44
-            radius: 10
+            radius: 22
             focusPolicy: Qt.NoFocus
             iconName: "cog"
             iconSize: 19
@@ -137,7 +138,7 @@ Item {
             id: powerButton
             width: 44
             height: 44
-            radius: 10
+            radius: 22
             focusPolicy: Qt.NoFocus
             iconName: "power"
             iconSize: 19

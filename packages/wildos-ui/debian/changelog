@@ -1,3 +1,10 @@
+wildos-ui (0.1.144) trixie; urgency=medium
+
+  * Light glass fallbacks stay the earlier grey. Tide's pale blue glass
+    applies only while the theme Id is tide.
+
+ -- Wild OS Developers <dev@wildos.io>  Fri, 01 Jan 2027 16:00:00 +0000
+
 wildos-ui (0.1.143) trixie; urgency=medium
 
   * A quick click on an open menu's button closes the menu instead of
