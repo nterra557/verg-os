@@ -40,10 +40,10 @@ VARIANTS = {
     },
     "VergosLight": {
         "name": "VERGOS Light",
-        "title": "#e7f4f8",
-        "ink": "#12343a",
-        "text": "18,52,58",
-        "text_inactive": "74,100,106",
+        "title": "#f3f3f3",
+        "ink": "#1a1a1a",
+        "text": "26,26,26",
+        "text_inactive": "96,96,96",
         "edge": "#000000",
         "edge_opacity": 0.18,
         "hover": "#000000",
@@ -63,7 +63,7 @@ TITLE_H = 42
 # The edge is 1px, but a larger border size picked in System Settings widens
 # the decoration; this much window colour inside the edge keeps it seamless.
 BAND = 8
-RADIUS = 18
+RADIUS = 14
 BUTTON_W = 46
 
 # Padding holds the shadow; two sigma either side is where it fades to nothing.

@@ -1,3 +1,10 @@
+vergos-branding (0.1.395) trixie; urgency=medium
+
+  * Existing light accounts keep the earlier grey glass. Tide's pale blue
+    glass applies only while the theme Id is tide.
+
+ -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 17:30:00 +0000
+
 vergos-branding (0.1.394) trixie; urgency=medium
 
   * Folders, Super+E, Start and the taskbar open rustyfiles.

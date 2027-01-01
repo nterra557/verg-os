@@ -1,26 +1,14 @@
 #!/usr/bin/make -f
 
-DEST := debian/vergos-files
-
 %:
 	dh $@
 
 override_dh_auto_configure:
-override_dh_auto_build:
+	dh_auto_configure -- -DCMAKE_BUILD_TYPE=Release
+
 override_dh_auto_test:
 	sh -n shim/vergos-files
 	# --help must not start the GUI: Backup probes it.
-	out=$$(sh shim/vergos-files --help); \
+	out=$$(./shim/vergos-files --help); \
 	echo "$$out" | grep -q 'compatibility launcher'; \
 	! echo "$$out" | grep -q -- '--format'
-
-override_dh_auto_install:
-	install -d $(DEST)/usr/bin \
-		$(DEST)/usr/share/applications \
-		$(DEST)/usr/lib/systemd/user/fm-shim.service.d
-	install -m755 shim/vergos-files $(DEST)/usr/bin/vergos-files
-	install -m644 data/org.vergos.files.desktop $(DEST)/usr/share/applications/org.vergos.files.desktop
-	install -m644 data/fm-shim-vergos-files.conf \
-		$(DEST)/usr/lib/systemd/user/fm-shim.service.d/50-vergos-files.conf
-
-override_dh_auto_clean:

@@ -1,3 +1,9 @@
+vergos-help (0.1.23) trixie; urgency=medium
+
+  * Tokenizer reference pieces match the VERGOS strings.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 17:30:00 +0000
+
 vergos-help (0.1.22) trixie; urgency=medium
 
   * The newest guides.

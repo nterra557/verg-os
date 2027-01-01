@@ -1,3 +1,10 @@
+vergos-files (0.1.124) trixie; urgency=medium
+
+  * The safe box stays installed. Opening a folder as administrator is
+    refused instead of being handed to rustyfiles.
+
+ -- VERGOS Developers <dev@vergos.example>  Fri, 01 Jan 2027 17:30:00 +0000
+
 vergos-files (0.1.123) trixie; urgency=medium
 
   * Files is no longer built. The package is a compatibility launcher that

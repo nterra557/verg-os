@@ -1,3 +1,10 @@
+vergos-ui (0.1.145) trixie; urgency=medium
+
+  * Light glass fallbacks stay the earlier grey. Tide's pale blue glass
+    applies only while the theme Id is tide.
+
+ -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 17:30:00 +0000
+
 vergos-ui (0.1.144) trixie; urgency=medium
 
   * Light glass is pale blue. A missing theme Id still means Dawn, so an

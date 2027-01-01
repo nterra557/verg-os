@@ -567,7 +567,7 @@ QString RunApp::startPath(const QString &text, const QString &path, const QStrin
             QUrl elevated;
             elevated.setScheme(QStringLiteral("admin"));
             elevated.setPath(info.absoluteFilePath());
-            startApp(text, QStringLiteral("rustyfiles"), {elevated.toString()}, false);
+            startApp(text, QStringLiteral("org.vergos.files"), {elevated.toString()}, false);
         } else {
             openUrl(text, url);
         }
