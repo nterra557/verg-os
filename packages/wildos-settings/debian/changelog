@@ -1,3 +1,10 @@
+wildos-settings (0.1.409) trixie; urgency=medium
+
+  * About this PC names VERGOS and credits Wild OS as upstream.
+  * Animation speeds saved under the old 0.75 baseline keep the chosen pace.
+
+ -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:10:00 +0000
+
 wildos-settings (0.1.408) trixie; urgency=medium
 
   * Personalisation can turn glass, blur and animation off together.

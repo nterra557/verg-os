@@ -142,7 +142,7 @@ PageScroll {
     Repeater {
         model: [
             { title: qsTr("Device specifications"), rows: page.deviceSpecs, licence: false },
-            { title: qsTr("Wild OS specifications"), rows: page.osSpecs, licence: true }
+            { title: qsTr("VERGOS specifications"), rows: page.osSpecs, licence: true }
         ]
 
         ColumnLayout {
@@ -251,7 +251,7 @@ PageScroll {
 
                         UI.Label {
                             Layout.fillWidth: true
-                            text: qsTr("Wild OS is free and open source. You are free to use it, share it and change it under the terms of its licences.")
+                            text: qsTr("VERGOS is free and open source under the GNU General Public License, version 3 or later. It is based on Wild OS by Wild Origins. You are free to use it, share it and change it under the terms of its licences.")
                             size: 12.5
                             color: UI.Style.inkMuted
                             wrapMode: Text.Wrap
@@ -346,7 +346,7 @@ PageScroll {
                     size: 20
                 }
                 title: qsTr("Get help")
-                description: qsTr("Guides for using and fixing Wild OS")
+                description: qsTr("Guides for using and fixing this system")
                 external: true
                 onClicked: UI.Help.open()
             }
@@ -364,10 +364,10 @@ PageScroll {
 
             UI.SettingRow {
                 iconName: "globe"
-                title: qsTr("Wild OS website")
-                description: "wildos.io"
+                title: qsTr("VERGOS source")
+                description: "github.com/nterra557/verg-os"
                 external: true
-                onClicked: Qt.openUrlExternally("https://wildos.io/")
+                onClicked: Qt.openUrlExternally("https://github.com/nterra557/verg-os")
             }
 
             UI.SettingRow {
@@ -375,7 +375,7 @@ PageScroll {
                 title: qsTr("Source code")
                 description: qsTr("Read it, build it or take part on GitHub")
                 external: true
-                onClicked: Qt.openUrlExternally("https://github.com/wildorigins/wildos")
+                onClicked: Qt.openUrlExternally("https://github.com/nterra557/verg-os")
             }
         }
     }
@@ -392,6 +392,14 @@ PageScroll {
             width: parent.width
 
             // GitHub usernames, the same people as Contributors in README.md.
+            UI.SettingRow {
+                iconName: "code"
+                title: qsTr("Upstream: Wild OS / Wild Origins")
+                description: qsTr("VERGOS is a derivative of Wild OS. Wild OS code and translations remain under GPL-3.0-or-later.")
+                external: true
+                onClicked: Qt.openUrlExternally("https://github.com/wildorigins/wildos")
+            }
+
             UI.SettingRow {
                 iconName: "code"
                 title: qsTr("Code and translations")

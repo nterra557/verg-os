@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="tide" gradientUnits="userSpaceOnUse" x1="12" y1="10" x2="88" y2="90">
+      <stop offset="0" stop-color="#5ee0ea"/>
+      <stop offset="0.55" stop-color="#2a9bb8"/>
+      <stop offset="1" stop-color="#e89ab0"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="96" height="96" rx="23" fill="#12343c"/>
+  <g transform="translate(8 10) scale(0.56)">
+    <path d="M28 28c18 8 28 8 47 0 18-8 29-8 47 0v18c-18-8-29-8-47 0-19 8-29 8-47 0z" fill="url(#tide)"/>
+    <path d="M38 62 L75 128 L112 62 L96 62 L75 104 L54 62 Z" fill="url(#tide)"/>
+  </g>
+</svg>

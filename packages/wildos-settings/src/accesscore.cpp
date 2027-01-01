@@ -924,11 +924,20 @@ double animationSpeed()
 {
     // The factor itself while animations are on, as KDE's own page or a
     // command may have set it.
-    const double factor = fresh(QStringLiteral("kdeglobals"))->group(QStringLiteral("KDE")).readEntry("AnimationDurationFactor", 0.5);
+    KSharedConfigPtr globals = fresh(QStringLiteral("kdeglobals"));
+    KConfigGroup kde = globals->group(QStringLiteral("KDE"));
+    const double factor = kde.readEntry("AnimationDurationFactor", 0.5);
+    const double kept = fresh(QStringLiteral("wildosrc"))->group(QStringLiteral("Accessibility")).readEntry("AnimationSpeed", 1.0);
     if (factor > 0.0) {
+        // Older accounts stored 0.75/speed. Tide's baseline is 0.5, so
+        // rewrite those factors and keep the speed the person chose.
+        if (kept > 0.0 && qFuzzyCompare(factor, 0.75 / kept) && !qFuzzyCompare(factor, 0.5 / kept)) {
+            kde.writeEntry("AnimationDurationFactor", 0.5 / kept, KConfig::Notify);
+            globals->sync();
+            return kept;
+        }
         return 0.5 / factor;
     }
-    const double kept = fresh(QStringLiteral("wildosrc"))->group(QStringLiteral("Accessibility")).readEntry("AnimationSpeed", 1.0);
     return kept > 0.0 ? kept : 1.0;
 }
 

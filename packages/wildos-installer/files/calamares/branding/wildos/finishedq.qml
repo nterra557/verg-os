@@ -68,7 +68,7 @@ Item {
         visible: !page.failed
         anchors.fill: parent
         centred: true
-        title: qsTr("Wild OS is installed")
+        title: qsTr("VERGOS is installed")
         subtitle: page.keyPending ? qsTr("One thing before you restart. Keep this key somewhere other than this PC.")
             // Remove everything starts the installer from the PC's own disk,
             // so there is no USB stick to take out.
@@ -139,7 +139,7 @@ Item {
                 visible: Installer.drives.length === 0
                 wrapTitle: true
                 title: qsTr("No USB stick found")
-                description: qsTr("Plug one in, other than the one Wild OS is on, then press Look again.")
+                description: qsTr("Plug one in, other than the one VERGOS is on, then press Look again.")
                 UI.Button {
                     text: qsTr("Look again")
                     onClicked: Installer.refreshDrives()
@@ -190,8 +190,8 @@ Item {
         UI.Note {
             visible: page.keptOther
             Layout.fillWidth: true
-            text: page.keptWindows ? qsTr("When the PC starts, a menu lets you choose Wild OS or Windows.")
-                                   : qsTr("When the PC starts, a menu lets you choose Wild OS or your other system.")
+            text: page.keptWindows ? qsTr("When the PC starts, a menu lets you choose VERGOS or Windows.")
+                                   : qsTr("When the PC starts, a menu lets you choose VERGOS or your other system.")
         }
     }
 

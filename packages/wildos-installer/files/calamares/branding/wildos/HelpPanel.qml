@@ -23,11 +23,11 @@ FocusScope {
             intro: qsTr("Installing takes about 10 minutes. Nothing on your disk changes until you press Install on the last step, so you can look around first."),
             sections: [
                 { t: qsTr("Language and keyboard"), b: qsTr("Pick the layout printed on your keys and try it in the box. It matters for the disk password, which you type before anything else loads.") },
-                { t: qsTr("This PC"), b: qsTr("Checks this computer. An amber mark is a setting to change in Windows before Wild OS can sit beside it. Replacing Windows needs none of them.") },
+                { t: qsTr("This PC"), b: qsTr("Checks this computer. An amber mark is a setting to change in Windows before VERGOS can sit beside it. Replacing Windows needs none of them.") },
                 { t: qsTr("Your setup"), b: qsTr("A few questions about how you will use this PC. Anything you skip can be set up later in Settings.") },
                 { t: qsTr("Where to install"), b: qsTr("Keep Windows and share the disk, replace it, or set up partitions yourself.") },
                 { t: qsTr("Disk password"), b: qsTr("Locks everything when the computer is off. The recovery key is a spare way in, in case you forget it.") },
-                { t: qsTr("Afterwards"), b: qsTr("When the computer restarts, Wild OS asks for your region, Wi-Fi and account, and can bring your files across from Windows.") }
+                { t: qsTr("Afterwards"), b: qsTr("When the computer restarts, VERGOS asks for your region, Wi-Fi and account, and can bring your files across from Windows.") }
             ],
             steps: []
         },
@@ -35,8 +35,8 @@ FocusScope {
             title: qsTr("Which one is right for me?"),
             intro: "",
             sections: [
-                { t: qsTr("Keep Windows and add Wild OS"), b: qsTr("Best if you still need Windows now and then. Both stay on the disk, and each time you switch on you pick which one starts. Windows keeps its files, and the space you give Wild OS comes from Windows' free space.") },
-                { t: qsTr("Replace Windows with Wild OS"), b: qsTr("Best if you are done with Windows. Everything on the disk is erased, so copy your files to a USB drive or online storage first. Wild OS gets the whole disk.") },
+                { t: qsTr("Keep Windows and add VERGOS"), b: qsTr("Best if you still need Windows now and then. Both stay on the disk, and each time you switch on you pick which one starts. Windows keeps its files, and the space you give VERGOS comes from Windows' free space.") },
+                { t: qsTr("Replace Windows with VERGOS"), b: qsTr("Best if you are done with Windows. Everything on the disk is erased, so copy your files to a USB drive or online storage first. VERGOS gets the whole disk.") },
                 { t: qsTr("Set up disks yourself"), b: qsTr("For people who know partitions: decide what each part of the disk is for, its size and whether it is encrypted.") }
             ],
             steps: []
@@ -55,7 +55,7 @@ FocusScope {
         },
         "uefi": {
             title: qsTr("Starting the installer in UEFI mode"),
-            intro: qsTr("This installer was started the old way, legacy BIOS mode. Wild OS installs fine like that, but games with anti-cheat need a PC started the modern way, UEFI, with Secure Boot."),
+            intro: qsTr("This installer was started the old way, legacy BIOS mode. VERGOS installs fine like that, but games with anti-cheat need a PC started the modern way, UEFI, with Secure Boot."),
             sections: [],
             steps: [
                 qsTr("Restart the computer with the USB stick in. As it starts, press the key for the boot menu: often F12, F11, F8 or Esc."),
@@ -65,7 +65,7 @@ FocusScope {
         },
         "bitlocker": {
             title: qsTr("Pausing BitLocker in Windows"),
-            intro: qsTr("BitLocker is Windows' own drive encryption. While it is on, nothing outside Windows can safely make the Windows drive smaller, which is how Wild OS makes room. Suspending it lasts until Windows next restarts, then Windows turns it back on by itself."),
+            intro: qsTr("BitLocker is Windows' own drive encryption. While it is on, nothing outside Windows can safely make the Windows drive smaller, which is how VERGOS makes room. Suspending it lasts until Windows next restarts, then Windows turns it back on by itself."),
             sections: [
                 { t: qsTr("Before you start"), b: qsTr("Make sure you know your Microsoft account password or have your BitLocker recovery key. Windows may ask for it.") }
             ],
@@ -100,7 +100,7 @@ FocusScope {
         },
         "space": {
             title: qsTr("Making room in Windows"),
-            intro: qsTr("Wild OS needs 40 GB, taken from the free space on the Windows drive. Windows keeps what it already uses."),
+            intro: qsTr("VERGOS needs 40 GB, taken from the free space on the Windows drive. Windows keeps what it already uses."),
             sections: [],
             steps: [
                 qsTr("Start Windows and open Settings, then System, then Storage."),
@@ -110,7 +110,7 @@ FocusScope {
         },
         "encryption": {
             title: qsTr("About the disk password"),
-            intro: qsTr("Wild OS encrypts its part of the disk. Without the disk password or the recovery key, what is on it is unreadable, even to someone who takes the disk out."),
+            intro: qsTr("VERGOS encrypts its part of the disk. Without the disk password or the recovery key, what is on it is unreadable, even to someone who takes the disk out."),
             sections: [
                 { t: qsTr("The recovery key"), b: qsTr("A second way to unlock the disk. Save it to a USB stick or write it down at the end of the install, and keep it away from this computer.") },
                 { t: qsTr("Not encrypting"), b: qsTr("Starts a little faster, but anyone who has your computer can read your files.") }

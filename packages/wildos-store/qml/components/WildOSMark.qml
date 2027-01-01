@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import WildOS.UI as UI
 
-// The Wild OS mark, filled, as the Wild OS section's sidebar item and its
+// The VERGOS mark, filled, as the system section's sidebar item and its
 // summary bar draw it.
 Item {
     id: mark
@@ -18,7 +18,6 @@ Item {
         height: 150
         preferredRendererType: Shape.CurveRenderer
         transform: [
-            Translate { x: -18; y: 10.5 },
             Scale { xScale: mark.size / 150; yScale: mark.size / 150 }
         ]
 
@@ -26,7 +25,7 @@ Item {
             strokeColor: "transparent"
             fillColor: mark.color
             PathSvg {
-                path: "M37 17 L50.34 40 L64.75 64.84 L79.16 40 L92.5 17 L105.84 40 L134.26 89 L120.76 112.28 L92.5 63.55 L64.91 111.12 L23.66 40Z"
+                path: "M28 28c18 8 28 8 47 0 18-8 29-8 47 0v18c-18-8-29-8-47 0-19 8-29 8-47 0z"
             }
         }
 
@@ -34,7 +33,7 @@ Item {
             strokeColor: "transparent"
             fillColor: mark.color
             PathSvg {
-                path: "M148.5 17 L162 40 L148.5 63 L135 40Z"
+                path: "M38 62 L75 128 L112 62 L96 62 L75 104 L54 62 Z"
             }
         }
     }

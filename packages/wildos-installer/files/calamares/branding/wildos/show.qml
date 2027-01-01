@@ -98,7 +98,7 @@ Item {
     onCurrentStageChanged: Global.insert("wildosStage", currentStage)
 
     // One picture and what it shows, in turn as the install goes on. The
-    // pictures are of Wild OS itself (images/tour-*.webp).
+    // pictures are of VERGOS itself (images/tour-*.webp).
     readonly property var tour: [
         { picture: "images/tour-start.webp", title: qsTr("Everything starts here"),
           body: qsTr("Press the Windows key and type. Start finds apps, files and settings on this PC, and nothing you type leaves it.") },
@@ -152,7 +152,7 @@ Item {
     WPage {
         id: page
         anchors.fill: parent
-        title: qsTr("Installing Wild OS")
+        title: qsTr("Installing VERGOS")
         subtitle: qsTr("This takes about 10 minutes. You can leave it running and come back.")
 
         UI.Card {

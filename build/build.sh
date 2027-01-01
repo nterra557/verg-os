@@ -50,9 +50,9 @@ BUILD_THREADS=$(( mem_kib / 1572864 ))
 [ "$BUILD_THREADS" -lt 2 ] && BUILD_THREADS=2
 OUT=/out
 SUITE=trixie
-VOLID=WILDOS
+VOLID=VERGOS
 VERSION=$(sed -n '1s/.*(\(.*\)).*/\1/p' "$SRC/packages/wildos-base/debian/changelog")
-ISO_NAME="wildos-${VERSION}-amd64.iso"
+ISO_NAME="vergos-${VERSION}-amd64.iso"
 KICKSECURE_KEY=/usr/share/keyrings/kicksecure-derivative.asc
 
 log() { printf '\n==> [%s] %s\n' "$(date +%T)" "$*"; }

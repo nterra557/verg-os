@@ -1,4 +1,4 @@
-/* The disk as it will be: what the other system keeps, then Wild OS. */
+/* The disk as it will be: what the other system keeps, then VERGOS. */
 import QtQuick
 import QtQuick.Layouts
 import WildOS.UI as UI
@@ -68,7 +68,7 @@ RowLayout {
         bottomLeftRadius: bar.otherShare > 0 ? 6 : 12
         topRightRadius: 12
         bottomRightRadius: 12
-        name: "Wild OS"
+        name: "VERGOS"
         size: bar.wildosSize
         ink: UI.Style.textOnAccent
         strong: true

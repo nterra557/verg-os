@@ -1,3 +1,9 @@
+wildos-desktop (0.1.98) trixie; urgency=medium
+
+  * Wine is installed and is the default handler for .exe and .msi files.
+
+ -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:10:00 +0000
+
 wildos-desktop (0.1.97) trixie; urgency=medium
 
   * Pictures takes over from Gwenview: pins and default apps move over, and

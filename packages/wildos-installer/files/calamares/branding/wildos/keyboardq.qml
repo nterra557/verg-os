@@ -33,7 +33,7 @@ WPage {
     property string pendingLanguage: ""
 
     title: qsTr("Choose your language and keyboard")
-    subtitle: qsTr("Wild OS uses these from now on, and after it is installed.")
+    subtitle: qsTr("VERGOS uses these from now on, and after it is installed.")
     gap: 18
 
     // What people search for besides a layout's name: its countries,

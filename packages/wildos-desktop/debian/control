@@ -34,6 +34,8 @@ Depends:
  wildos-welcome,
  wildos-appbridge,
  wildos-winmode,
+# Wine is the default handler for .exe and .msi files.
+ vergos-wine,
  wildos-launch,
  wildos-lighting,
  wildos-setup (>= 0.1.15),

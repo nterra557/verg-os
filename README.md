@@ -1,3 +1,7 @@
+# VERGOS
+
+VERGOS is a GPL-3.0-or-later desktop based on [Wild OS](https://github.com/wildorigins/wildos) by Wild Origins. The rest of this file is the upstream Wild OS documentation. Distro identity on the image is VERGOS: os-release, installer, boot menu and About this PC. Build steps for this fork are in [docs/BUILDING-VERGOS.md](docs/BUILDING-VERGOS.md).
+
 <div align="center">
 
 <a href="https://wildos.io">

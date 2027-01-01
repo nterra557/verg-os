@@ -33,7 +33,7 @@ WPage {
     readonly property bool ready: !encrypt || (longEnough && matching)
 
     title: qsTr("Protect your files")
-    subtitle: qsTr("Wild OS locks its part of the disk with a password you type each time the PC starts.")
+    subtitle: qsTr("VERGOS locks its part of the disk with a password you type each time the PC starts.")
 
     function store() {
         Global.insert("wildosEncrypt", encrypt);

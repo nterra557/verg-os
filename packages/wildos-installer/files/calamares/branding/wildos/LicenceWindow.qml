@@ -349,7 +349,7 @@ Window {
                     Text {
                         Layout.fillWidth: true
                         text: win.saveProblem !== "" ? win.saveProblem
-                              : qsTr("Sections 15 and 16 cover warranty and liability. A copy is installed with Wild OS.")
+                              : qsTr("Sections 15 and 16 cover warranty and liability. A copy is installed with VERGOS.")
                         wrapMode: Text.WordWrap
                         maximumLineCount: 2
                         elide: Text.ElideRight

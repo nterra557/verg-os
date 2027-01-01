@@ -1,8 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 
-// The Wild OS mark on its own, in the logo's blue to rose, at any size:
-// About's top card. The path is the logo's, drawn in its 150 unit box.
+// The VERGOS mark: a tide bar over a V, at any size. About's top card.
 Item {
     id: mark
 
@@ -16,20 +15,19 @@ Item {
         height: 150
         preferredRendererType: Shape.CurveRenderer
         transform: [
-            Translate { x: -18; y: 10.5 },
             Scale { xScale: mark.size / 150; yScale: mark.size / 150 }
         ]
 
         ShapePath {
             strokeWidth: -1
             fillGradient: LinearGradient {
-                x1: 0; y1: 17; x2: 0; y2: 113
-                GradientStop { position: 0; color: "#b4caff" }
-                GradientStop { position: 0.5; color: "#7d97ec" }
-                GradientStop { position: 1; color: "#f0a3ae" }
+                x1: 20; y1: 18; x2: 130; y2: 132
+                GradientStop { position: 0; color: "#5ee0ea" }
+                GradientStop { position: 0.55; color: "#2a9bb8" }
+                GradientStop { position: 1; color: "#e89ab0" }
             }
             PathSvg {
-                path: "M37 17 L50.34 40 L64.75 64.84 L79.16 40 L92.5 17 L105.84 40 L134.26 89 L120.76 112.28 L92.5 63.55 L64.91 111.12 L23.66 40Z M148.5 17 L162 40 L148.5 63 L135 40Z"
+                path: "M28 28c18 8 28 8 47 0 18-8 29-8 47 0v18c-18-8-29-8-47 0-19 8-29 8-47 0z M38 62 L75 128 L112 62 L96 62 L75 104 L54 62 Z"
             }
         }
     }

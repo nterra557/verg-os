@@ -1,3 +1,4 @@
+usr/libexec/wildos/effects usr/bin/wildos-effects
 usr/share/sounds/wildos/stereo/bell.oga usr/share/sounds/wildos/stereo/bell-window-system.oga
 usr/share/sounds/wildos/stereo/complete.oga usr/share/sounds/wildos/stereo/completion-success.oga
 usr/share/sounds/wildos/stereo/dialog-error.oga usr/share/sounds/wildos/stereo/dialog-error-serious.oga

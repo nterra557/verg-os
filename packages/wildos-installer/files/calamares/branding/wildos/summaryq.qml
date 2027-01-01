@@ -95,7 +95,7 @@ WPage {
         const apps = a.apps === "none" || a.apps === "pick" && kept === 0 ? qsTr("%1, without the office apps").arg(browser)
             : a.apps === "pick" && kept < 5 ? qsTr("%1 and %2 of the 5 office apps").arg(browser).arg(kept)
             : qsTr("%1 and all the office apps").arg(browser);
-        //: %1 is what is installed, such as "Brave and all the office apps". "full experience" is how Wild OS runs.
+        //: %1 is what is installed, such as "Brave and all the office apps". "full experience" is how VERGOS runs.
         return a.feel === "light" ? qsTr("%1, light on memory").arg(apps) : qsTr("%1, full experience").arg(apps);
     }
     readonly property string where: {
@@ -104,7 +104,7 @@ WPage {
                       : qsTr("Beside the other system, which shrinks to %1").arg(gb(plan.otherSize || 0))
             : mode === "erase" ? windows ? qsTr("In place of Windows") : qsTr("The whole disk")
             : qsTr("The partitions you set up");
-        //: %1 is where Wild OS goes, such as "In place of Windows".
+        //: %1 is where VERGOS goes, such as "In place of Windows".
         return encrypted ? qsTr("%1, encrypted").arg(place) : qsTr("%1, not encrypted").arg(place);
     }
     readonly property var erased: plan.erase || []
@@ -147,7 +147,7 @@ WPage {
 
     WCard {
         Line {
-            //: The row that says which disk Wild OS goes on.
+            //: The row that says which disk VERGOS goes on.
             label: qsTr("Where")
             title: page.where
             // Which disk, for a PC that has more than one.

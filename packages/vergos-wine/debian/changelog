@@ -1,0 +1,5 @@
+vergos-wine (0.1.0) trixie; urgency=medium
+
+  * First release: Wine is the default handler for .exe and .msi files.
+
+ -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:00:00 +0000

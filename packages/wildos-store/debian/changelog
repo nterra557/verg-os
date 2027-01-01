@@ -1,3 +1,9 @@
+wildos-store (0.1.90) trixie; urgency=medium
+
+  * The system mark is the VERGOS tide-and-V drawing.
+
+ -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:10:00 +0000
+
 wildos-store (0.1.89) trixie; urgency=medium
 
   * Pictures, Reader and Disks among the Wild OS apps. Gwenview, Okular and

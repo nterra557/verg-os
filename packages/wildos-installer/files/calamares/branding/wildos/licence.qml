@@ -1,4 +1,4 @@
-/* Terms (notesqml@licence). It says in plain words that Wild OS is GPL
+/* Terms (notesqml@licence). It says in plain words that VERGOS is GPL
  * software with no warranty and that its makers are not liable, and the
  * person ticks the box before going on.
  *
@@ -19,7 +19,7 @@ WPage {
     id: page
 
     title: qsTr("Free software, with no warranty")
-    subtitle: qsTr("Wild OS is free and open source. Here is what that means before you install it.")
+    subtitle: qsTr("VERGOS is free and open source, based on Wild OS. Here is what that means before you install it.")
 
     function store() {
         Global.insert("wildosLicenceAccepted", Installer.licenceAccepted);
@@ -47,7 +47,7 @@ WPage {
         UI.ListRow {
             wrapTitle: true
             title: qsTr("It comes as it is, with no warranty")
-            description: qsTr("Nobody promises that Wild OS will work on this PC, suit a particular job or be free of faults.")
+            description: qsTr("Nobody promises that VERGOS will work on this PC, suit a particular job or be free of faults.")
         }
         UI.ListRow {
             wrapTitle: true
@@ -62,7 +62,7 @@ WPage {
     }
 
     WAccept {
-        text: qsTr("I accept that Wild OS comes with no warranty and that I install it at my own risk.")
+        text: qsTr("I accept that VERGOS comes with no warranty and that I install it at my own risk.")
         checked: Installer.licenceAccepted
         onToggled: on => Installer.licenceAccepted = on
     }

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Windows program (Wine)
+Comment=Opens Windows programs and installers with Wine
+Exec=vergos-wine-run %f
+Icon=wine
+MimeType=application/x-ms-dos-executable;application/x-msi;application/x-msdownload;application/vnd.microsoft.portable-executable;application/x-ms-installer;
+NoDisplay=true
+Terminal=false
+StartupNotify=false

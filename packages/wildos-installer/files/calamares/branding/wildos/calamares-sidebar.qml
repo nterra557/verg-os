@@ -48,7 +48,7 @@ Rectangle {
 
     UI.StepList {
         anchors.fill: parent
-        title: qsTr("Install Wild OS")
+        title: qsTr("Install VERGOS")
         logo: Qt.resolvedUrl("mark.png")
         current: sideBar.shownAs[Math.max(0, Math.min(sideBar.current, sideBar.finishedStep))]
         finished: sideBar.current === sideBar.finishedStep && Installer.finished !== null && !Installer.finished.failed

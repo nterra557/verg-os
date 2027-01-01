@@ -1,3 +1,9 @@
+wildos-live (0.1.7) trixie; urgency=medium
+
+  * The live session names VERGOS.
+
+ -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:20:00 +0000
+
 wildos-live (0.1.6) trixie; urgency=medium
 
   * Install with safe graphics opens the installer instead of a black

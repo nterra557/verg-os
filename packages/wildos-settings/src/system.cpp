@@ -248,15 +248,15 @@ void System::readOsRelease()
             values.insert(line.left(eq).trimmed(), value);
         }
     }
-    // Where the release file is not Wild OS's own (the diversion missing,
-    // or Settings running elsewhere), the product is still Wild OS and the
+    // Where the release file is not this system's own (the diversion missing,
+    // or Settings running elsewhere), the product is still VERGOS and the
     // other system's name and version are not shown.
     if (values.value(QStringLiteral("ID")) != QLatin1String("wildos")) {
-        m_osName = QStringLiteral("Wild OS");
+        m_osName = QStringLiteral("VERGOS");
         m_osVersion.clear();
         return;
     }
-    m_osName = values.value(QStringLiteral("NAME"), QStringLiteral("Wild OS"));
+    m_osName = values.value(QStringLiteral("NAME"), QStringLiteral("VERGOS"));
     m_osVersion = values.value(QStringLiteral("VERSION"), values.value(QStringLiteral("VERSION_ID")));
 }
 

@@ -82,16 +82,16 @@ text() {
 
 # The logo tile and the wordmark, 16px apart, as one centred row.
 rsvg-convert -w 56 -h 56 "$logo" -o "$work/logo.png"
-svg "$work/word.png" 114 56 "<text x='0' y='39' font-family='Albert Sans' font-size='30' font-weight='550' letter-spacing='-0.3' fill='#eef1f8'>Wild OS</text>"
+svg "$work/word.png" 114 56 "<text x='0' y='39' font-family='Albert Sans' font-size='30' font-weight='550' letter-spacing='-0.3' fill='#eef1f8'>VERGOS</text>"
 magick -size 186x56 xc:none "$work/logo.png" -geometry +0+0 -composite \
     "$work/word.png" -geometry +72+0 -composite "PNG32:$out/header.png"
 
 # An installed system updates without a new menu being drawn, so its footer
 # leaves the version out rather than show one that has gone stale.
 if [ "$mode" = usb ]; then
-    footer="Wild OS $version · Free and open source · wildos.io"
+    footer="VERGOS $version · Free and open source · based on Wild OS"
 else
-    footer="Wild OS · Free and open source · wildos.io"
+    footer="VERGOS · Free and open source · based on Wild OS"
 fi
 svg "$out/footer.png" 480 16 "$(text 240 12 12 400 0.55 middle "$footer")"
 
@@ -106,8 +106,8 @@ item() {
 # GRUB cannot swap an icon when the selection moves, so the weights are the
 # artboard's: semibold for the default action, medium for the rest.
 if [ "$mode" = usb ]; then
-    item wildos-install 550 "Install Wild OS" "Set up Wild OS on this computer"
-    item wildos-try 480 "Try Wild OS" "Use it from the USB stick. Nothing on your computer changes."
+    item wildos-install 550 "Install VERGOS" "Set up VERGOS on this computer"
+    item wildos-try 480 "Try VERGOS" "Use it from the USB stick. Nothing on your computer changes."
     item wildos-check 480 "Check this USB stick" "Looks for download or copying errors first"
     # The Language entry names the language in use, so there is one picture
     # per language; each language in the list is named in itself, or in
@@ -127,15 +127,15 @@ if [ "$mode" = usb ]; then
     item wildos-advanced 480 "Advanced" "Safe graphics, other options"
     item wildos-install-safe 480 "Install with safe graphics" "Use this if the screen stays black or garbled"
     item wildos-try-safe 480 "Try with safe graphics" "The same fix, without installing anything"
-    item wildos-messages 480 "Show start-up messages" "Starts Wild OS with text instead of the logo"
+    item wildos-messages 480 "Show start-up messages" "Starts VERGOS with text instead of the logo"
     item wildos-firmware 480 "Firmware settings" "Restart into this computer's UEFI settings"
 else
     # The classes are the ones wildos-base's /etc/grub.d scripts give their
     # entries. "windows" is also the class of the installer's Windows entry
     # and of os-prober's, so every copy of Windows gets this picture.
-    item wildos 550 "Wild OS" "Start as usual"
-    item wildos-safe-graphics 480 "Wild OS (safe graphics)" "Use this if the screen stays black or garbled"
-    item wildos-previous 480 "Wild OS (previous version)" "Use this if Wild OS stopped starting after an update"
+    item wildos 550 "VERGOS" "Start as usual"
+    item wildos-safe-graphics 480 "VERGOS (safe graphics)" "Use this if the screen stays black or garbled"
+    item wildos-previous 480 "VERGOS (previous version)" "Use this if VERGOS stopped starting after an update"
     item windows 480 "Windows" "Start Windows on this computer"
     # wildos-startup's entries: its picture menu, and the other system it
     # or Settings chose to start.

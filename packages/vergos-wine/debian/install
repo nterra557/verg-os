@@ -1,0 +1,3 @@
+bin/vergos-wine-run usr/bin
+data/vergos-wine.desktop usr/share/applications
+data/vergos-wine-config.desktop usr/share/applications

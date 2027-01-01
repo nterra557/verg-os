@@ -48,7 +48,7 @@ WPage {
     title: ({ ask: qsTr("Your setup"), win: qsTr("Windows programs"), game: qsTr("Games"), apps: qsTr("Apps") })[Installer.setupPage] || ""
     subtitle: ({ ask: qsTr("Five questions. Any answer can be changed later in Settings."),
                  win: qsTr("A real copy of Windows runs out of sight. Its programs appear in Start like any other app."),
-                 game: qsTr("Pick where your games come from. Wild OS installs those and turns on what they need."),
+                 game: qsTr("Pick where your games come from. VERGOS installs those and turns on what they need."),
                  apps: qsTr("Turn off anything you don't want. It all stays in the Store.") })[Installer.setupPage] || ""
 
     function set(key, value) {
@@ -173,13 +173,13 @@ WPage {
         }
         UI.ListRow {
             question: true
-            title: qsTr("Do you want the Wild OS office apps?")
+            title: qsTr("Do you want the VERGOS office apps?")
             description: qsTr("Write, Tables, Slides, Mail and Calendar, and Notes. Music, Videos, PDF and Capture come either way.")
             Choice {
                 key: "apps"
-                //: The choices beside "Do you want the Wild OS office apps?"
+                //: The choices beside "Do you want the VERGOS office apps?"
                 model: [{ value: "all", text: qsTr("All") }, { value: "pick", text: qsTr("Let me choose") },
-                        //: One of the choices beside "Do you want the Wild OS office apps?"
+                        //: One of the choices beside "Do you want the VERGOS office apps?"
                         { value: "none", text: qsTr("None") }]
             }
         }
@@ -195,7 +195,7 @@ WPage {
         }
         UI.ListRow {
             question: true
-            title: qsTr("How should Wild OS run?")
+            title: qsTr("How should VERGOS run?")
             description: page.s.feel === "light" ? qsTr("Less running in the background, and memory compressed when idle. Best on older PCs.")
                                                  : qsTr("Glass, animations and widgets, tuned for speed. Best with 8 GB of memory or more.")
             Choice {
@@ -313,7 +313,7 @@ WPage {
             WCheck {
                 result: page.m.secureBoot ? "ok" : "warn"
                 title: qsTr("Secure Boot")
-                description: page.m.secureBoot ? qsTr("Switched on.") : qsTr("Switched off. Wild OS walks you through turning it on after the install.")
+                description: page.m.secureBoot ? qsTr("Switched on.") : qsTr("Switched off. VERGOS walks you through turning it on after the install.")
             }
             WCheck {
                 result: page.m.tpm2 ? "ok" : "warn"

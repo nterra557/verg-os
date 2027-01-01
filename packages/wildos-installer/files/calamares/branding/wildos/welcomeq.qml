@@ -38,17 +38,17 @@ WPage {
         if (Installer.checking && Installer.checks.length === 0)
             return qsTr("Checking this computer.");
         if (blocked)
-            return qsTr("Wild OS cannot be installed on this computer");
+            return qsTr("VERGOS cannot be installed on this computer");
         if (Installer.alongsideBlocked !== "") {
             if (windowsWarnings === 1)
-                return qsTr("One thing in Windows needs changing before Wild OS can sit beside it. Replacing Windows needs no change.");
+                return qsTr("One thing in Windows needs changing before VERGOS can sit beside it. Replacing Windows needs no change.");
             if (windowsWarnings === 2)
-                return qsTr("Two things in Windows need changing before Wild OS can sit beside it. Replacing Windows needs neither.");
-            return qsTr("Three things in Windows need changing before Wild OS can sit beside it. Replacing Windows needs none of them.");
+                return qsTr("Two things in Windows need changing before VERGOS can sit beside it. Replacing Windows needs neither.");
+            return qsTr("Three things in Windows need changing before VERGOS can sit beside it. Replacing Windows needs none of them.");
         }
         if (warnings > 0)
             return qsTr("One thing needs your attention.");
-        return qsTr("Everything is ready for Wild OS.");
+        return qsTr("Everything is ready for VERGOS.");
     }
 
     Component.onCompleted: {
