@@ -29,6 +29,18 @@ execute_after_dh_install:
 	# The themes' photos, one package each, from the 5K masters in
 	# branding/wallpaper/photos (see the tool and photos.json).
 	python3 tools/wallpapers.py branding debian/wildos-branding/usr/share/wallpapers
+	# Dawn keeps its own misty-lake package now that WildOS is Tide.
+	install -d debian/wildos-branding/usr/share/wallpapers/WildOS-misty-lake/contents/images
+	for size in 7680x4320 5120x2880 3840x2160 2560x1600 2560x1440 1920x1200 1920x1080 1680x1050 1366x768 1280x800; do \
+		magick branding/wallpaper/misty-lake.jpg -resize "$$size^" -gravity center -extent $$size \
+			-quality 90 debian/wildos-branding/usr/share/wallpapers/WildOS-misty-lake/contents/images/$$size.jpg; \
+	done
+	magick branding/wallpaper/misty-lake.jpg -resize 600x375^ -gravity center -extent 600x375 \
+		-quality 85 debian/wildos-branding/usr/share/wallpapers/WildOS-misty-lake/contents/screenshot.jpg
+	printf '%s\n' '{' '    "KPlugin": {' '        "Authors": [{"Name": "Quang Nguyen Vinh"}],' \
+		'        "Id": "WildOS-misty-lake",' '        "License": "Pexels License",' \
+		'        "Name": "Misty Lake"' '    }' '}' \
+		> debian/wildos-branding/usr/share/wallpapers/WildOS-misty-lake/metadata.json
 	# A Plasma style per theme glass, for Start, the flyouts and tooltips.
 	python3 tools/theme-variants.py files/desktoptheme files/themes 		debian/wildos-branding/usr/share/plasma/desktoptheme
 	# The default account picture is a square from the middle of the Tide
@@ -72,10 +84,10 @@ execute_after_dh_install:
 		debian/wildos-branding/usr/share/plasma/look-and-feel/org.wildos.desktop/contents/previews/fullscreenpreview.jpg
 	magick $(SRC_WALL) -resize 320x200^ -gravity center -extent 320x200 \
 		debian/wildos-branding/usr/share/plasma/look-and-feel/org.wildos.desktop/contents/previews/preview.png
-	# Every colour of the default light scheme goes into the system
-	# kdeglobals, generated from WildOSLight.colors so the two cannot drift.
-	{ echo; echo "# Generated at build time from WildOSLight.colors."; \
-		awk -f debian/scheme-to-kdeglobals.awk files/WildOSLight.colors; } \
+	# Every colour of the WildOS scheme goes into the system kdeglobals,
+	# generated from WildOS.colors so the two cannot drift apart.
+	{ echo; echo "# Generated at build time from WildOS.colors."; \
+		awk -f debian/scheme-to-kdeglobals.awk files/WildOS.colors; } \
 		>> debian/wildos-branding/etc/xdg/kdeglobals
 	# The yellow and sea glass pointers Settings > Accessibility offers,
 	# recoloured from the Breeze Light this is built against so they keep

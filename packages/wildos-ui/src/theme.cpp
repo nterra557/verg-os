@@ -210,7 +210,7 @@ void Theme::read()
         Q_EMIT fontFamilyChanged();
     }
 
-    const qreal factor = std::clamp(config->group(QStringLiteral("KDE")).readEntry("AnimationDurationFactor", 0.5), 0.0, 4.0);
+    const qreal factor = std::clamp(config->group(QStringLiteral("KDE")).readEntry("AnimationDurationFactor", 0.75), 0.0, 4.0);
     const bool reduced = factor <= 0.0;
     Spring::setReduced(reduced);
     if (reduced != m_reducedMotion || !qFuzzyCompare(1.0 + factor, 1.0 + m_animationFactor)) {
@@ -223,7 +223,7 @@ void Theme::read()
 
 qreal Theme::motionPace() const
 {
-    constexpr qreal shipped = 0.5;
+    constexpr qreal shipped = 0.75;
     return m_animationFactor <= 0.0 ? 1.0 : m_animationFactor / shipped;
 }
 
@@ -231,7 +231,7 @@ void Theme::readTheme()
 {
     KSharedConfigPtr config = KSharedConfig::openConfig(QStringLiteral("wildosrc"));
     config->reparseConfiguration();
-    const QString id = config->group(QStringLiteral("Theme")).readEntry("Id", QStringLiteral("tide"));
+    const QString id = config->group(QStringLiteral("Theme")).readEntry("Id", QStringLiteral("dawn"));
 
     QJsonObject theme;
     const QString path = QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("wildos/themes/%1.json").arg(id));

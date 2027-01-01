@@ -12,6 +12,7 @@ usr/share/icons/Fluent-yellow/scalable/places/user-trash-full.svg usr/share/icon
 usr/lib/systemd/user/wildos-shutdown-guard.service usr/lib/systemd/user/default.target.wants/wildos-shutdown-guard.service
 usr/lib/systemd/user/wildos-shutdown-notice.service usr/lib/systemd/user/plasma-ksplash-ready.service.wants/wildos-shutdown-notice.service
 usr/share/wildos/xdg/taskmanagerrulesrc etc/xdg/taskmanagerrulesrc
+usr/libexec/wildos/effects usr/bin/wildos-effects
 usr/lib/systemd/user/wildos-camera-mic.service usr/lib/systemd/user/graphical-session.target.wants/wildos-camera-mic.service
 usr/lib/systemd/user/wildos-panic-key.service usr/lib/systemd/user/plasma-workspace.target.wants/wildos-panic-key.service
 usr/lib/systemd/user/wildos-panic-key.path usr/lib/systemd/user/plasma-workspace.target.wants/wildos-panic-key.path

@@ -1,6 +1,9 @@
 wildos-branding (0.1.393) trixie; urgency=medium
 
   * Update status reads the VERGOS package source.
+  * Tide stays the look for new accounts. Existing accounts keep the
+    earlier fallbacks, and Dawn keeps its misty-lake wallpaper.
+  * wildos-effects is on PATH and unloads blur the way Settings does.
 
  -- VERGOS Developers <vergos@localhost>  Fri, 01 Jan 2027 16:40:00 +0000
 

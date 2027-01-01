@@ -7,6 +7,7 @@ Theme=WildOS
 
 [kdeglobals][KDE]
 widgetStyle=kvantum
+AnimationDurationFactor=0.5
 
 [plasmarc][Theme]
 name=wildos-tide
@@ -22,6 +23,19 @@ ShowToolTips=false
 
 [kwinrc][WindowSwitcher]
 LayoutName=org.wildos.switcher
+
+[kwinrc][Effect-blur]
+BlurStrength=6
+NoiseStrength=0
+
+[kwinrc][Effect-scale]
+Duration=140
+InScale=0.96
+OutScale=0.97
+
+[kwinrc][Effect-slidingpopups]
+SlideInTime=140
+SlideOutTime=110
 
 [kcminputrc][Mouse]
 cursorTheme=Breeze_Light

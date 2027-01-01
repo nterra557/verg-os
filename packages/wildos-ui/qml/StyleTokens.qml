@@ -509,7 +509,7 @@ QtObject {
     readonly property int windowButtonWidth: 46
     readonly property int windowRadius: 14
 
-    // KDE's animation speed (0.5 on the default desktop) paces KWin's window effects.
+    // KDE's animation speed (0.75 on Wild OS) paces KWin's window effects.
     // Apps take Fluent's own timings at that speed, and as much longer or
     // shorter as Settings > Accessibility > Animation speed says.
     readonly property real animationFactor: Theme.animationFactor

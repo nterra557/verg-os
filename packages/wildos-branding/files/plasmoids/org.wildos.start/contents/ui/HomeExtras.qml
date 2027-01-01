@@ -4,13 +4,18 @@ import QtQuick
 import org.kde.plasma.private.mpris as Mpris
 import WildOS.UI as UI
 
-// Media and the date under Start's suggested apps. Weather is shown when
-// the lock screen already has a place; otherwise the tile is the date
-// alone. Neutral labels only: no third-party service names.
+// Media and the date under Start's suggested apps. The date tile is the
+// date alone. Neutral labels only: no third-party service names.
 Item {
     id: extras
 
     required property var launcher
+
+    property alias previousButton: previousButton
+    property alias playButton: playButton
+    property alias nextButton: nextButton
+    readonly property bool hasMediaControls: players.count > 0
+    readonly property var currentPlayer: players.count > 0 ? players.itemAt(0) : null
 
     implicitHeight: 88
 
@@ -78,43 +83,55 @@ Item {
                     elide: Text.ElideRight
                     text: player.model.artist || qsTr("Media")
                 }
+            }
+        }
 
-                Row {
-                    id: controls
-                    anchors.right: parent.right
-                    anchors.rightMargin: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 4
+        Row {
+            id: controls
+            anchors.right: parent.right
+            anchors.rightMargin: 10
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 4
+            visible: extras.hasMediaControls
 
-                    UI.IconButton {
-                        width: 32
-                        height: 32
-                        radius: 16
-                        iconName: "play"
-                        iconSize: 14
-                        tip: qsTr("Previous track")
-                        rotation: 180
-                        onClicked: player.model.container.Previous()
+            UI.IconButton {
+                id: previousButton
+                width: 32
+                height: 32
+                radius: 16
+                iconName: "media-previous"
+                iconSize: 14
+                tip: qsTr("Previous track")
+                onClicked: extras.currentPlayer && extras.currentPlayer.model.container.Previous()
+            }
+            UI.IconButton {
+                id: playButton
+                width: 36
+                height: 36
+                radius: 18
+                iconName: extras.currentPlayer && extras.currentPlayer.playing ? "media-pause" : "play"
+                iconSize: 16
+                tip: extras.currentPlayer && extras.currentPlayer.playing ? qsTr("Pause") : qsTr("Play")
+                onClicked: {
+                    if (!extras.currentPlayer) {
+                        return;
                     }
-                    UI.IconButton {
-                        width: 36
-                        height: 36
-                        radius: 18
-                        iconName: player.playing ? "media-pause" : "play"
-                        iconSize: 16
-                        tip: player.playing ? qsTr("Pause") : qsTr("Play")
-                        onClicked: player.playing ? player.model.container.Pause() : player.model.container.Play()
-                    }
-                    UI.IconButton {
-                        width: 32
-                        height: 32
-                        radius: 16
-                        iconName: "play"
-                        iconSize: 14
-                        tip: qsTr("Next track")
-                        onClicked: player.model.container.Next()
+                    if (extras.currentPlayer.playing) {
+                        extras.currentPlayer.model.container.Pause();
+                    } else {
+                        extras.currentPlayer.model.container.Play();
                     }
                 }
+            }
+            UI.IconButton {
+                id: nextButton
+                width: 32
+                height: 32
+                radius: 16
+                iconName: "media-next"
+                iconSize: 14
+                tip: qsTr("Next track")
+                onClicked: extras.currentPlayer && extras.currentPlayer.model.container.Next()
             }
         }
 

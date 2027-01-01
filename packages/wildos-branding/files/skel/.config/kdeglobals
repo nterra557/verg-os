@@ -1,0 +1,10 @@
+[General]
+ColorScheme=WildOSLight
+AccentColor=13,107,114
+
+[Icons]
+Theme=WildOS
+
+[KDE]
+AnimationDurationFactor=0.5
+widgetStyle=kvantum
