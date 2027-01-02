@@ -297,8 +297,8 @@ class MainActivity : ComponentActivity() {
     private fun About() = Group(stringResource(R.string.group_about)) {
         val version = remember { packageManager.getPackageInfo(packageName, 0).versionName.orEmpty().replace('-', ' ') }
         Line(Icons.info, stringResource(R.string.version, version), stringResource(R.string.alpha_text))
-        Line(Icons.again, stringResource(R.string.new_versions), stringResource(R.string.new_versions_text), press = { web("https://github.com/wildorigins/vergos-link-android/releases") })
-        Line(Icons.bug, stringResource(R.string.report), stringResource(R.string.report_text), press = { web("https://github.com/wildorigins/vergos-link-android/issues") })
+        Line(Icons.again, stringResource(R.string.new_versions), stringResource(R.string.new_versions_text), press = { web("https://github.com/nterra557/verg-os/releases") })
+        Line(Icons.bug, stringResource(R.string.report), stringResource(R.string.report_text), press = { web("https://github.com/nterra557/verg-os/issues") })
     }
 
     private fun web(address: String) = open(Intent(Intent.ACTION_VIEW, Uri.parse(address)))

@@ -1,6 +1,6 @@
 # Building VERGOS
 
-This is the VERGOS 0.1 image: Debian 13, KDE Plasma 6, Kicksecure hardening, the Tide look, rustyfiles as the file manager, Wine for `.exe` and `.msi` files, and optional Waydroid Android apps that stay off until turned on.
+This is the VERGOS 0.2 image: Debian 13, KDE Plasma 6, Kicksecure hardening, the Tide look, rustyfiles as the file manager, Wine for `.exe` and `.msi` files, and optional Waydroid Android apps that stay off until turned on. The ISO command is still `./build-iso.sh`. The image now enables i386 and installs wine32.
 
 The ISO is built with Docker. A full build downloads several gigabytes of Debian packages and needs a lot of disk. On the development PC (i5-12400F, 32 GB RAM) that is the intended machine.
 
