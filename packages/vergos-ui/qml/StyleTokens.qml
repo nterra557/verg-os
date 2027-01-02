@@ -178,8 +178,8 @@ QtObject {
     readonly property color ink: contrast || dark ? "#ffffff" : stronger ? "#121418" : Qt.rgba(0, 0, 0, 0.896)
     readonly property color inkStrong: dark ? "#ffffff" : "#121418"
     readonly property color inkField: contrast ? "#ffffff" : dark ? "#f3f5fb" : "#1d1f23"
-    readonly property color inkMuted: inkAlpha(0.786, 0.606)
-    readonly property color inkStatus: inkAlpha(0.786, 0.606)
+    readonly property color inkMuted: inkAlpha(0.86, 0.78)
+    readonly property color inkStatus: inkAlpha(0.86, 0.78)
     // A label or icon while its control is held down (TextFillColorSecondary).
     readonly property color inkPressed: inkAlpha(0.786, 0.606)
     // The same step for a label or icon of any colour: primary ink comes out
@@ -463,8 +463,8 @@ QtObject {
     // A destructive menu row (Uninstall, Empty bin, Delete) is drawn in a
     // softer red than an error, #ffb4b4 in the menu artboards.
     readonly property color dangerMenu: dark ? "#ffb4b4" : "#c5372c"
-    readonly property color warning: dark ? "#f2c46b" : "#9a6400"
-    readonly property color warningSoft: dark ? Qt.rgba(242 / 255, 196 / 255, 107 / 255, 0.12) : Qt.rgba(154 / 255, 100 / 255, 0, 0.10)
+    readonly property color warning: dark ? "#ffd789" : "#6b4500"
+    readonly property color warningSoft: dark ? Qt.rgba(255 / 255, 196 / 255, 72 / 255, 0.28) : Qt.rgba(154 / 255, 100 / 255, 0, 0.22)
     // "Runs on the desktop" in FirstWinApps.dc: a green status, text #a8ecc8
     // on 110,210,160 at 0.16.
     readonly property color success: dark ? "#a8ecc8" : "#1d7a4c"
