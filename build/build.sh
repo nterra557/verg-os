@@ -2997,7 +2997,7 @@ log "Bootstrapping root filesystem"
 mmdebstrap \
     --mode=root \
     --variant=apt \
-    --architectures=amd64 \
+    --architectures=amd64,i386 \
     --include="$PACKAGES" \
     --aptopt='APT::Install-Recommends "false"' \
     --skip=download/empty \
@@ -3027,6 +3027,13 @@ fi
 # only at boot as an unhelpful emergency shell. Catch it here instead.
 if [ ! -s "$ROOTFS/etc/os-release" ]; then
     echo "ERROR: rootfs has no os-release; vergos-base did not install correctly" >&2
+    exit 1
+fi
+
+# Windows program setup needs Wine's 32-bit loader. Recommends are off, so
+# this checks the package actually landed rather than trusting the lists.
+if ! chroot "$ROOTFS" dpkg-query -W -f='${Status}' wine32 2>/dev/null | grep -q "ok installed"; then
+    echo "ERROR: wine32 is not installed in the image" >&2
     exit 1
 fi
 

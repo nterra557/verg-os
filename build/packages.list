@@ -45,6 +45,10 @@ firmware-intel-sound
 # removes this from the installed system.
 vergos-live
 
+# 32-bit Wine. i386 is enabled in the image so this package can install;
+# without it Windows program setup stops at the 32-bit binary loader.
+wine32
+
 # The image is built without Recommends (most of them are documentation,
 # translations, X11 leftovers and tools nobody here asked for). The Recommends
 # of VERGOS's own packages are added by build.sh; these are the ones from
