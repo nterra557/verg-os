@@ -34,6 +34,25 @@ def wine_bin() -> str | None:
     return None
 
 
+def say(text: str) -> str:
+    if shutil.which("vergos-text"):
+        result = subprocess.run(["vergos-text", text], capture_output=True, text=True)
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout.strip()
+    lang = (os.environ.get("LANGUAGE") or os.environ.get("LANG") or "").lower()
+    russian = {
+        "Windows program": "Программа Windows",
+        "Wine is not installed on this PC.": "Wine не установлен на этом компьютере.",
+        "Wine's 32-bit loader is missing. Install wine32, then open the file again.":
+            "Не найден 32-разрядный загрузчик Wine. Установите wine32 и откройте файл снова.",
+        "Open {name} with Wine?\n\nWindows programs run in a Wine prefix on this PC. Only open files you trust.":
+            "Открыть {name} с помощью Wine?\n\nПрограммы Windows запускаются в среде Wine на этом компьютере. Открывайте только файлы, которым доверяете.",
+    }
+    if lang.startswith("ru"):
+        return russian.get(text, text)
+    return text
+
+
 def notify(title: str, text: str) -> None:
     if shutil.which("kdialog"):
         subprocess.run(["kdialog", "--title", title, "--error", text], check=False)
@@ -45,14 +64,10 @@ def notify(title: str, text: str) -> None:
 def confirm(path: Path) -> bool:
     if os.environ.get("VERGOS_WINE_YES") == "1":
         return True
-    prompt = (
-        f"Open {path.name} with Wine?\n\n"
-        "Windows programs run in a Wine prefix on this PC. "
-        "Only open files you trust."
-    )
+    prompt = say("Open {name} with Wine?\n\nWindows programs run in a Wine prefix on this PC. Only open files you trust.").format(name=path.name)
     if shutil.which("kdialog") and (os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY")):
         result = subprocess.run(
-            ["kdialog", "--title", "Windows program", "--yesno", prompt],
+            ["kdialog", "--title", say("Windows program"), "--yesno", prompt],
             check=False,
         )
         return result.returncode == 0
@@ -114,13 +129,17 @@ def main(argv: list[str]) -> int:
         print(" ".join(cmd))
         return 0
     if not path.is_file():
-        notify("Windows program", f"{path} was not found.")
+        notify(say("Windows program"), f"{path} was not found.")
         return 1
     if wine is None:
-        notify("Windows program", "Wine is not installed on this PC.")
+        notify(say("Windows program"), say("Wine is not installed on this PC."))
         return 1
     if not confirm(path):
         return 0
+    wine32 = subprocess.run(["dpkg-query", "-W", "-f=${Status}", "wine32"], capture_output=True, text=True)
+    if wine32.returncode != 0 or not wine32.stdout.endswith(" installed"):
+        notify(say("Windows program"), say("Wine's 32-bit loader is missing. Install wine32, then open the file again."))
+        return 1
     try:
         ensure_prefix(wine)
         LOG_DIR.mkdir(parents=True, exist_ok=True)
