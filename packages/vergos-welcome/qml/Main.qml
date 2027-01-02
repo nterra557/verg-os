@@ -18,6 +18,7 @@ Window {
 
     property bool windowed: false
     property bool setupMode: false
+    property bool appsOnly: false
     property int startStep: 1
     property int step: Math.min(startStep, stepIds.length)
 
@@ -31,12 +32,19 @@ Window {
     property bool windowsChosen: false
     property string windowsError
 
-    readonly property var stepIds: (setupMode ? ["region", "wifi", "account"] : [])
-        .concat(["home", "files", "privacy"]).concat(windowsStep ? ["windows"] : [])
+    readonly property var stepIds: appsOnly
+        ? ["drivers", "office", "media", "browsers"]
+        : (setupMode ? ["region", "wifi", "account"] : [])
+            .concat(["drivers", "office", "media", "browsers", "home", "files", "privacy"])
+            .concat(windowsStep ? ["windows"] : [])
     readonly property var stepNames: ({
         region: qsTr("Region and time"),
         wifi: qsTr("Wi-Fi"),
         account: qsTr("Your account"),
+        drivers: qsTr("Drivers"),
+        office: qsTr("LibreOffice"),
+        media: qsTr("Multimedia"),
+        browsers: qsTr("Browsers"),
         home: qsTr("Make it yours"),
         files: qsTr("Your files"),
         privacy: qsTr("Your privacy"),
@@ -110,7 +118,9 @@ Window {
                     return;
                 }
             }
-            Setup.finish();
+            if (!appsOnly) {
+                Setup.finish();
+            }
             Setup.quit();
         }
     }
@@ -263,7 +273,9 @@ Window {
                 dx: UI.Style.travelMedium
             }
             sourceComponent: ({
-                region: regionStep, wifi: wifiStep, account: accountStep, home: homeStep, files: filesStep, privacy: privacyStep,
+                region: regionStep, wifi: wifiStep, account: accountStep,
+                drivers: driversStep, office: officeStep, media: mediaStep, browsers: browsersStep,
+                home: homeStep, files: filesStep, privacy: privacyStep,
                 windows: root.windowsPage === 1 ? windowsAskStep : windowsOptionsStep
             })[root.stepId]
         }
@@ -290,6 +302,40 @@ Window {
             draft: root.accountDraft
             onDrafted: values => root.accountDraft = values
             onNext: root.next()
+            onBack: root.back()
+        }
+    }
+
+    Component {
+        id: driversStep
+        DriversStep {
+            onNext: root.appsOnly && root.step === root.stepIds.length ? root.finish() : root.next()
+            onBack: root.back()
+            canGoBack: root.step > 1
+        }
+    }
+
+    Component {
+        id: officeStep
+        OfficeStep {
+            onNext: root.next()
+            onBack: root.back()
+        }
+    }
+
+    Component {
+        id: mediaStep
+        MediaStep {
+            onNext: root.next()
+            onBack: root.back()
+        }
+    }
+
+    Component {
+        id: browsersStep
+        BrowsersStep {
+            last: root.appsOnly
+            onNext: root.appsOnly ? root.finish() : root.next()
             onBack: root.back()
         }
     }

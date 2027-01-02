@@ -1,3 +1,11 @@
+vergos-welcome (0.2.0) trixie; urgency=medium
+
+  * The first-run wizard checks graphics, Wi-Fi, Bluetooth and printers,
+    then offers LibreOffice, multimedia and optional Chrome or Opera.
+    It can be opened again from Settings.
+
+ -- VERGOS Developers <dev@vergos.example>  Sat, 02 Jan 2027 12:10:00 +0000
+
 vergos-welcome (0.1.23) trixie; urgency=medium
 
   * First start still treats a missing taskbar Style as docked. New

@@ -208,7 +208,7 @@ const all = {
         keywords: "font fonts typeface system font change font ui font interface font menu font default font albert sans reset font install font remove font ttf otf typography text size" },
 
     "apps": { title: QT_TR_NOOP("Apps"), icon: "apps", component: "CategoryPage",
-        children: ["installedapps", "defaultapps", "startup", "oldapps", "androidapps"],
+        children: ["installedapps", "defaultapps", "startup", "oldapps", "androidapps", "firstrun"],
         keywords: "apps programs applications software" },
     "installedapps": { title: QT_TR_NOOP("Installed apps"), parent: "apps", icon: "list", component: "InstalledAppsPage",
         description: QT_TR_NOOP("Uninstall apps"),
@@ -229,6 +229,9 @@ const all = {
     "androidapps": { title: QT_TR_NOOP("Android apps"), parent: "apps", icon: "phone", component: "AndroidAppsPage",
         description: QT_TR_NOOP("Optional Waydroid support for APK files, off until you turn it on"),
         keywords: "android apk waydroid lineageos google play arm houdini nvidia gt 730 mobile apps phone apps install apk" },
+    "firstrun": { title: QT_TR_NOOP("First-run setup"), parent: "apps", icon: "apps", component: "FirstRunPage",
+        description: QT_TR_NOOP("Drivers, LibreOffice, multimedia, Chrome and Opera"),
+        keywords: "first run wizard welcome drivers nvidia chrome opera libreoffice codecs multimedia" },
 
     "windowsapps": { title: QT_TR_NOOP("Windows apps"), icon: "windowsapps", component: "WindowsAppsPage",
         keywords: "windows exe msi programs wine run windows programs compatibility sandbox internet access block app firewall permissions reach" },
