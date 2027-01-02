@@ -3069,10 +3069,10 @@ class Agent:
         left = str((self.host.get("setup") or {}).get("left") or "")
         when = ("in " + left[0].lower() + left[1:].removesuffix(" left")) if left.startswith("About ") else "soon"
         what = "Word, Excel, PowerPoint and Outlook" if office else "Windows apps"
-        self.notify_actions("Setting up Windows mode",
-                            f"Carry on using VERGOS. {what} will be ready {when}. Follow along from Windows mode on the taskbar.",
-                            [("show-progress", "Show progress", lambda: self.m_show_setup_progress(None)),
-                             ("ok", "OK", lambda: None)])
+        self.notify_actions(problems.say("Setting up Windows mode"),
+                            problems.say("Carry on using VERGOS. %1 will be ready %2. Follow along from Windows mode on the taskbar.", what, when),
+                            [("show-progress", problems.say("Show progress"), lambda: self.m_show_setup_progress(None)),
+                             ("ok", problems.say("OK"), lambda: None)])
 
     def notify_ready(self, office):
         """Board 9.14: once, when everything is installed."""
