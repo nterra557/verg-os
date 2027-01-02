@@ -3001,6 +3001,7 @@ mmdebstrap \
     --setup-hook='mkdir -p "$1/var/cache/apt/archives" "$1/usr/share/keyrings" "$1/var/lib/security-misc" "$1/etc/dpkg/dpkg.cfg.d" "$1/etc/apt/preferences.d"' \
     --setup-hook="copy-in $SRC/packages/vergos-base/files/apt/vergos-freerdp.pref /etc/apt/preferences.d/" \
     --setup-hook="copy-in $SRC/packages/vergos-base/files/apt/vergos-newer.pref /etc/apt/preferences.d/" \
+    --setup-hook="copy-in $SRC/packages/vergos-base/files/apt/vergos-office.pref /etc/apt/preferences.d/" \
     --setup-hook="copy-in $SRC/build/90-vergos-slim /etc/dpkg/dpkg.cfg.d/" \
     --essential-hook='APT_CONFIG="$MMDEBSTRAP_APT_CONFIG" apt-get install --yes -qq adduser >/dev/null' \
     --setup-hook='touch "$1/var/lib/security-misc/skip_install_check"' \
