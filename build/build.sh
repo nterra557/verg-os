@@ -2738,7 +2738,10 @@ ks_apt() { APT_CONFIG=$KS_APT/apt.conf "$@"; }
 # changes reach computers with the next publish that can reach it. An ISO
 # needs the server for Kicksecure's other packages anyway, so it stops.
 ks_online=1
-if ! ks_apt apt-get update -qq || ! ks_apt apt-cache policy security-misc-shared | grep -q 'Candidate: [0-9]'; then
+ks_check() { local i; for i in 1 2 3 4 5 6 7 8; do
+    ks_apt apt-get -o Acquire::Retries=5 update -qq && ks_apt apt-cache policy security-misc-shared | grep -q 'Candidate: [0-9]' && return 0
+    echo "deb.kicksecure.com check failed (try $i), retrying in 30s" >&2; sleep 30; done; return 1; }
+if ! ks_check; then
     if [ "$PACKAGES_ONLY" = 1 ]; then
         echo "WARNING: deb.kicksecure.com cannot be reached; the published Kicksecure repacks stay as they are" >&2
         ks_online=0
