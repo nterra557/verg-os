@@ -1,12 +1,6 @@
-# Brave is the default browser. PDFs open in VERGOS Reader even though
-# Brave also claims them.
+# No browser ships in the image. The first-run wizard can install Chrome
+# or Opera. PDFs open in VERGOS Reader.
 [Default Applications]
-x-scheme-handler/http=brave-browser.desktop
-x-scheme-handler/https=brave-browser.desktop
-text/html=brave-browser.desktop
-application/xhtml+xml=brave-browser.desktop
-x-scheme-handler/about=brave-browser.desktop
-x-scheme-handler/unknown=brave-browser.desktop
 application/pdf=org.vergos.pdf.desktop
 
 # Books, comics and documents open in VERGOS Reader.

@@ -66,6 +66,27 @@ def helper_status():
     }
 
 
+def say(text):
+    if shutil.which("vergos-text"):
+        result = run(["vergos-text", text], capture_output=True)
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout.strip()
+    lang = (os.environ.get("LANGUAGE") or os.environ.get("LANG") or "").lower()
+    russian = {
+        "Turn on Android apps?": "Включить приложения Android?",
+        "Android apps are off. Turn them on to install this APK? The first time, an Android system is downloaded (no Google apps).":
+            "Приложения Android выключены. Включить их, чтобы установить этот APK? В первый раз будет скачан образ Android без приложений Google.",
+        "The APK was not installed.": "APK не установлен.",
+        "Android apps were not turned on, so the APK was not installed.":
+            "Приложения Android не включены, поэтому APK не установлен.",
+        "The Android download was cancelled or failed. The APK was not installed.":
+            "Загрузка Android отменена или не удалась. APK не установлен.",
+    }
+    if lang.startswith("ru"):
+        return russian.get(text, text)
+    return text
+
+
 def notify(title, body, error=False):
     icon = "dialog-error" if error else "phone"
     if shutil.which("notify-send"):
@@ -236,16 +257,20 @@ def install_apk(path, gui=False):
         show_error("Can't install this file", f"{path} is not an APK file that can be opened.", gui)
         return 1
     status = helper_status()
-    if not status["enabled"]:
-        if not ask(
-            "Turn on Android apps?",
-            "Android apps are off. Turn them on to install this APK? The first time, an Android system is downloaded (no Google apps).",
-        ):
-            return 1
+    if not status["enabled"] or not status["initialised"]:
+        if not status["enabled"]:
+            if not ask(
+                say("Turn on Android apps?"),
+                say("Android apps are off. Turn them on to install this APK? The first time, an Android system is downloaded (no Google apps)."),
+            ):
+                show_error(say("The APK was not installed."), say("Android apps were not turned on, so the APK was not installed."), gui)
+                return 1
         if enable(gui=True) != 0:
+            show_error(say("The APK was not installed."), say("The Android download was cancelled or failed. The APK was not installed."), gui)
             return 1
     elif str(status["session"]).upper() != "RUNNING":
         if enable(gui=gui) != 0:
+            show_error(say("The APK was not installed."), say("The Android download was cancelled or failed. The APK was not installed."), gui)
             return 1
     progress = Progress(gui, "Installing Android app")
     try:

@@ -1,0 +1,317 @@
+#!/usr/bin/python3
+"""First-run hardware check and optional apps for VERGOS.
+
+  vergos-welcome-setup detect [--json]
+  vergos-welcome-setup online
+  vergos-welcome-setup install [--drivers] [--libreoffice] [--multimedia]
+                               [--chrome] [--opera] [--progress]
+
+Detection never installs anything. Install asks pkexec for the root helper.
+Only Debian main, contrib, non-free and non-free-firmware packages are used
+for drivers. Chrome and Opera come from their makers through settings-browser.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+from pathlib import Path
+
+HELPER = "/usr/libexec/vergos/vergos-welcome-setup-helper"
+
+# Kepler cards that Debian's 550 driver no longer supports. GT 730 is the
+# example from the first install tests: some boards are GK208 (Kepler), some
+# are GF108 (Fermi). Fermi uses the open driver.
+KEPLER_IDS = {
+    "0fc0", "0fc1", "0fc2", "0fc6", "0fc8", "0fc9", "0fcd", "0fce",
+    "0fd1", "0fd2", "0fd3", "0fd4", "0fd5", "0fd8", "0fd9",
+    "0fe0", "0fe9", "0fea", "0fef", "0ff2",
+    "1001", "1003", "1004", "1005", "1007", "1008", "100a", "100c",
+    "1021", "1022", "1023", "1024", "1026", "1027", "1028", "1029",
+    "102a", "102d",
+    "1180", "1183", "1184", "1185", "1187", "1188", "1189", "118a",
+    "118e", "118f", "11a0", "11a1", "11a2", "11a3", "11a7",
+    "11b4", "11b6", "11b7", "11b8", "11ba", "11bc", "11bd", "11be",
+    "11c0", "11c2", "11c3", "11c4", "11c5", "11c6", "11c8", "11cb",
+    "11e0", "11e1", "11e2", "11e3", "11fa",
+    "1280", "1281", "1282", "1284", "1286", "1287", "1288", "1289",
+    "128b", "1290", "1291", "1292", "1293", "1295", "1298",
+}
+FERMI_IDS = {
+    "0dc0", "0dc4", "0dc5", "0dc6", "0dcd", "0dce",
+    "0dd1", "0dd2", "0dd3", "0dd6", "0dd8", "0dda", "0de0", "0de1",
+    "0de2", "0de5", "0dea", "0deb", "0dee", "0def", "0df0", "0df1",
+    "0df2", "0df3", "0df4", "0df5", "0df6", "0df7",
+    "0e22", "0e23", "0e24", "0e30", "0e31",
+    "0f00", "0f01", "0f02", "0f03",
+    "1040", "1042", "1048", "1049", "104a", "104b", "104c",
+    "1050", "1051", "1052", "1054", "1055", "1056", "1057", "1058",
+    "1059", "105a", "107c", "107d",
+    "1080", "1081", "1082", "1084", "1086", "1087", "1088", "1089",
+    "108b", "1091", "1094", "1096", "109a", "109b",
+    "1200", "1201", "1203", "1205", "1206", "1207", "1208",
+    "1210", "1211", "1212", "1213",
+}
+
+WIFI_FIRMWARE = (
+    (("8086",), "firmware-iwlwifi"),
+    (("10ec",), "firmware-realtek"),
+    (("168c", "17cb"), "firmware-atheros"),
+    (("14e4",), "firmware-brcm80211"),
+    (("14c3", "1814"), "firmware-mediatek"),
+    (("11ab", "1b4b"), "firmware-libertas"),
+    (("104c",), "firmware-ti-connectivity"),
+)
+
+MEDIA_PACKAGES = [
+    "gstreamer1.0-plugins-good",
+    "gstreamer1.0-plugins-bad",
+    "gstreamer1.0-plugins-ugly",
+    "gstreamer1.0-libav",
+    "ffmpeg",
+    "haruna",
+    "elisa",
+]
+LIBREOFFICE_PACKAGES = ["libreoffice-draw", "libreoffice-math"]
+PRINTER_PACKAGES = [
+    "cups",
+    "cups-client",
+    "printer-driver-gutenprint",
+    "printer-driver-hpcups",
+    "printer-driver-brlaser",
+    "printer-driver-splix",
+    "ipp-usb",
+    "system-config-printer-udev",
+]
+
+
+def run(cmd, **kwargs):
+    return subprocess.run(cmd, text=True, capture_output=True, **kwargs)
+
+
+def online() -> bool:
+    try:
+        socket.create_connection(("deb.debian.org", 443), 3).close()
+        return True
+    except OSError:
+        return False
+
+
+def lspci_nn() -> str:
+    try:
+        return subprocess.check_output(["lspci", "-nn"], text=True, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+def lsusb() -> str:
+    try:
+        return subprocess.check_output(["lsusb"], text=True, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+def package_available(name: str) -> bool:
+    result = run(["apt-cache", "policy", name])
+    return result.returncode == 0 and "Candidate:" in result.stdout and "Candidate: (none)" not in result.stdout
+
+
+def installed(name: str) -> bool:
+    result = run(["dpkg-query", "-W", "-f=${Status}", name])
+    return result.returncode == 0 and result.stdout.endswith(" installed")
+
+
+def pci_devices(text: str) -> list[dict]:
+    devices = []
+    for line in text.splitlines():
+        match = re.search(r"\[([0-9a-f]{4}):([0-9a-f]{4})\]", line, re.I)
+        klass = "other"
+        lower = line.lower()
+        if "vga" in lower or "3d controller" in lower or "display controller" in lower:
+            klass = "gpu"
+        elif "network" in lower or "wireless" in lower:
+            klass = "wifi"
+        elif "bluetooth" in lower:
+            klass = "bluetooth"
+        devices.append({
+            "line": line.strip(),
+            "vendor": match.group(1).lower() if match else "",
+            "device": match.group(2).lower() if match else "",
+            "class": klass,
+        })
+    return devices
+
+
+def gpu_plan(devices: list[dict]) -> list[dict]:
+    found = []
+    for dev in devices:
+        if dev["class"] != "gpu":
+            continue
+        vendor, device = dev["vendor"], dev["device"]
+        item = {"kind": "gpu", "name": dev["line"], "packages": [], "note": ""}
+        if vendor == "10de":
+            if device in KEPLER_IDS:
+                if package_available("nvidia-tesla-470-driver"):
+                    item["packages"] = ["nvidia-tesla-470-driver"]
+                    item["note"] = "legacy-nvidia-470"
+                else:
+                    item["packages"] = ["xserver-xorg-video-nouveau", "firmware-misc-nonfree"]
+                    item["note"] = "legacy-nvidia-nouveau"
+            elif device in FERMI_IDS:
+                item["packages"] = ["xserver-xorg-video-nouveau", "firmware-misc-nonfree"]
+                item["note"] = "legacy-nvidia-nouveau"
+            else:
+                item["packages"] = ["nvidia-driver", "firmware-misc-nonfree"]
+                item["note"] = "nvidia-current"
+        elif vendor == "1002":
+            item["packages"] = ["firmware-amd-graphics", "mesa-vulkan-drivers", "mesa-va-drivers"]
+            item["note"] = "amd"
+        elif vendor == "8086":
+            item["packages"] = ["firmware-intel-graphics", "intel-media-va-driver", "mesa-vulkan-drivers"]
+            item["note"] = "intel"
+        else:
+            item["packages"] = ["mesa-vulkan-drivers"]
+            item["note"] = "mesa"
+        found.append(item)
+    if not found:
+        found.append({
+            "kind": "gpu",
+            "name": "No dedicated graphics card reported",
+            "packages": ["mesa-vulkan-drivers"],
+            "note": "mesa",
+        })
+    return found
+
+
+def wifi_plan(devices: list[dict], usb: str) -> list[dict]:
+    found = []
+    blob = " ".join(dev["line"] for dev in devices) + "\n" + usb
+    vendors = {dev["vendor"] for dev in devices if dev["class"] in {"wifi", "bluetooth", "other"}}
+    for ids, package in WIFI_FIRMWARE:
+        if any(v in vendors or v in blob.lower() for v in ids):
+            found.append({"kind": "wifi", "name": package, "packages": [package], "note": "firmware"})
+    if "bluetooth" in blob.lower() or any(dev["class"] == "bluetooth" for dev in devices):
+        found.append({"kind": "bluetooth", "name": "Bluetooth", "packages": ["bluez-firmware", "firmware-atheros"], "note": "firmware"})
+    # Always keep the common firmware set available; the image already ships
+    # most of it, and a missing chip still gets a driver after confirmation.
+    if not found:
+        found.append({
+            "kind": "wifi",
+            "name": "No extra Wi-Fi or Bluetooth firmware needed",
+            "packages": [],
+            "note": "none",
+        })
+    return found
+
+
+def printer_plan() -> list[dict]:
+    printers = []
+    try:
+        out = subprocess.check_output(["lpstat", "-v"], text=True, stderr=subprocess.DEVNULL)
+        printers = [line.strip() for line in out.splitlines() if line.strip()]
+    except (OSError, subprocess.CalledProcessError):
+        printers = []
+    usb = lsusb().lower()
+    looks_like_printer = "printer" in usb or "hp " in usb or "canon" in usb or "epson" in usb or "brother" in usb
+    name = printers[0] if printers else ("USB printer" if looks_like_printer else "Printing support")
+    return [{
+        "kind": "printer",
+        "name": name,
+        "packages": PRINTER_PACKAGES,
+        "note": "cups",
+        "seen": bool(printers or looks_like_printer),
+    }]
+
+
+def detect() -> dict:
+    devices = pci_devices(lspci_nn())
+    usb = lsusb()
+    items = gpu_plan(devices) + wifi_plan(devices, usb) + printer_plan()
+    packages = []
+    for item in items:
+        for package in item["packages"]:
+            if package not in packages:
+                packages.append(package)
+    missing = [package for package in packages if not installed(package)]
+    return {
+        "online": online(),
+        "items": items,
+        "packages": packages,
+        "missing": missing,
+        "media": MEDIA_PACKAGES,
+        "libreoffice": LIBREOFFICE_PACKAGES,
+        "chrome": installed("google-chrome-stable"),
+        "opera": installed("opera-stable"),
+        "haruna": installed("haruna") or installed("vlc"),
+        "elisa": installed("elisa"),
+    }
+
+
+def say(text: str) -> str:
+    if shutil.which("vergos-text"):
+        result = run(["vergos-text", text])
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout.strip()
+    lang = (os.environ.get("LANGUAGE") or os.environ.get("LANG") or "").lower()
+    return text if not lang.startswith("ru") else text
+
+
+def install(args) -> int:
+    if not Path(HELPER).exists() and not os.environ.get("VERGOS_WELCOME_SETUP_HELPER"):
+        print("The setup helper is not installed.", file=sys.stderr)
+        return 1
+    helper = os.environ.get("VERGOS_WELCOME_SETUP_HELPER", HELPER)
+    cmd = ["pkexec", helper]
+    if args.drivers:
+        cmd.append("--drivers")
+    if args.libreoffice:
+        cmd.append("--libreoffice")
+    if args.multimedia:
+        cmd.append("--multimedia")
+    if args.chrome:
+        cmd.append("--chrome")
+    if args.opera:
+        cmd.append("--opera")
+    if args.progress:
+        cmd.append("--progress")
+    if len(cmd) == 2:
+        return 0
+    result = subprocess.run(cmd)
+    return result.returncode
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="VERGOS first-run hardware and apps")
+    parser.add_argument("command", choices=["detect", "online", "install"])
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--drivers", action="store_true")
+    parser.add_argument("--libreoffice", action="store_true")
+    parser.add_argument("--multimedia", action="store_true")
+    parser.add_argument("--chrome", action="store_true")
+    parser.add_argument("--opera", action="store_true")
+    parser.add_argument("--progress", action="store_true")
+    args = parser.parse_args(argv)
+    if args.command == "detect":
+        data = detect()
+        if args.json:
+            json.dump(data, sys.stdout)
+            sys.stdout.write("\n")
+        else:
+            for item in data["items"]:
+                print(f"{item['kind']}: {item['name']}")
+                if item["packages"]:
+                    print("  " + ", ".join(item["packages"]))
+        return 0
+    if args.command == "online":
+        print("yes" if online() else "no")
+        return 0 if online() else 1
+    return install(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

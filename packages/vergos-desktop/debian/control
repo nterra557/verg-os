@@ -170,7 +170,6 @@ Recommends:
  kwalletmanager,
  kde-config-flatpak,
  flatpak,
- brave-browser,
  keepassxc,
  print-manager,
  cups,
@@ -178,4 +177,4 @@ Recommends:
 Description: VERGOS desktop
  KDE Plasma 6 on Wayland with the VERGOS default application set: file
  manager, terminal, document and image viewers, the VERGOS Store with Flathub,
- the Brave browser, password manager and printing.
+ password manager and printing. A browser can be chosen in the first-run wizard.

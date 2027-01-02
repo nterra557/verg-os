@@ -1,0 +1,9 @@
+# rustyfiles opens folders. APK, EXE and MSI files use the VERGOS handlers,
+# the same defaults as the rest of the image.
+[Default Applications]
+application/vnd.android.package-archive=org.vergos.android.install.desktop
+application/x-ms-dos-executable=vergos-wine.desktop
+application/x-msi=vergos-wine.desktop
+application/x-msdownload=vergos-wine.desktop
+application/vnd.microsoft.portable-executable=vergos-wine.desktop
+application/x-ms-installer=vergos-wine.desktop

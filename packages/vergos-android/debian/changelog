@@ -1,3 +1,11 @@
+vergos-android (0.2.0) trixie; urgency=medium
+
+  * Opening an APK while Android apps are off offers to turn them on and
+    download the image. Cancel or a failed download leaves the APK uninstalled
+    and says so.
+
+ -- VERGOS Developers <dev@vergos.example>  Sat, 02 Jan 2027 12:30:00 +0000
+
 vergos-android (0.1.0) trixie; urgency=medium
 
   * Optional Android app support through Waydroid, off until turned on.

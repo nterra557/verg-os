@@ -36,6 +36,7 @@ qt_add_qml_module(vergos-welcome
         src/wifi.cpp src/wifi.h
         src/windowsprograms.cpp src/windowsprograms.h
         src/firstrun.cpp src/firstrun.h
+        src/firstsetup.cpp src/firstsetup.h
         src/passwordcheck.cpp src/passwordcheck.h
 )
 
@@ -53,6 +54,9 @@ install(TARGETS vergos-welcome RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES data/org.vergos.welcome.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES data/windows-programs.json DESTINATION ${CMAKE_INSTALL_DATADIR}/vergos-welcome)
 install(FILES data/autostart/org.vergos.welcome.desktop DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/xdg/autostart)
+install(PROGRAMS bin/vergos-welcome-setup DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(PROGRAMS libexec/vergos-welcome-setup-helper DESTINATION ${CMAKE_INSTALL_PREFIX}/libexec/vergos)
+install(FILES data/org.vergos.welcome.setup.policy DESTINATION ${CMAKE_INSTALL_DATADIR}/polkit-1/actions)
 
 # Translations: i18n/<package>_<lang>.ts, compiled to .qm and loaded by
 # Vergos.UI for the language chosen in Settings.

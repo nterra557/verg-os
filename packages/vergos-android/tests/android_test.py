@@ -46,6 +46,19 @@ class StatusTests(unittest.TestCase):
                     data = android.helper_status()
         self.assertTrue(data["nvidia"])
 
+    def test_cancel_does_not_install(self):
+        with mock.patch.object(android, "helper_status", return_value={
+            "enabled": False, "initialised": False, "session": "STOPPED",
+        }):
+            with mock.patch.object(android, "ask", return_value=False):
+                with mock.patch.object(android, "show_error") as err:
+                    with mock.patch.object(android, "enable") as enable:
+                        with mock.patch.object(android.Path, "is_file", return_value=True):
+                            code = android.install_apk("/tmp/app.apk", gui=False)
+        self.assertEqual(code, 1)
+        enable.assert_not_called()
+        err.assert_called()
+
     def test_install_missing_apk(self):
         with mock.patch.object(android, "show_error") as err:
             code = android.install_apk("/no/such/app.apk", gui=False)

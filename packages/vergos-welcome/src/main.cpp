@@ -34,7 +34,8 @@ int main(int argc, char *argv[])
     QCommandLineOption setupOption(QStringLiteral("setup"),
                                    QStringLiteral("Run the first boot setup session, every step, before any account exists. Started by vergos-setup."));
     QCommandLineOption programsOption(QStringLiteral("programs"), QStringLiteral("Fetch the Windows installers listed in this job file."), QStringLiteral("file"));
-    parser.addOptions({autostartOption, copyOption, installOption, programsOption, windowedOption, stepOption, setupOption});
+    QCommandLineOption appsOption(QStringLiteral("apps"), QStringLiteral("Open the drivers, LibreOffice, multimedia and browser steps, including after the first run."));
+    parser.addOptions({autostartOption, copyOption, installOption, programsOption, windowedOption, stepOption, setupOption, appsOption});
     parser.process(app);
 
     if (parser.isSet(copyOption)) {
@@ -53,7 +54,7 @@ int main(int argc, char *argv[])
         return FirstRun::apply();
     }
 
-    if (parser.isSet(autostartOption)) {
+    if (parser.isSet(autostartOption) && !parser.isSet(appsOption)) {
         const QString reason = Setup::reasonNotToRun();
         if (!reason.isEmpty() || Setup::alreadyDone()) {
             if (!reason.isEmpty()) {
@@ -76,7 +77,8 @@ int main(int argc, char *argv[])
     engine.setInitialProperties({
         {QStringLiteral("windowed"), parser.isSet(windowedOption)},
         {QStringLiteral("setupMode"), parser.isSet(setupOption)},
-        {QStringLiteral("startStep"), qBound(1, parser.value(stepOption).toInt(), 7)},
+        {QStringLiteral("appsOnly"), parser.isSet(appsOption)},
+        {QStringLiteral("startStep"), qBound(1, parser.value(stepOption).toInt(), 12)},
     });
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] {
         QCoreApplication::exit(1);

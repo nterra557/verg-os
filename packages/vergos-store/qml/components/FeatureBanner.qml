@@ -135,6 +135,16 @@ Item {
         onActivated: key => banner.activated(key)
     }
 
+    Rectangle {
+        x: words.x - 16
+        y: words.y - 16
+        width: words.width + 32
+        height: words.height + 32
+        radius: 16
+        color: Qt.rgba(8 / 255, 10 / 255, 14 / 255, 0.72)
+        opacity: words.opacity
+    }
+
     Column {
         id: words
         x: Math.min(40, Math.max(24, banner.width * 0.06))

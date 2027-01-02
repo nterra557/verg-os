@@ -1,0 +1,13 @@
+# VERGOS ships its own patched LibreOffice (Write, Tables and Slides).
+# Debian Backports may offer a newer LibreOffice, such as 26.8.4 over
+# 26.8.3. Installing that would replace the patched packages and remove
+# the VERGOS office apps, so Backports stays below the installed version.
+Package: src:libreoffice
+Pin: release n=trixie-backports
+Pin-Priority: 100
+
+# The patched rebuild wins over any unpatched LibreOffice of the same
+# upstream version.
+Package: src:libreoffice
+Pin: version *+vergos*
+Pin-Priority: 1001

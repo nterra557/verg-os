@@ -5,7 +5,8 @@
 # colon), the name in that language, and in English. The first is the default.
 # build.sh makes the menu from this file, the image build generates each
 # locale, vergos-live-language applies the one chosen, and the installer
-# suggests the layout.
+# suggests the layout. Russian is the default.
+ru_RU	us,ru	Русский	Russian
 en_GB	gb	English (UK)	English (UK)
 en_US	us	English (US)	English (US)
 id_ID	us	Bahasa Indonesia	Indonesian
@@ -37,7 +38,6 @@ vi_VN	us	Tiếng Việt	Vietnamese
 tr_TR	tr	Türkçe	Turkish
 el_GR	us,gr	Ελληνικά	Greek
 bg_BG	us,bg	Български	Bulgarian
-ru_RU	us,ru	Русский	Russian
 sr_RS	us,rs	Српски	Serbian
 uk_UA	us,ua	Українська	Ukrainian
 ar_SA	us,ara	العربية	Arabic

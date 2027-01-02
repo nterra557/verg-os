@@ -1,3 +1,11 @@
+vergos-base (0.2.0) trixie; urgency=medium
+
+  * VERGOS 0.2. LibreOffice from Debian Backports is pinned below the
+    patched 26.8.3 packages, so an update cannot remove Write, Tables
+    and Slides.
+
+ -- VERGOS Developers <dev@vergos.example>  Sat, 02 Jan 2027 12:40:00 +0000
+
 vergos-base (0.1.73) trixie; urgency=medium
 
   * Waydroid and its binder libraries come from Debian 13 backports, for

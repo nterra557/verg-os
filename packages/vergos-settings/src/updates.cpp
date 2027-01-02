@@ -1251,6 +1251,7 @@ void Updates::readUpdates(bool quiet)
     auto collected = std::make_shared<QVariantList>();
     auto ids = std::make_shared<QStringList>();
     auto removals = std::make_shared<QStringList>();
+    auto heldOffice = std::make_shared<QStringList>();
     // An install that runs again after a wait keeps showing as installing.
     if (!quiet && m_state != QLatin1String("checking") && m_state != QLatin1String("installing")) {
         setState(QStringLiteral("checking"));
@@ -1259,9 +1260,17 @@ void Updates::readUpdates(bool quiet)
         m_packagesListed = false;
     }
     Transaction *list = Daemon::getUpdates();
-    connect(list, &Transaction::package, this, [collected, ids, removals](Transaction::Info info, const QString &packageID, const QString &summary) {
+    connect(list, &Transaction::package, this, [collected, ids, removals, heldOffice](Transaction::Info info, const QString &packageID, const QString &summary) {
         // Blocked updates are held back on purpose and cannot be installed.
         if (info == Transaction::InfoBlocked) {
+            return;
+        }
+        // Debian Backports LibreOffice would replace VERGOS's patched
+        // Write, Tables and Slides. Keep it off the ready list.
+        const QString name = Transaction::packageName(packageID);
+        const QString version = Transaction::packageVersion(packageID);
+        if (name.startsWith(QLatin1String("libreoffice")) && !version.contains(QLatin1String("+vergos"))) {
+            heldOffice->append(name + QLatin1Char(' ') + version);
             return;
         }
         // What the updates would remove is not an update: listed, it read as
@@ -1315,6 +1324,10 @@ void Updates::readUpdates(bool quiet)
         m_updates = *collected;
         m_pending = *ids;
         m_removals = *removals;
+        if (!heldOffice->isEmpty()) {
+            m_keptBack = tr("LibreOffice from Debian Backports is held back. VERGOS keeps its own LibreOffice 26.8.3 so Write, Tables and Slides stay installed. These updates are not ready to install: %1.")
+                             .arg(heldOffice->join(QStringLiteral(", ")));
+        }
         m_pendingBuild = 0;
         for (const QVariant &update : std::as_const(m_updates)) {
             const auto map = update.toMap();

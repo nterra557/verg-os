@@ -22,6 +22,7 @@ override_dh_auto_test:
 override_dh_auto_install:
 	install -d $(DEST)/usr/bin \
 		$(DEST)/usr/share/applications \
+		$(DEST)/usr/share/vergos-rustyfiles \
 		$(DEST)/usr/share/icons/hicolor/256x256/apps \
 		$(DEST)/usr/share/icons/hicolor/scalable/apps \
 		$(DEST)/usr/share/doc/vergos-rustyfiles \
@@ -29,6 +30,7 @@ override_dh_auto_install:
 		$(DEST)/usr/lib/systemd/user/fm-shim.service.d
 	install -m755 debian/upstream/usr/bin/rustyfiles $(DEST)/usr/bin/rustyfiles
 	install -m644 data/rustyfiles.desktop $(DEST)/usr/share/applications/rustyfiles.desktop
+	install -m644 data/mimeapps.list $(DEST)/usr/share/vergos-rustyfiles/mimeapps.list
 	install -m644 debian/upstream/usr/share/icons/hicolor/256x256/apps/rustyfiles.png \
 		$(DEST)/usr/share/icons/hicolor/256x256/apps/rustyfiles.png
 	install -m644 debian/upstream/usr/share/icons/hicolor/scalable/apps/rustyfiles.svg \

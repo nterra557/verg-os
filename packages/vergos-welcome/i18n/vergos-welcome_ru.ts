@@ -636,6 +636,22 @@
             <source>Set up VERGOS</source>
             <translation>Настройка VERGOS</translation>
         </message>
+        <message>
+            <source>Drivers</source>
+            <translation>Драйверы</translation>
+        </message>
+        <message>
+            <source>LibreOffice</source>
+            <translation>LibreOffice</translation>
+        </message>
+        <message>
+            <source>Multimedia</source>
+            <translation>Мультимедиа</translation>
+        </message>
+        <message>
+            <source>Browsers</source>
+            <translation>Браузеры</translation>
+        </message>
     </context>
     <context>
         <name>PasswordCheck</name>
@@ -1288,6 +1304,193 @@
         <message>
             <source>Windows mode needs a Windows licence, and VERGOS didn't find one in this computer or on its Windows drive. Nothing was set up.</source>
             <translation>Режиму Windows нужна лицензия Windows, а VERGOS не нашла её ни на этом компьютере, ни на его диске Windows. Ничего не настроено.</translation>
+        </message>
+    </context>
+    <context>
+        <name>Main</name>
+        <message>
+            <source>Drivers</source>
+            <translation>Драйверы</translation>
+        </message>
+        <message>
+            <source>LibreOffice</source>
+            <translation>LibreOffice</translation>
+        </message>
+        <message>
+            <source>Multimedia</source>
+            <translation>Мультимедиа</translation>
+        </message>
+        <message>
+            <source>Browsers</source>
+            <translation>Браузеры</translation>
+        </message>
+    </context>
+    <context>
+        <name>DriversStep</name>
+        <message>
+            <source>Drivers for this PC</source>
+            <translation>Драйверы для этого компьютера</translation>
+        </message>
+        <message>
+            <source>VERGOS checks the graphics card, Wi-Fi, Bluetooth and printers, and installs drivers from Debian after you confirm.</source>
+            <translation>VERGOS проверяет видеокарту, Wi-Fi, Bluetooth и принтеры и ставит драйверы из Debian после вашего подтверждения.</translation>
+        </message>
+        <message>
+            <source>Nothing is installed until you choose Install.</source>
+            <translation>Ничего не устанавливается, пока вы не нажмёте «Установить».</translation>
+        </message>
+        <message>
+            <source>This PC is offline. Drivers already on the image stay; extra packages wait until you are online.</source>
+            <translation>Этот компьютер не в сети. Драйверы с образа остаются; дополнительные пакеты подождут подключения.</translation>
+        </message>
+        <message>
+            <source>Graphics</source>
+            <translation>Видеокарта</translation>
+        </message>
+        <message>
+            <source>Wi-Fi</source>
+            <translation>Wi-Fi</translation>
+        </message>
+        <message>
+            <source>Bluetooth</source>
+            <translation>Bluetooth</translation>
+        </message>
+        <message>
+            <source>Printers</source>
+            <translation>Принтеры</translation>
+        </message>
+        <message>
+            <source>Packages: %1</source>
+            <translation>Пакеты: %1</translation>
+        </message>
+        <message>
+            <source>Back</source>
+            <translation>Назад</translation>
+        </message>
+        <message>
+            <source>Skip</source>
+            <translation>Пропустить</translation>
+        </message>
+        <message>
+            <source>Install</source>
+            <translation>Установить</translation>
+        </message>
+    </context>
+    <context>
+        <name>OfficeStep</name>
+        <message>
+            <source>LibreOffice</source>
+            <translation>LibreOffice</translation>
+        </message>
+        <message>
+            <source>Write, Tables and Slides already open Word, Excel and PowerPoint files. You can add the rest of LibreOffice if you want it.</source>
+            <translation>Документы, Таблицы и Презентации уже открывают файлы Word, Excel и PowerPoint. При желании можно добавить остальные части LibreOffice.</translation>
+        </message>
+        <message>
+            <source>This PC is offline, so extra LibreOffice apps cannot be downloaded now.</source>
+            <translation>Этот компьютер не в сети, поэтому дополнительные приложения LibreOffice сейчас скачать нельзя.</translation>
+        </message>
+        <message>
+            <source>Install LibreOffice Draw and Math</source>
+            <translation>Установить LibreOffice Draw и Math</translation>
+        </message>
+        <message>
+            <source>Back</source>
+            <translation>Назад</translation>
+        </message>
+        <message>
+            <source>Skip</source>
+            <translation>Пропустить</translation>
+        </message>
+        <message>
+            <source>Continue</source>
+            <translation>Продолжить</translation>
+        </message>
+    </context>
+    <context>
+        <name>MediaStep</name>
+        <message>
+            <source>Multimedia</source>
+            <translation>Мультимедиа</translation>
+        </message>
+        <message>
+            <source>Codecs, a video player and a music player. These are selected unless you turn them off.</source>
+            <translation>Кодеки, видеопроигрыватель и музыкальный проигрыватель. Они выбраны, пока вы их не отключите.</translation>
+        </message>
+        <message>
+            <source>This PC is offline, so multimedia packages cannot be downloaded now.</source>
+            <translation>Этот компьютер не в сети, поэтому пакеты мультимедиа сейчас скачать нельзя.</translation>
+        </message>
+        <message>
+            <source>GStreamer plugins (good, bad, ugly and libav) and FFmpeg</source>
+            <translation>Модули GStreamer (good, bad, ugly и libav) и FFmpeg</translation>
+        </message>
+        <message>
+            <source>Haruna or VLC for video, and Elisa for music</source>
+            <translation>Haruna или VLC для видео и Elisa для музыки</translation>
+        </message>
+        <message>
+            <source>Back</source>
+            <translation>Назад</translation>
+        </message>
+        <message>
+            <source>Skip</source>
+            <translation>Пропустить</translation>
+        </message>
+        <message>
+            <source>Continue</source>
+            <translation>Продолжить</translation>
+        </message>
+    </context>
+    <context>
+        <name>BrowsersStep</name>
+        <message>
+            <source>Browsers</source>
+            <translation>Браузеры</translation>
+        </message>
+        <message>
+            <source>Google Chrome and Opera are optional. They install from the makers' own signed repositories.</source>
+            <translation>Google Chrome и Opera необязательны. Они ставятся из подписанных репозиториев производителей.</translation>
+        </message>
+        <message>
+            <source>Leave both unticked to keep browsing for later.</source>
+            <translation>Оставьте обе галочки снятыми, если браузер можно выбрать позже.</translation>
+        </message>
+        <message>
+            <source>This PC is offline, so Chrome and Opera cannot be downloaded now.</source>
+            <translation>Этот компьютер не в сети, поэтому Chrome и Opera сейчас скачать нельзя.</translation>
+        </message>
+        <message>
+            <source>Google Chrome (already installed)</source>
+            <translation>Google Chrome (уже установлен)</translation>
+        </message>
+        <message>
+            <source>Google Chrome</source>
+            <translation>Google Chrome</translation>
+        </message>
+        <message>
+            <source>Opera (already installed)</source>
+            <translation>Opera (уже установлена)</translation>
+        </message>
+        <message>
+            <source>Opera</source>
+            <translation>Opera</translation>
+        </message>
+        <message>
+            <source>Back</source>
+            <translation>Назад</translation>
+        </message>
+        <message>
+            <source>Skip</source>
+            <translation>Пропустить</translation>
+        </message>
+        <message>
+            <source>Finish</source>
+            <translation>Готово</translation>
+        </message>
+        <message>
+            <source>Continue</source>
+            <translation>Продолжить</translation>
         </message>
     </context>
 </TS>

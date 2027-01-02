@@ -116,7 +116,7 @@ void Language::apply()
         m_code.clear();
     }
     if (m_current.isEmpty())
-        m_current = named(QStringLiteral("en_GB"), true);
+        m_current = named(QStringLiteral("ru_RU"), true);
 
     loadCatalogues();
     // Calamares only does this for the slideshow. Every page and panel has a

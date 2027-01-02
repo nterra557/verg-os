@@ -85,7 +85,7 @@ WPage {
         // The list of languages says which keyboard goes with each.
         var known = Language.code ? Language.current : ({});
         var conf = Global.value("localeConf");
-        var lang = conf && conf.LANG ? String(conf.LANG).split(".")[0] : "en_GB";
+        var lang = conf && conf.LANG ? String(conf.LANG).split(".")[0] : "ru_RU";
         var candidates = [known.layout, layoutFor[lang], lang.split("_")[1], lang.split("_")[0], "gb"];
         for (var i = 0; i < candidates.length; ++i) {
             var key = candidates[i] ? String(candidates[i]).toLowerCase() : "";

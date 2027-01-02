@@ -214,6 +214,8 @@ RUN apt-get update \
 
 # vergos-games reads controllers through SDL 3 and backs up saves as zip
 # files. Last, so no layer above is built again.
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list 2>/dev/null; echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80retries; true
+
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libsdl3-dev libzip-dev \
     && rm -rf /var/lib/apt/lists/*

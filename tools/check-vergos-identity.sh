@@ -13,7 +13,10 @@ skip_line = re.compile(r"copyright|spdx-filecopyrighttext|spdx-license-identifie
 allowed_names = {"LICENSE", "COPYING", "COPYING.VERGOS", "NOTICE"}
 # The apt pin that blocks the previous distribution's repository has to name
 # that origin. It is not shown in the desktop.
-allowed_line = re.compile(r"Pin:\s*origin\s+deb\.wildos\.io")
+allowed_line = re.compile(
+    r"Pin:\s*origin\s+deb\.wildos\.io|"
+    r"^VERGOS is a fork of Wild OS, with thanks to the upstream project\.$"
+)
 hits = []
 
 def consider(rel: str, line_no: int | None, line: str) -> None:

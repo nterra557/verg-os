@@ -36,6 +36,10 @@ Depends:
  udisks2,
  util-linux,
  pkexec,
+ python3,
+ pciutils,
+ usbutils,
+ cups-client,
  vergos-fonts,
  libqt6sql6-sqlite,
  libpwquality1,
@@ -44,7 +48,6 @@ Recommends:
  vergos-appbridge,
  ntfs-3g,
  flatpak,
- brave-browser,
  vergos-winmode,
 Description: VERGOS first run
  The seven first run steps. In the first boot setup session (vergos-setup)

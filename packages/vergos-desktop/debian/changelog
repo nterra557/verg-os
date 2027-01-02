@@ -1,3 +1,10 @@
+vergos-desktop (0.2.0) trixie; urgency=medium
+
+  * Brave is no longer installed with the desktop. Chrome and Opera can be
+    chosen in the first-run wizard. Steam stays available as before.
+
+ -- VERGOS Developers <dev@vergos.example>  Sat, 02 Jan 2027 12:20:00 +0000
+
 vergos-desktop (0.1.99) trixie; urgency=medium
 
   * Optional Android apps (vergos-android) are recommended, so the image

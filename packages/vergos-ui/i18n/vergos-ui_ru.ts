@@ -764,4 +764,55 @@
             <translation>Проверьте кабель и повторите попытку.</translation>
         </message>
     </context>
+    <context>
+        <name>Scripts</name>
+        <message>
+            <source>Turn on Android apps?</source>
+            <translation>Включить приложения Android?</translation>
+        </message>
+        <message>
+            <source>Android apps are off. Turn them on to install this APK? The first time, an Android system is downloaded (no Google apps).</source>
+            <translation>Приложения Android выключены. Включить их, чтобы установить этот APK? В первый раз будет скачан образ Android без приложений Google.</translation>
+        </message>
+        <message>
+            <source>The APK was not installed.</source>
+            <translation>APK не установлен.</translation>
+        </message>
+        <message>
+            <source>Android apps were not turned on, so the APK was not installed.</source>
+            <translation>Приложения Android не включены, поэтому APK не установлен.</translation>
+        </message>
+        <message>
+            <source>The Android download was cancelled or failed. The APK was not installed.</source>
+            <translation>Загрузка Android отменена или не удалась. APK не установлен.</translation>
+        </message>
+        <message>
+            <source>Windows program</source>
+            <translation>Программа Windows</translation>
+        </message>
+        <message>
+            <source>Wine is not installed on this PC.</source>
+            <translation>Wine не установлен на этом компьютере.</translation>
+        </message>
+        <message>
+            <source>Wine's 32-bit loader is missing. Install wine32, then open the file again.</source>
+            <translation>Не найден 32-разрядный загрузчик Wine. Установите wine32 и откройте файл снова.</translation>
+        </message>
+        <message>
+            <source>Setting up Windows mode</source>
+            <translation>Режим Windows настраивается</translation>
+        </message>
+        <message>
+            <source>Show progress</source>
+            <translation>Показать ход выполнения</translation>
+        </message>
+        <message>
+            <source>OK</source>
+            <translation>ОК</translation>
+        </message>
+        <message>
+            <source>Carry on using VERGOS. %1 will be ready %2. Follow along from Windows mode on the taskbar.</source>
+            <translation>Можно продолжать пользоваться VERGOS. %1 будут готовы %2. Ход настройки виден в режиме Windows на панели задач.</translation>
+        </message>
+    </context>
 </TS>

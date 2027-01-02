@@ -2738,7 +2738,10 @@ ks_apt() { APT_CONFIG=$KS_APT/apt.conf "$@"; }
 # changes reach computers with the next publish that can reach it. An ISO
 # needs the server for Kicksecure's other packages anyway, so it stops.
 ks_online=1
-if ! ks_apt apt-get update -qq || ! ks_apt apt-cache policy security-misc-shared | grep -q 'Candidate: [0-9]'; then
+ks_check() { local i; for i in 1 2 3 4 5 6 7 8; do
+    ks_apt apt-get -o Acquire::Retries=5 update -qq && ks_apt apt-cache policy security-misc-shared | grep -q 'Candidate: [0-9]' && return 0
+    echo "deb.kicksecure.com check failed (try $i), retrying in 30s" >&2; sleep 30; done; return 1; }
+if ! ks_check; then
     if [ "$PACKAGES_ONLY" = 1 ]; then
         echo "WARNING: deb.kicksecure.com cannot be reached; the published Kicksecure repacks stay as they are" >&2
         ks_online=0
@@ -2944,13 +2947,9 @@ fi
 # because apt resolves signed-by against whichever root it is running in.
 install -Dm644 "$SRC/build/keys/kicksecure.asc" "$KICKSECURE_KEY"
 
-# The browsers come from their makers' own repositories. Paths match what the
-# installed system uses: vergos-base ships both browsers' sources and keys
-# (Brave's own key file goes with brave-keyring, and its package adds no
-# source on a PC without cron).
-BRAVE_KEY=/usr/share/keyrings/vergos-brave-keyring.gpg
+# Mullvad comes from its maker's repository. Brave is not installed in the
+# image; its source stays on the installed system so it can be added later.
 MULLVAD_KEY=/usr/share/keyrings/mullvad-keyring.asc
-install -Dm644 "$SRC/build/keys/brave-browser.gpg" "$BRAVE_KEY"
 install -Dm644 "$SRC/build/keys/mullvad.asc" "$MULLVAD_KEY"
 
 DEBIAN_COMPONENTS="main contrib non-free non-free-firmware"
@@ -2994,7 +2993,7 @@ log "Bootstrapping root filesystem"
 mmdebstrap \
     --mode=root \
     --variant=apt \
-    --architectures=amd64 \
+    --architectures=amd64,i386 \
     --include="$PACKAGES" \
     --aptopt='APT::Install-Recommends "false"' \
     --skip=download/empty \
@@ -3002,11 +3001,12 @@ mmdebstrap \
     --setup-hook='mkdir -p "$1/var/cache/apt/archives" "$1/usr/share/keyrings" "$1/var/lib/security-misc" "$1/etc/dpkg/dpkg.cfg.d" "$1/etc/apt/preferences.d"' \
     --setup-hook="copy-in $SRC/packages/vergos-base/files/apt/vergos-freerdp.pref /etc/apt/preferences.d/" \
     --setup-hook="copy-in $SRC/packages/vergos-base/files/apt/vergos-newer.pref /etc/apt/preferences.d/" \
+    --setup-hook="copy-in $SRC/packages/vergos-base/files/apt/vergos-office.pref /etc/apt/preferences.d/" \
     --setup-hook="copy-in $SRC/build/90-vergos-slim /etc/dpkg/dpkg.cfg.d/" \
     --essential-hook='APT_CONFIG="$MMDEBSTRAP_APT_CONFIG" apt-get install --yes -qq adduser >/dev/null' \
     --setup-hook='touch "$1/var/lib/security-misc/skip_install_check"' \
     --setup-hook="sync-in $CACHE /var/cache/apt/archives/" \
-    --setup-hook="copy-in $KICKSECURE_KEY $BRAVE_KEY $MULLVAD_KEY /usr/share/keyrings/" \
+    --setup-hook="copy-in $KICKSECURE_KEY $MULLVAD_KEY /usr/share/keyrings/" \
     --customize-hook="sync-out /var/cache/apt/archives $CACHE" \
     --customize-hook="bash $SRC/build/run-hooks.sh \"\$1\" $SRC/build/hooks" \
     "$SUITE" "$ROOTFS" \
@@ -3015,7 +3015,6 @@ mmdebstrap \
     "deb http://deb.debian.org/debian $SUITE-backports $DEBIAN_COMPONENTS" \
     "deb http://security.debian.org/debian-security $SUITE-security $DEBIAN_COMPONENTS" \
     "deb [signed-by=$KICKSECURE_KEY] https://deb.kicksecure.com $SUITE main contrib non-free" \
-    "deb [signed-by=$BRAVE_KEY arch=amd64] https://brave-browser-apt-release.s3.brave.com/ stable main" \
     "deb [signed-by=$MULLVAD_KEY arch=amd64] https://repository.mullvad.net/deb/stable stable main" \
     "deb [trusted=yes] copy://$WORK/repo ./"
 fi
@@ -3024,6 +3023,13 @@ fi
 # only at boot as an unhelpful emergency shell. Catch it here instead.
 if [ ! -s "$ROOTFS/etc/os-release" ]; then
     echo "ERROR: rootfs has no os-release; vergos-base did not install correctly" >&2
+    exit 1
+fi
+
+# Windows program setup needs Wine's 32-bit loader. Recommends are off, so
+# this checks the package actually landed rather than trusting the lists.
+if ! chroot "$ROOTFS" dpkg-query -W -f='${Status}' wine32 2>/dev/null | grep -q "ok installed"; then
+    echo "ERROR: wine32 is not installed in the image" >&2
     exit 1
 fi
 

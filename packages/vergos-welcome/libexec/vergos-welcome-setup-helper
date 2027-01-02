@@ -1,0 +1,94 @@
+#!/bin/sh
+# Root helper for the first-run wizard. pkexec pins this path
+# (org.vergos.welcome.setup). Only Debian packages and the makers' browser
+# installer are accepted.
+set -eu
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "This helper must run as root." >&2
+    exit 1
+fi
+
+export DEBIAN_FRONTEND=noninteractive
+progress=0
+drivers=0
+libreoffice=0
+multimedia=0
+chrome=0
+opera=0
+for arg in "$@"; do
+    case $arg in
+        --progress) progress=1 ;;
+        --drivers) drivers=1 ;;
+        --libreoffice) libreoffice=1 ;;
+        --multimedia) multimedia=1 ;;
+        --chrome) chrome=1 ;;
+        --opera) opera=1 ;;
+        *) echo "Unknown request: $arg" >&2; exit 2 ;;
+    esac
+done
+
+say() {
+    if [ "$progress" = 1 ]; then
+        echo "progress $1 $2"
+    fi
+}
+
+need_online() {
+    if ! getent hosts deb.debian.org >/dev/null 2>&1; then
+        echo "This PC is offline, so packages cannot be downloaded." >&2
+        exit 10
+    fi
+}
+
+install_pkgs() {
+    # shellcheck disable=SC2086
+    apt-get update -qq
+    apt-get install -y --no-install-recommends "$@"
+}
+
+if [ "$drivers" = 1 ]; then
+    need_online
+    say 10 drivers
+    plan=$(/usr/bin/vergos-welcome-setup detect --json)
+    pkgs=$(printf '%s' "$plan" | python3 -c 'import json,sys; print(" ".join(json.load(sys.stdin)["missing"]))')
+    if [ -n "$pkgs" ]; then
+        # Only packages the detector named, all from Debian.
+        # shellcheck disable=SC2086
+        install_pkgs $pkgs
+    fi
+    say 40 drivers
+fi
+
+if [ "$libreoffice" = 1 ]; then
+    need_online
+    say 50 libreoffice
+    install_pkgs libreoffice-draw libreoffice-math
+fi
+
+if [ "$multimedia" = 1 ]; then
+    need_online
+    say 65 multimedia
+    if apt-cache show haruna >/dev/null 2>&1; then
+        player=haruna
+    else
+        player=vlc
+    fi
+    install_pkgs gstreamer1.0-plugins-good gstreamer1.0-plugins-bad \
+        gstreamer1.0-plugins-ugly gstreamer1.0-libav ffmpeg "$player" elisa
+fi
+
+if [ "$chrome" = 1 ]; then
+    need_online
+    say 80 chrome
+    /usr/libexec/vergos/settings-browser install chrome
+fi
+
+if [ "$opera" = 1 ]; then
+    need_online
+    say 90 opera
+    /usr/libexec/vergos/settings-browser install opera
+fi
+
+say 100 done
+exit 0

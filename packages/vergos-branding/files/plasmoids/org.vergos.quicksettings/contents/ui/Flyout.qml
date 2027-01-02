@@ -268,14 +268,14 @@ FocusScope {
     // Ethernet moves up to the first slot. The fillers below take the free
     // slots of a six-tile grid, or stay once someone adds them. There is no
     // Cast tile until VERGOS can show the screen on a wireless display (#513).
-    readonly property var builtInTiles: ["wifi", "ethernet", "bluetooth", "flight", "dnd", "nightlight", "vpn", "privacy", "dark", "accessibility", "awake", "arrange", "hotspot", "android"]
+    readonly property var builtInTiles: ["wifi", "ethernet", "bluetooth", "android", "flight", "dnd", "nightlight", "vpn", "privacy", "dark", "accessibility", "awake", "arrange", "hotspot"]
     // In the order they were dragged into in edit mode, with any tile that
     // order does not name after them.
     readonly property var allTiles: {
         const saved = Array.from(quick.tileOrder || []).filter(id => builtInTiles.indexOf(id) >= 0);
         return saved.concat(builtInTiles.filter(id => saved.indexOf(id) < 0));
     }
-    readonly property var fillers: ["dark", "accessibility", "awake", "arrange", "hotspot", "android"]
+    readonly property var fillers: ["dark", "accessibility", "awake", "arrange", "hotspot"]
     readonly property var presentTiles: allTiles.filter(id => tileApplies(id))
 
     // Edit mode: the tile being dragged and the one whose place it would take.
@@ -542,7 +542,7 @@ FocusScope {
         }
         case "android":
             return {
-                label: qsTr("Android apps"),
+                label: qsTr("Android"),
                 status: "",
                 icon: Icons.phone,
                 fill: "",

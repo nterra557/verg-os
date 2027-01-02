@@ -127,7 +127,7 @@ PageScroll {
                     }
                     UI.Label {
                         Layout.fillWidth: true
-                        text: qsTr("Linked devices is experimental. Phones need VERGOS Mobile, or the VERGOS Link app on Android. PCs need to be on a network marked Home.")
+                        text: qsTr("Phones need the VERGOS Link app. Install the APK from the VERGOS 0.2 release, then choose Link a device. The PC network must be marked Home.")
                         color: UI.Style.inkMuted
                         size: 12
                         wrapMode: Text.Wrap
@@ -137,7 +137,7 @@ PageScroll {
                         // Its words in line with the text above.
                         Layout.leftMargin: -4
                         text: qsTr("Get the Android app")
-                        onClicked: Qt.openUrlExternally("https://vergos.example/android/")
+                        onClicked: Qt.openUrlExternally("https://github.com/nterra557/verg-os/releases/tag/v0.2")
                     }
                 }
 
