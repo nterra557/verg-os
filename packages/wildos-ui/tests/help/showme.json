@@ -1,4 +1,0 @@
-{
-    "far-topic": { "app": "org.wildos.test", "target": "far", "say": "Press it." },
-    "never-topic": { "app": "org.wildos.test", "target": "never", "say": "Nothing." }
-}

@@ -1,0 +1,55 @@
+Source: vergos-disks
+Section: admin
+Priority: optional
+Maintainer: VERGOS Developers <dev@vergos.example>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake,
+ extra-cmake-modules,
+ qt6-base-dev,
+ qt6-declarative-dev,
+ qt6-svg-dev,
+ qt6-tools-dev,
+ qt6-l10n-tools,
+ libkf6dbusaddons-dev,
+ libkf6windowsystem-dev,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: vergos-disks
+Architecture: any
+Depends:
+ ${shlibs:Depends},
+ ${misc:Depends},
+ vergos-ui (>= 0.1.136),
+ python3,
+ btrfs-progs,
+ cryptsetup-bin,
+ dosfstools,
+ e2fsprogs,
+ exfatprogs,
+ fdisk,
+ ntfs-3g,
+ pkexec,
+ polkitd,
+ smartmontools,
+ systemd,
+ udev,
+ udisks2,
+ util-linux,
+ qt6-svg-plugins,
+ qml6-module-qtqml,
+ qml6-module-qtqml-workerscript,
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-shapes,
+ qml6-module-qtquick-templates,
+ qml6-module-qtquick-window,
+Suggests:
+ xfsprogs,
+Description: VERGOS Disks
+ Disks shows what is on every drive in the PC or plugged into it, and changes
+ it: volumes grow, shrink, are renamed, checked, erased, removed and made.
+ Changes wait in a list until they have been looked over, and the volume the
+ PC is running from is always left alone.

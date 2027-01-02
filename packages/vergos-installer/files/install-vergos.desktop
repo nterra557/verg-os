@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Install VERGOS
+GenericName=System Installer
+Comment=Install VERGOS to this computer
+Exec=install-vergos
+Icon=vergos
+Terminal=false
+Categories=Qt;System;
+Keywords=install;installer;calamares;setup;
+StartupWMClass=calamares
+StartupNotify=true

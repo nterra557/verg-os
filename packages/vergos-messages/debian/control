@@ -1,0 +1,52 @@
+Source: vergos-messages
+Section: net
+Priority: optional
+Maintainer: VERGOS Developers <dev@vergos.example>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake,
+ extra-cmake-modules,
+ qt6-base-dev,
+ qt6-declarative-dev,
+ libkf6dbusaddons-dev,
+ libkf6windowsystem-dev,
+ liblayershellqtinterface-dev,
+ libecal2.0-dev,
+ libpackagekitqt6-dev,
+ pkgconf,
+ qt6-tools-dev,
+ qt6-l10n-tools,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: vergos-messages
+Architecture: any
+Depends:
+ ${shlibs:Depends},
+ ${misc:Depends},
+ vergos-link (>= 0.1.11),
+ vergos-ui (>= 0.1.128),
+ qml6-module-qtcore,
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-templates,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-shapes,
+ qml6-module-qtquick-effects,
+ qml6-module-qtquick-window,
+ qml6-module-qtquick-dialogs,
+ qml6-module-qtmultimedia,
+ qml6-module-qtwebengine,
+ qml6-module-qtwebengine-controlsdelegates,
+ qml6-module-org-kde-prison,
+ plasma-desktop-data,
+ ffmpeg,
+ packagekit,
+Description: VERGOS Messages
+ Messages shows the texts of a phone linked to this PC, in a panel at the
+ side of the screen that turns into a window and back. It answers them,
+ sends pictures, searches every conversation, copies sign-in codes and puts
+ dates in the calendar. vergos-link talks to the phone and keeps an
+ encrypted copy; no texts go through a server. Telegram and Signal chats show
+ beside them once an account is connected, through vergos-messages-telegram
+ and vergos-messages-signal, which Messages installs when they are wanted.

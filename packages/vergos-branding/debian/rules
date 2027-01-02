@@ -1,0 +1,127 @@
+#!/usr/bin/make -f
+
+WALL := debian/vergos-branding/usr/share/wallpapers/Vergos
+SRC_WALL := branding/wallpaper/tide.jpg
+LOGO := branding/logo
+AVATAR_DIR := debian/vergos-branding/usr/share/vergos
+
+%:
+	dh $@
+
+# The wallpaper ships at the sizes Plasma picks from, generated from the one
+# original so a new photo is a one-file change.
+execute_after_dh_install:
+	# Translations for Start, the taskbar applets and the other VERGOS QML
+	# here, loaded by Vergos.UI like every VERGOS package's (docs/i18n.md).
+	install -d debian/vergos-branding/usr/share/vergos/translations
+	for ts in i18n/*.ts; do \
+		[ -e "$$ts" ] || continue; \
+		/usr/lib/qt6/bin/lrelease -silent "$$ts" -qm debian/vergos-branding/usr/share/vergos/translations/$$(basename "$$ts" .ts).qm; \
+	done
+	install -d $(WALL)/contents/images
+	for size in 7680x4320 5120x2880 3840x2160 2560x1600 2560x1440 1920x1200 1920x1080 1680x1050 1366x768 1280x800; do \
+		magick $(SRC_WALL) -resize "$$size^" -gravity center -extent $$size \
+			-quality 90 $(WALL)/contents/images/$$size.jpg; \
+	done
+	magick $(SRC_WALL) -resize 600x375^ -gravity center -extent 600x375 \
+		-quality 85 $(WALL)/contents/screenshot.jpg
+	install -Dm644 files/wallpaper-metadata.json $(WALL)/metadata.json
+	# The themes' photos, one package each, from the 5K masters in
+	# branding/wallpaper/photos (see the tool and photos.json).
+	python3 tools/wallpapers.py branding debian/vergos-branding/usr/share/wallpapers
+	# Dawn keeps its own misty-lake package now that Vergos is Tide.
+	install -d debian/vergos-branding/usr/share/wallpapers/Vergos-misty-lake/contents/images
+	for size in 7680x4320 5120x2880 3840x2160 2560x1600 2560x1440 1920x1200 1920x1080 1680x1050 1366x768 1280x800; do \
+		magick branding/wallpaper/misty-lake.jpg -resize "$$size^" -gravity center -extent $$size \
+			-quality 90 debian/vergos-branding/usr/share/wallpapers/Vergos-misty-lake/contents/images/$$size.jpg; \
+	done
+	magick branding/wallpaper/misty-lake.jpg -resize 600x375^ -gravity center -extent 600x375 \
+		-quality 85 debian/vergos-branding/usr/share/wallpapers/Vergos-misty-lake/contents/screenshot.jpg
+	printf '%s\n' '{' '    "KPlugin": {' '        "Authors": [{"Name": "Quang Nguyen Vinh"}],' \
+		'        "Id": "Vergos-misty-lake",' '        "License": "Pexels License",' \
+		'        "Name": "Misty Lake"' '    }' '}' \
+		> debian/vergos-branding/usr/share/wallpapers/Vergos-misty-lake/metadata.json
+	# A Plasma style per theme glass, for Start, the flyouts and tooltips.
+	python3 tools/theme-variants.py files/desktoptheme files/themes 		debian/vergos-branding/usr/share/plasma/desktoptheme
+	# The default account picture is a square from the middle of the Tide
+	# wallpaper, so it stays a proper picture when cropped to a circle.
+	install -d $(AVATAR_DIR)
+	magick $(SRC_WALL) -gravity center -crop 1600x1600+0+0 +repage -resize 512x512 \
+		-strip $(AVATAR_DIR)/avatar-default.png
+	magick $(SRC_WALL) -gravity center -crop 1600x1600+0+0 +repage -resize 256x256 \
+		-strip $(AVATAR_DIR)/avatar-default-256.png
+	# Files' preview stage still asks for this older name.
+	install -Dm644 $(SRC_WALL) $(WALL)/contents/images/misty-lake.jpg
+	# New accounts start with it as their picture: the desktop reads
+	# ~/.face.icon and AccountsService falls back to ~/.face. A copy rather
+	# than a link, so tools that save a new picture over it cannot reach the
+	# shared file.
+	install -Dm644 $(AVATAR_DIR)/avatar-default-256.png debian/vergos-branding/etc/skel/.face.icon
+	ln -sf .face.icon debian/vergos-branding/etc/skel/.face
+	# The logo is the W with a spark on its square tile, one drawing at every
+	# size: "vergos" is the app icon. The Start and Task view buttons use the
+	# design system's interface glyphs, each with a light-mode variant; the
+	# bare W is the Start button's other look, chosen in Settings > Taskbar.
+	install -Dm644 $(LOGO)/vergos-icon.svg \
+		debian/vergos-branding/usr/share/icons/hicolor/scalable/apps/vergos.svg
+	install -Dm644 $(LOGO)/start-glyph.svg \
+		debian/vergos-branding/usr/share/icons/hicolor/scalable/apps/vergos-start.svg
+	install -Dm644 $(LOGO)/start-glyph-light.svg \
+		debian/vergos-branding/usr/share/icons/hicolor/scalable/apps/vergos-start-light.svg
+	install -Dm644 $(LOGO)/start-logo.svg 		debian/vergos-branding/usr/share/icons/hicolor/scalable/apps/vergos-start-logo.svg
+	install -Dm644 $(LOGO)/start-logo-light.svg 		debian/vergos-branding/usr/share/icons/hicolor/scalable/apps/vergos-start-logo-light.svg
+	install -Dm644 $(LOGO)/task-view-glyph.svg \
+		debian/vergos-branding/usr/share/icons/hicolor/scalable/apps/vergos-task-view.svg
+	install -Dm644 $(LOGO)/task-view-glyph-light.svg \
+		debian/vergos-branding/usr/share/icons/hicolor/scalable/apps/vergos-task-view-light.svg
+	for px in 16 22 24 32 48 64 128 256; do \
+		install -d debian/vergos-branding/usr/share/icons/hicolor/$${px}x$${px}/apps; \
+		rsvg-convert -w $$px -h $$px $(LOGO)/vergos-icon.svg \
+			-o debian/vergos-branding/usr/share/icons/hicolor/$${px}x$${px}/apps/vergos.png; \
+	done
+	install -d debian/vergos-branding/usr/share/plasma/look-and-feel/org.vergos.desktop/contents/previews
+	magick $(SRC_WALL) -resize 960x540^ -gravity center -extent 960x540 -quality 85 \
+		debian/vergos-branding/usr/share/plasma/look-and-feel/org.vergos.desktop/contents/previews/fullscreenpreview.jpg
+	magick $(SRC_WALL) -resize 320x200^ -gravity center -extent 320x200 \
+		debian/vergos-branding/usr/share/plasma/look-and-feel/org.vergos.desktop/contents/previews/preview.png
+	# Every colour of the Vergos scheme goes into the system kdeglobals,
+	# generated from Vergos.colors so the two cannot drift apart.
+	{ echo; echo "# Generated at build time from Vergos.colors."; \
+		awk -f debian/scheme-to-kdeglobals.awk files/Vergos.colors; } \
+		>> debian/vergos-branding/etc/xdg/kdeglobals
+	# The yellow and sea glass pointers Settings > Accessibility offers,
+	# recoloured from the Breeze Light this is built against so they keep
+	# Breeze's shapes and sizes.
+	# Windows' resize pointers over Breeze Light's (diverted in preinst),
+	# and the coloured pointers made from Breeze with them in, so every
+	# colour has the same arrows.
+	python3 tools/resize-cursors.py debian/vergos-branding/usr/share/icons/Breeze_Light
+	rm -rf debian/breeze-light
+	cp -a /usr/share/icons/Breeze_Light debian/breeze-light
+	python3 tools/resize-cursors.py debian/breeze-light
+	python3 tools/cursor-colours.py debian/breeze-light debian/vergos-branding/usr/share/icons
+	rm -rf debian/breeze-light
+	# The start-up animation and disk unlock screen, every frame drawn from
+	# the logo masters and Albert Sans at each screen scale (see the tool for why).
+	# The unlock prompt knows the Tab key by a real tab character in its
+	# script, which an editor can turn into spaces without a trace.
+	grep -qP '^TAB = "\t";$$' files/plymouth/vergos/vergos.script
+	python3 tools/render-boot-assets.py debian/vergos-branding/usr/share/plymouth/themes/vergos \
+		debian/vergos-branding/usr/share/vergos/boot-handoff \
+		debian/vergos-branding/usr/share/vergos/shutdown
+	# The start-up menu, drawn by the same generator as the USB stick's so
+	# the two cannot drift apart. GRUB reads it from /boot: the installer
+	# leaves /boot unencrypted, and the root file system may not be.
+	bash tools/grub-theme.sh installed debian/vergos-branding/boot/grub/themes/vergos \
+		$(LOGO)/vergos-icon.svg
+
+# The build normalises every source file to 0644, so helpers lose their
+# executable bit and have to get it back here.
+execute_after_dh_fixperms:
+	chmod 0755 debian/vergos-branding/usr/libexec/vergos/*
+	chmod 0755 debian/vergos-branding/usr/lib/vergos/advanced-protection.d/*
+	# USBGuard refuses rule files other users can read.
+	chmod 0600 debian/vergos-branding/etc/usbguard/rules.d/*.conf
+	chmod 0755 debian/vergos-branding/usr/lib/dracut/modules.d/*/*.sh
+	chmod 0755 debian/vergos-branding/etc/grub.d/06_vergos_menu_look
+	chmod 0755 debian/vergos-branding/etc/grub.d/01_vergos_tpm_log

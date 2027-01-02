@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.vergos.EdgeWidgets
+Exec=/usr/bin/vergos-edgewidgets
+SystemdService=vergos-edgewidgets.service

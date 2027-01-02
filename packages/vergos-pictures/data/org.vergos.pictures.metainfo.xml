@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.vergos.pictures</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Pictures</name>
+  <summary>Look at, edit and import your pictures</summary>
+  <description>
+    <p>
+      Pictures shows the photos on your PC by month and opens any of them
+      full size, with the rest of the folder an arrow key away. Crop,
+      straighten, brighten, draw on a picture or block out something
+      private, and save a copy or write over the original.
+    </p>
+    <p>
+      Plug in a phone, a camera or a memory card and it lists only the
+      pictures that aren't on this PC yet. It can take the location out of a
+      photo before you send it on. Nothing is uploaded.
+    </p>
+  </description>
+  <launchable type="desktop-id">org.vergos.pictures.desktop</launchable>
+  <icon type="stock">vergos-pictures</icon>
+  <categories>
+    <category>Graphics</category>
+    <category>Photography</category>
+    <category>Viewer</category>
+  </categories>
+  <provides>
+    <binary>vergos-pictures</binary>
+  </provides>
+  <pkgname>vergos-pictures</pkgname>
+  <url type="homepage">https://vergos.example</url>
+  <developer id="io.vergos">
+    <name>VERGOS</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-31"/>
+  </releases>
+</component>

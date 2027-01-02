@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=VERGOS show desktop keys
+Exec=/usr/libexec/vergos/show-desktop-keys
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

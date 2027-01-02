@@ -1,0 +1,25 @@
+#!/bin/sh
+# A PC that goes to sleep while its fingerprint reader listens, as closing
+# the lid right after locking does, can leave fprintd holding the reader: it
+# drops the session but the reader itself was too busy to close, and every
+# later try says it is already in use. fprintd is kept running here
+# (fprintd.service.d/vergos.conf), so that would last until a restart.
+#
+# systemd-sleep runs this with $1 = pre or post, and after waking the session
+# is still stopped, so nobody can be using the reader yet. A reader that was
+# closed properly leaves fprintd alone, with what it remembers about it.
+[ "$1" = post ] || exit 0
+
+pid=$(systemctl show -p MainPID --value fprintd.service 2>/dev/null)
+[ "${pid:-0}" -gt 0 ] 2>/dev/null || exit 0
+for fd in "${VERGOS_PROC:-/proc}/$pid"/fd/*; do
+    case $(readlink "$fd" 2>/dev/null) in
+        /dev/bus/usb/*|/dev/spidev*|/dev/hidraw*) held=1; break ;;
+    esac
+done
+[ -n "$held" ] || exit 0
+
+# It may be stuck in the middle of something, and waking up shouldn't wait
+# for it.
+systemctl kill --signal=KILL fprintd.service 2>/dev/null
+systemctl restart --no-block fprintd.service

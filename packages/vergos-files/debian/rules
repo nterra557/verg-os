@@ -1,0 +1,14 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	dh_auto_configure -- -DCMAKE_BUILD_TYPE=Release
+
+override_dh_auto_test:
+	sh -n shim/vergos-files
+	# --help must not start the GUI: Backup probes it.
+	out=$$(./shim/vergos-files --help); \
+	echo "$$out" | grep -q 'compatibility launcher'; \
+	! echo "$$out" | grep -q -- '--format'

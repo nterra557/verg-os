@@ -42,7 +42,7 @@ def arrow(points, colour, label=None, label_at=None, label_colour=None):
 def draw(t):
     c = THEMES[t]
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{FONT}" role="img" '
-         f'aria-label="How Wild OS handles a Windows program: wild-run sends most programs to Windows mode, which shows them as normal windows; programs with a Linux version install that from the Store; games with kernel anti-cheat are not supported, and Wild OS says so.">',
+         f'aria-label="How VERGOS handles a Windows program: wild-run sends most programs to Windows mode, which shows them as normal windows; programs with a Linux version install that from the Store; games with kernel anti-cheat are not supported, and VERGOS says so.">',
          f'<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="{c["arrow"]}"/></marker></defs>',
          f'<rect width="{W}" height="{H}" rx="18" fill="{c["bg"]}"/>']
     # The start and the router, on the middle row.

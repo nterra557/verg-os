@@ -1,7 +1,7 @@
 Source: libgdk-pixbuf2.0-0
 Section: oldlibs
 Priority: optional
-Maintainer: Wild OS Developers <dev@wildos.io>
+Maintainer: VERGOS Developers <dev@vergos.example>
 Build-Depends: debhelper-compat (= 13)
 Standards-Version: 4.7.0
 Rules-Requires-Root: no
@@ -33,4 +33,4 @@ Provides:
  libgdk-pixbuf2.0-0 (= ${binary:Version}),
 Description: GDK Pixbuf library (transitional package, in place of a stand-in)
  Empty. The same as libgdk-pixbuf2.0-0, for a PC that had a stand-in for it
- before Wild OS had that package.
+ before VERGOS had that package.

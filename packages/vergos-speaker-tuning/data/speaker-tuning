@@ -1,0 +1,74 @@
+#!/usr/bin/python3 -I
+"""Runs the speaker tuning, and lets sound past it while headphones are in.
+
+This laptop's speakers and headphone socket are one output to PipeWire with
+two ports, so the filter can't be tied to the speakers alone. WirePlumber
+leaves a smart filter out while the "filters" metadata says it is disabled.
+"""
+import json
+import os
+import signal
+import subprocess
+import sys
+
+CONF = "/usr/share/vergos/speaker-tuning/surface-laptop-3.conf"
+SINK = "alsa_output.pci-0000_00_1f.3.analog-stereo"
+NAME = "vergos-speaker-tuning"
+ENV = dict(os.environ, LC_ALL="C.UTF-8")
+
+
+def read(*command):
+    try:
+        done = subprocess.run(command, capture_output=True, text=True, env=ENV, timeout=10)
+        return json.loads(done.stdout or "[]") if done.returncode == 0 else []
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return []
+
+
+def on_speakers():
+    for sink in read("pactl", "-f", "json", "list", "sinks"):
+        if sink.get("name") == SINK:
+            return "speaker" in (sink.get("active_port") or "")
+    return False
+
+
+def filter_id():
+    for item in read("pw-dump"):
+        if (item.get("info") or {}).get("props", {}).get("node.name") == NAME:
+            return item["id"]
+    return None
+
+
+def main():
+    chain = subprocess.Popen(["pipewire", "-c", CONF])
+    events = subprocess.Popen(["pactl", "subscribe"], stdout=subprocess.PIPE, text=True, env=ENV)
+
+    def stop(*_):
+        chain.terminate()
+        events.terminate()
+        sys.exit(0)
+
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    told = None
+    # The filter's own arrival is an event too, so the first answer needs no wait.
+    for line in events.stdout:
+        if chain.poll() is not None:
+            break
+        if " on sink #" not in line and " on card #" not in line:
+            continue
+        node = filter_id()
+        if node is None:
+            continue
+        now = (node, on_speakers())
+        if now != told:
+            subprocess.run(["pw-metadata", "-n", "filters", str(node), "filter.smart.disabled",
+                            "false" if now[1] else "true", "Spa:String:JSON"],
+                           stdout=subprocess.DEVNULL, env=ENV, timeout=10, check=False)
+            told = now
+    chain.terminate()
+    events.terminate()
+    return 1
+
+
+sys.exit(main())

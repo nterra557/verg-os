@@ -1,0 +1,2 @@
+usr/share/vergos-installs/apt.conf etc/apt/apt.conf.d/20vergos-installs
+usr/share/vergos-installs/dpkg.cfg etc/dpkg/dpkg.cfg.d/vergos-installs

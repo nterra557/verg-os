@@ -1,0 +1,13 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	python3 -m unittest discover -s tests -v
+endif
+
+execute_after_dh_fixperms:
+	chmod 0755 debian/vergos-wine/usr/bin/vergos-wine-run
+	chmod 0755 debian/vergos-wine/usr/bin/vergos-wine-config

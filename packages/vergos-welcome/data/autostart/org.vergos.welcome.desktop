@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to VERGOS
+Exec=vergos-welcome --autostart
+Icon=vergos
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2
+X-KDE-autostart-condition=vergos-welcomerc:General:ShowWelcome:true

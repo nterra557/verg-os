@@ -1,0 +1,50 @@
+[package]
+name = "vergos-messages-signal"
+version = "0.1.6"
+edition = "2024"
+license = "AGPL-3.0-only"
+publish = false
+
+[[bin]]
+name = "signal"
+path = "src/main.rs"
+
+[dependencies]
+# Flare's service layer, without any screen, over presage and libsignal.
+# tools/fetch-upstream.sh puts it in third_party/ at a pinned revision and
+# applies patches/.
+ftypes = { package = "flare-types", path = "third_party/flare-backend/flare-types" }
+fmanager = { package = "flare-manager", path = "third_party/flare-backend/flare-manager" }
+fstore = { package = "flare-store", path = "third_party/flare-backend/flare-store" }
+presage = { git = "https://github.com/whisperfish/presage", rev = "290effe47721332357ba5ec143e1a3630b07c3fe" }
+libsignal-service = { git = "https://github.com/whisperfish/libsignal-service-rs", rev = "7a7526741dfd9ad4c4894717f22651eb0506fb7e", default-features = false, features = ["phonenumber"] }
+
+tokio = { version = "1.53.2", features = ["rt", "macros", "time", "sync"] }
+futures = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = "0.4"
+url = "2.5"
+hex = "0.4"
+log = "0.4"
+env_logger = { version = "0.11", default-features = false }
+aes-gcm = "0.11"
+getrandom = "0.3"
+prost = "0.14"
+reqwest = { version = "0.13", default-features = false }
+flate2 = "1"
+hkdf = "0.13"
+sha2 = "0.11"
+uuid = "1"
+sqlx = { version = "0.9.0", default-features = false, features = ["sqlite", "runtime-tokio", "uuid"] }
+
+[build-dependencies]
+prost-build = "0.14"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+debug = false
+strip = "symbols"

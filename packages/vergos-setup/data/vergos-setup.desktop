@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=VERGOS setup
+Comment=Sets up a newly installed computer
+Exec=/usr/libexec/vergos/vergos-setup-session
+DesktopNames=KDE
+NoDisplay=true

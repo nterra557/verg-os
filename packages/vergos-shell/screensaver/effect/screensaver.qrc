@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/vergos/screensaver">
+        <file>Screen.qml</file>
+        <file>RestartLine.qml</file>
+    </qresource>
+</RCC>

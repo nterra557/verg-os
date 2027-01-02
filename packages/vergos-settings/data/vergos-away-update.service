@@ -1,0 +1,15 @@
+[Unit]
+Description=Check for updates as the screen is locked
+Documentation=file:///usr/libexec/vergos/updates-background
+ConditionKernelCommandLine=!vergos.mode=recovery
+ConditionKernelCommandLine=!vergos.snapshot
+ConditionKernelCommandLine=!rd.live.image
+
+[Service]
+Type=oneshot
+ExecCondition=/usr/libexec/vergos/updates-background allowed
+ExecStart=/usr/libexec/vergos/updates-background away
+TimeoutStartSec=20min
+Slice=upkeep.slice
+Nice=10
+IOSchedulingClass=idle

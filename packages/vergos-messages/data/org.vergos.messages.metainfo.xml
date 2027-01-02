@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.vergos.messages</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Messages</name>
+  <summary>Read and answer your phone's texts on this PC</summary>
+  <description>
+    <p>
+      Messages shows the texts of a phone linked to this PC. It slides out
+      at the side of the screen for a quick answer and grows into a window
+      for longer chats. Search every conversation, send pictures, copy
+      sign-in codes with one click and put a date someone suggests in your
+      calendar.
+    </p>
+    <p>
+      Texts go straight between the phone and the PC over your own network,
+      with no account and no server in between, and are sent by the phone
+      from your own number. The copy kept on this PC is encrypted. It needs
+      an Android phone with the VERGOS Link app, or a phone with VERGOS
+      Mobile.
+    </p>
+    <p>
+      Connect a Telegram or Signal account to have those chats in the same
+      list. They come straight from the service, so the phone does not have
+      to be near. Messages is an unofficial app that uses the Telegram API,
+      and is not made or endorsed by Signal. Calls need their own apps.
+    </p>
+  </description>
+  <launchable type="desktop-id">org.vergos.messages.desktop</launchable>
+  <icon type="stock">vergos-messages</icon>
+  <categories>
+    <category>Network</category>
+    <category>InstantMessaging</category>
+  </categories>
+  <provides>
+    <binary>vergos-messages</binary>
+  </provides>
+  <pkgname>vergos-messages</pkgname>
+  <url type="homepage">https://vergos.example</url>
+  <developer id="io.vergos">
+    <name>VERGOS</name>
+  </developer>
+  <content_rating type="oars-1.1">
+    <content_attribute id="social-chat">intense</content_attribute>
+  </content_rating>
+  <releases>
+    <release version="0.1.0" date="2026-12-30"/>
+  </releases>
+</component>

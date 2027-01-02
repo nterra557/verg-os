@@ -1,0 +1,6 @@
+files/grub/14_vergos_startup usr/lib/vergos/grub.d/
+files/grub/16_vergos_startup usr/lib/vergos/grub.d/
+files/dracut/90vergos-startup usr/lib/dracut/modules.d/
+files/startup-ctl usr/libexec/vergos/
+files/startup-status usr/libexec/vergos/
+files/polkit/org.vergos.startup.policy usr/share/polkit-1/actions/

@@ -1,0 +1,22 @@
+# What the VERGOS repository publishes is what a VERGOS computer runs.
+# Above 1000, so apt installs it even when Debian has a newer version of
+# the same package (Calamares, Kvantum, KIO and plymouth carry VERGOS
+# changes, and Debian's next point release would otherwise replace them
+# until CI rebuilds them), and so publishing an older version rolls a bad
+# update back on every computer.
+Package: *
+Pin: origin packages.vergos.example
+Pin-Priority: 1001
+
+# The previous distribution repository must never replace VERGOS packages.
+Package: *
+Pin: origin deb.wildos.io
+Pin-Priority: -1
+
+# Flatpak keeps apps apart from the PC and its fixes are mostly security
+# ones, so there the newest version wins: VERGOS's over the same Debian
+# version, and Debian's next one over VERGOS's. What VERGOS changed (#444)
+# can wait for its next build.
+Package: flatpak libflatpak0 gir1.2-flatpak-1.0
+Pin: origin packages.vergos.example
+Pin-Priority: 500

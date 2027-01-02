@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+GenericName=File manager
+Comment=Opens folders in rustyfiles
+Exec=vergos-files %U
+Icon=rustyfiles
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.rustyfiles.linux
+Categories=System;FileTools;FileManager;
+MimeType=inode/directory;
+NoDisplay=true
+X-KDE-Protocols=file,trash
+Keywords=explorer;file explorer;folders;documents;browse;files;

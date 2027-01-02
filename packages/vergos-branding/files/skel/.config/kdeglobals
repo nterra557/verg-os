@@ -1,0 +1,10 @@
+[General]
+ColorScheme=VergosLight
+AccentColor=13,107,114
+
+[Icons]
+Theme=Vergos
+
+[KDE]
+AnimationDurationFactor=0.5
+widgetStyle=kvantum

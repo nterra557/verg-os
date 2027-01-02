@@ -1,0 +1,4 @@
+vergos-speakertune.so usr/lib/ladspa
+data/surface-laptop-3.conf usr/share/vergos/speaker-tuning
+data/speaker-tuning usr/libexec/vergos
+data/vergos-speaker-tuning.service usr/lib/systemd/user

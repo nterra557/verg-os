@@ -1,0 +1,58 @@
+Source: vergos-pdf
+Section: graphics
+Priority: optional
+Maintainer: VERGOS Developers <dev@vergos.example>
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake,
+ pkg-config,
+ qt6-base-dev,
+ qt6-declarative-dev,
+ qtkeychain-qt6-dev,
+ libpoppler-qt6-dev,
+ libspeechd-dev,
+ qt6-svg-dev,
+ libarchive-dev,
+ libdjvulibre-dev,
+ libtiff-dev,
+ libmobi-dev,
+ libhyphen-dev,
+ qt6-tools-dev,
+ qt6-l10n-tools,
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: vergos-pdf
+Architecture: any
+Depends:
+ ${shlibs:Depends},
+ ${misc:Depends},
+ vergos-ui (>= 0.1.109),
+ qml6-module-qtcore,
+ qml6-module-qtquick,
+ qml6-module-qtquick-controls,
+ qml6-module-qtquick-templates,
+ qml6-module-qtquick-layouts,
+ qml6-module-qtquick-shapes,
+ qml6-module-qtquick-effects,
+ qml6-module-qtquick-window,
+ qml6-module-qtquick-dialogs,
+ qml6-module-qtqml-workerscript,
+ fonts-dancingscript,
+ fonts-liberation,
+ fonts-atkinson-hyperlegible,
+ ghostscript,
+ libgxps-utils,
+ speech-dispatcher,
+Recommends:
+ hyphen-en-gb,
+ hyphen-en-us,
+Breaks: vergos-speech (<< 0.1.3)
+Description: VERGOS Reader
+ Reader opens books (EPUB, FB2 and Kindle files without copy protection),
+ comics, PDFs, DjVu, XPS, TIFF and PostScript files, and remembers the place
+ in each. Books are set in pages by Reader itself, which runs no scripts and
+ loads nothing from the internet. In PDFs, drawn by Poppler, you can highlight
+ text, draw and type on pages, fill in forms and sign with a signature kept
+ in your keyring. Read aloud speaks in the voice chosen for the PC. Nothing
+ is sent anywhere, with no accounts and no tracking.

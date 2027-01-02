@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=VERGOS
+Description=VERGOS boot screen with disk unlock
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/vergos
+ScriptFile=/usr/share/plymouth/themes/vergos/vergos.script

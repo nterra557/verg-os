@@ -1,0 +1,35 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+# The repository URL lives in one file. The apt source and pin are written
+# from it so a later host change is a one-line edit. A .example host is a
+# placeholder, and that source stays uninstalled.
+execute_after_dh_install:
+	sh files/apt/install-repo.sh files/apt/vergos-repo.url debian/vergos-base
+	# Settings reads the full repository URL from this path.
+	mv debian/vergos-base/usr/share/vergos/vergos-repo.url debian/vergos-base/usr/share/vergos/repo.url
+
+# The build normalises every source file to 0644; grub-mkconfig only runs the
+# scripts in /etc/grub.d that are executable.
+execute_after_dh_fixperms:
+	chmod 0755 debian/vergos-base/usr/lib/vergos/grub.d/*
+	chmod 0755 debian/vergos-base/usr/libexec/vergos/crypttab-speed
+	chmod 0755 debian/vergos-base/usr/libexec/vergos/windows-clock
+	chmod 0755 debian/vergos-base/usr/libexec/vergos/memory-mode
+	chmod 0755 debian/vergos-base/usr/libexec/vergos/wifi-country
+	chmod 0755 debian/vergos-base/usr/libexec/vergos/fstab-cifs
+	chmod 0755 debian/vergos-base/usr/libexec/vergos/live-mode-apparmor-needed
+	chmod 0755 debian/vergos-base/usr/libexec/vergos/update-grub
+	chmod 0755 debian/vergos-base/usr/libexec/vergos/guest-account
+	chmod 0755 debian/vergos-base/usr/lib/vergos/advanced-protection.d/guest
+	chmod 0755 debian/vergos-base/usr/sbin/mount.ntfs3
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	sh tests/mount-ntfs3-test.sh
+	sh tests/fstab-cifs-test.sh
+	sh tests/wifi-country-test.sh
+	sh tests/repo-source-test.sh
+endif

@@ -1,0 +1,9 @@
+# VERGOS apps that do not come with VERGOS (Ganger). Signed with the
+# same key as updates. Nothing here is installed unless you choose it in
+# the Store.
+Types: deb
+URIs: https://dl.vergos.example/apps
+Suites: stable
+Components: main
+Architectures: amd64
+Signed-By: /usr/share/keyrings/vergos-updates-keyring.asc

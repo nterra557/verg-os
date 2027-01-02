@@ -1,0 +1,12 @@
+[org.kde.kdecoration2]
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__VergosLight
+BorderSize=Tiny
+BorderSizeAuto=false
+ButtonsOnLeft=
+ButtonsOnRight=IAX
+ShowToolTips=false
+
+[Effect-blur]
+BlurStrength=6
+NoiseStrength=0

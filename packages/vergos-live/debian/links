@@ -1,0 +1,2 @@
+usr/lib/systemd/system/vergos-live-language.service etc/systemd/system/multi-user.target.wants/vergos-live-language.service
+usr/lib/systemd/system/vergos-live-messages.service etc/systemd/system/sysinit.target.wants/vergos-live-messages.service

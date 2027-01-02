@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Sign-in page
+Comment=Opens the sign-in page of a network
+Exec=/usr/libexec/vergos/open-sign-in-page
+NoDisplay=true
+MimeType=x-scheme-handler/vergos-sign-in;

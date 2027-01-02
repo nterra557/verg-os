@@ -1,0 +1,44 @@
+Description: VERGOS office variant of the Vergos Kvantum theme
+ VergosOffice and VergosOfficeLight are the Vergos theme with the denser
+ toolbar buttons and drop-downs (28 px) of the Write and Tables ribbon on
+ the design boards. kvantum.kvconfig gives them to LibreOffice; like Vergos
+ they mean whichever variant matches the colour scheme applied, and follow
+ light and dark mode and the accent while LibreOffice is open.
+Author: VERGOS Developers <dev@vergos.example>
+Forwarded: not-needed
+
+--- a/Kvantum/style/Kvantum.cpp
++++ b/Kvantum/style/Kvantum.cpp
+@@ -241,6 +241,16 @@
+     vergosAccent_ = vergosSystemAccent().name();
+     vergosFollowScheme();
+   }
++  /* VERGOS: VergosOffice and VergosOfficeLight are the same theme with the
++     denser toolbar buttons and drop-downs of the Write and Tables ribbon,
++     given to LibreOffice in kvantum.kvconfig, and follow the scheme too. */
++  else if (theme == KL1("VergosOffice") || theme == KL1("VergosOfficeLight"))
++  {
++    vergosVariant_ = vergosSchemeVariant();
++    theme = vergosVariant_ == KL1("VergosLight") ? KL1("VergosOfficeLight") : KL1("VergosOffice");
++    vergosAccent_ = vergosSystemAccent().name();
++    vergosFollowScheme();
++  }
+ 
+   setBuiltinDefaultTheme();
+   setTheme(theme, useDark);
+--- a/Kvantum/style/qt5/Kvantum5.cpp
++++ b/Kvantum/style/qt5/Kvantum5.cpp
+@@ -279,6 +279,13 @@
+     theme = vergosVariant_ = vergosSchemeVariant();
+     vergosFollowScheme();
+   }
++  else if (theme == QLatin1String("VergosOffice") || theme == QLatin1String("VergosOfficeLight"))
++  {
++    vergosVariant_ = vergosSchemeVariant();
++    theme = vergosVariant_ == QLatin1String("VergosLight") ? QStringLiteral("VergosOfficeLight")
++                                                            : QStringLiteral("VergosOffice");
++    vergosFollowScheme();
++  }
+ 
+   setBuiltinDefaultTheme();
+   setTheme(theme, useDark);

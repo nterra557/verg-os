@@ -1,0 +1,11 @@
+[Unit]
+Description=VERGOS game mode: full processor speed and no pop-ups while a Steam game runs
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/libexec/vergos/vergos-game-performance
+Restart=on-failure
+Nice=10
+
+[Install]
+WantedBy=graphical-session.target

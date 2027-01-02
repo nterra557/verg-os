@@ -1,0 +1,8 @@
+#!/usr/bin/python3
+import os
+import sys
+
+sys.path.insert(0, os.environ.get("VERGOS_WINMODE_LIB", "/usr/lib/vergos/winmode"))
+from winmode import system  # noqa: E402
+
+sys.exit(system.main())

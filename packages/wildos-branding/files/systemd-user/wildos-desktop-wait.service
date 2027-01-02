@@ -1,9 +1,0 @@
-[Unit]
-Description=Wait for the desktop to be drawn
-PartOf=graphical-session.target
-After=plasma-core.target
-
-[Service]
-Type=oneshot
-RemainAfterExit=yes
-ExecStart=/usr/libexec/wildos/desktop-wait

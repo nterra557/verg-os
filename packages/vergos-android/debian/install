@@ -1,0 +1,7 @@
+bin/vergos-android usr/bin
+libexec/vergos-android-helper usr/libexec/vergos
+data/org.vergos.android.install.desktop usr/share/applications
+data/org.vergos.android.settings.desktop usr/share/applications
+data/org.vergos.android.policy usr/share/polkit-1/actions
+data/waydroid-container.service.d/vergos-optional.conf etc/systemd/system/waydroid-container.service.d
+data/README.md usr/share/doc/vergos-android

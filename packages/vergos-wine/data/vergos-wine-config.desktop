@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Wine
+Comment=Configure the Wine prefix used for Windows programs
+Exec=vergos-wine-config
+Icon=wine
+Categories=System;
+Terminal=false

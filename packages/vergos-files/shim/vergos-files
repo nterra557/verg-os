@@ -1,0 +1,135 @@
+#!/bin/sh
+# Compatibility launcher: VERGOS used to ship Files as vergos-files.
+# Callers that still run that name, or open vergos: and trash: addresses,
+# are handed to rustyfiles. Files-only dialogs are gone; --help does not
+# advertise them, so Backup falls back instead of opening a window.
+
+set -eu
+
+BIN=/usr/bin/rustyfiles
+
+usage() {
+    cat <<'EOF'
+vergos-files: compatibility launcher for rustyfiles
+Usage: vergos-files [--select] [--service] [locations...]
+
+Opens folders in rustyfiles. --select shows each item in its folder.
+--service starts rustyfiles without a window so it can answer
+org.freedesktop.FileManager1.
+
+Format drive and Remove personal details belonged to VERGOS Files and are gone.
+EOF
+}
+
+# Translate a VERGOS Files location into a path rustyfiles can open.
+map_location() {
+    loc=$1
+    case "$loc" in
+        vergos:computer|vergos:computer/*|computer:|computer://|computer:///)
+            printf '%s\n' /
+            ;;
+        vergos:*)
+            printf '%s\n' "${HOME:-/}"
+            ;;
+        trash:|trash:/|trash://|trash:///)
+            printf '%s\n' "${XDG_DATA_HOME:-${HOME:-/}/.local/share}/Trash/files"
+            ;;
+        admin:*)
+            printf '%s\n' "__admin__"
+            ;;
+        file://*)
+            path=${loc#file://}
+            path=${path#localhost}
+            printf '%s\n' "$path"
+            ;;
+        *)
+            printf '%s\n' "$loc"
+            ;;
+    esac
+}
+
+select=0
+service=0
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --help|-h)
+            usage
+            exit 0
+            ;;
+        --version)
+            echo "vergos-files (rustyfiles compatibility launcher)"
+            exit 0
+            ;;
+        --select)
+            select=1
+            shift
+            ;;
+        --service)
+            service=1
+            shift
+            ;;
+        --format|--remove-details-choices)
+            echo "vergos-files: $1 belonged to VERGOS Files and is not available." >&2
+            echo "Use Disks to format a drive. Remove personal details is no longer offered." >&2
+            exit 1
+            ;;
+        --)
+            shift
+            break
+            ;;
+        -*)
+            echo "vergos-files: unknown option $1" >&2
+            exit 1
+            ;;
+        *)
+            break
+            ;;
+    esac
+done
+
+# Elevated Files windows are gone. Refuse before looking for rustyfiles,
+# so a caller cannot hand an admin: address to the file manager.
+for loc in "$@"; do
+    case "$loc" in
+        admin:*)
+            echo "vergos-files: opening a folder as administrator belonged to VERGOS Files and is not available." >&2
+            exit 1
+            ;;
+    esac
+done
+
+if [ ! -x "$BIN" ]; then
+    echo "vergos-files: rustyfiles is not installed" >&2
+    exit 127
+fi
+
+if [ "$service" = 1 ]; then
+    exec "$BIN" --no-window
+fi
+
+# Rebuild the argument list so paths with spaces stay one argument.
+mapped_count=0
+for loc in "$@"; do
+    mapped_count=$((mapped_count + 1))
+    eval "mapped_$mapped_count=\$(map_location \"\$loc\")"
+done
+
+set --
+i=1
+while [ "$i" -le "$mapped_count" ]; do
+    eval "set -- \"\$@\" \"\$mapped_$i\""
+    i=$((i + 1))
+done
+
+if [ "$select" = 1 ]; then
+    if [ $# -eq 0 ]; then
+        exec "$BIN"
+    fi
+    exec "$BIN" --select "$@"
+fi
+
+if [ $# -eq 0 ]; then
+    exec "$BIN"
+fi
+exec "$BIN" "$@"

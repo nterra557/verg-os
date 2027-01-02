@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=VERGOS guide on the desktop
+Exec=/usr/libexec/vergos/guide-on-desktop
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

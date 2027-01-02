@@ -1,0 +1,17 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --buildsystem=cmake
+
+# Enabled so it runs on every start, but never restarted on upgrade: it only
+# makes sense before the sign-in screen starts.
+override_dh_installsystemd:
+	dh_installsystemd --no-restart-on-upgrade --no-start vergos-setup-boot.service
+	dh_installsystemd --no-enable --no-start --no-restart-on-upgrade vergos-setup-helper.service
+	dh_installsystemd --no-enable --no-start --no-restart-on-upgrade vergos-wallet-keys.service
+	dh_installsystemd --no-start --no-restart-on-upgrade vergos-disk-password.service
+
+# Not in the compat 13 sequence yet. Creates the vergos-setup account from
+# debian/vergos-setup.sysusers, before tmpfiles gives that account its home.
+execute_before_dh_installtmpfiles:
+	dh_installsysusers

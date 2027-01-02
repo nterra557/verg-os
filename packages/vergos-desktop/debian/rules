@@ -1,0 +1,62 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+# Installed as /etc/pam.d/kde and kde-fingerprint; kept as pam-kde* in the
+# source so they are not mistaken for KDE files.
+execute_after_dh_install:
+	# What the scripts here say, found by vergos-text (docs/i18n.md).
+	install -d debian/vergos-desktop/usr/share/vergos/translations
+	for ts in i18n/*.ts; do \
+		/usr/lib/qt6/bin/lrelease -silent "$$ts" -qm debian/vergos-desktop/usr/share/vergos/translations/$$(basename "$$ts" .ts).qm || exit 1; \
+	done
+	mv debian/vergos-desktop/etc/pam.d/pam-kde debian/vergos-desktop/etc/pam.d/kde
+	mv debian/vergos-desktop/etc/pam.d/pam-kde-fingerprint debian/vergos-desktop/etc/pam.d/kde-fingerprint
+	# Brave: the managed policy keeps Brave's telemetry off for good; the
+	# recommended one sets the search engine and PDF handling, which people
+	# can change. Brave's own features are only off by default, through
+	# initial_preferences, because none of their policies can be
+	# recommended. Then the launcher.
+	install -Dm644 files/brave/managed.json debian/vergos-desktop/etc/brave/policies/managed/vergos.json
+	install -Dm644 files/brave/recommended.json debian/vergos-desktop/etc/brave/policies/recommended/vergos.json
+	install -Dm755 files/brave/brave-browser-stable debian/vergos-desktop/usr/bin/brave-browser-stable
+	# Every new profile starts with sponsored backgrounds, Wallet, Rewards,
+	# VPN, Leo and News off, and can switch them on in Brave's settings.
+	# Brave reads this file from beside its own binary and ships none of its
+	# own.
+	install -Dm644 files/brave/initial_preferences debian/vergos-desktop/opt/brave.com/brave/initial_preferences
+	# Started with every boot without needing systemctl enable.
+	install -Dm644 files/new-apps.list debian/vergos-desktop/usr/share/vergos/new-apps
+	mkdir -p debian/vergos-desktop/usr/lib/systemd/system/timers.target.wants
+	ln -sf ../vergos-new-apps.timer debian/vergos-desktop/usr/lib/systemd/system/timers.target.wants/vergos-new-apps.timer
+	mkdir -p debian/vergos-desktop/usr/lib/systemd/system/graphical.target.wants
+	ln -sf ../vergos-brave-gpu.service debian/vergos-desktop/usr/lib/systemd/system/graphical.target.wants/vergos-brave-gpu.service
+
+execute_after_dh_fixperms:
+	chmod 0755 debian/vergos-desktop/usr/libexec/vergos/vergos-app-names \
+		debian/vergos-desktop/usr/libexec/vergos/vergos-strings \
+		debian/vergos-desktop/usr/libexec/vergos/update-checks \
+		debian/vergos-desktop/usr/libexec/vergos/new-apps \
+		debian/vergos-desktop/usr/libexec/vergos/fingerprint-turn \
+		debian/vergos-desktop/usr/lib/systemd/system-sleep/vergos-fingerprint \
+		debian/vergos-desktop/usr/libexec/vergos/empty-password \
+		debian/vergos-desktop/usr/libexec/vergos/no-password \
+		debian/vergos-desktop/usr/libexec/vergos/sddm-display \
+		debian/vergos-desktop/usr/libexec/vergos/bt-battery \
+		debian/vergos-desktop/usr/libexec/vergos/trackpad-haptics \
+		debian/vergos-desktop/usr/libexec/vergos/jack-awake \
+		debian/vergos-desktop/usr/libexec/vergos/location-agent \
+		debian/vergos-desktop/usr/libexec/vergos/chromium-scale \
+		debian/vergos-desktop/usr/bin/brave-browser-stable 		debian/vergos-desktop/usr/libexec/vergos/brave-gpu 		debian/vergos-desktop/usr/libexec/vergos/brave-gpu-policy \
+		debian/vergos-desktop/usr/lib/systemd/user-environment-generators/60-vergos-kpipewire-encoder
+
+# Start finds apps by their Windows names (Notepad, Kladblok, Knipprogramma).
+execute_after_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	sh tests/app-names-test.sh
+	sh tests/brave-gpu-test.sh
+	sh tests/empty-password-test.sh
+	sh tests/no-password-test.sh
+	sh tests/new-apps-test.sh
+endif

@@ -1,7 +1,0 @@
-# Apps that joined Wild OS after people had already installed it, one package
-# a line, then the package it takes over from if there is one. Add a new one here as well as to
-# Recommends in debian/control.
-wildos-camera
-wildos-pictures gwenview
-wildos-pdf okular
-wildos-disks partitionmanager

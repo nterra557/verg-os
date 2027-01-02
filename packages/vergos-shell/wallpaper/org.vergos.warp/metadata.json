@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "dev@vergos.example",
+                "Name": "VERGOS"
+            }
+        ],
+        "Description": "A picture with the VERGOS W at the centre, lit by the taskbar underglow's flowing spectrum",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "org.vergos.warp",
+        "License": "GPL-3.0-or-later",
+        "Name": "Warp",
+        "Version": "0.1.0",
+        "Website": "https://vergos.example"
+    },
+    "X-Plasma-MainScript": "ui/main.qml"
+}

@@ -1,0 +1,1294 @@
+#!/usr/bin/python3
+# Cloud drives for Files' "Add a cloud drive": OneDrive, Google Drive, Dropbox
+# and Nextcloud as real folders in the Home folder, so every app can open them,
+# as File Explorer shows OneDrive. rclone mounts each one with its VFS cache in
+# full mode: a file stays online until something opens it, then a copy is
+# kept on this PC, as Files On-Demand does on Windows.
+#
+#   add <kind>         sign in with rclone's own browser sign-in, then
+#                      connect; kind is onedrive, drive or dropbox. Progress
+#                      as JSON lines on stdout: {"step": "browser", "url": ..}
+#                      then {"step": "done", "remote": .., "folder": ..}.
+#                      An account of theirs already in rclone, signed in with
+#                      their own client ID, is used as it is instead.
+#   add drive --key    the same for Google Drive, with the person's own Google
+#                      key on standard input: {"client_id": .., "client_secret": ..}.
+#                      Without one it only goes on when rclone has an account
+#                      with their own key already. A key is usually only good
+#                      for the Google account that made it.
+#   rekey <remote>     signs a Google Drive that uses rclone's shared key in
+#                      again with the person's own, read the same way
+#   add nextcloud <address> [--plain]
+#                      the same, signing in on the person's own server, which
+#                      gives this PC a password of its own. --plain goes on
+#                      with a server on the local network that has no https.
+#   connect <remote>   mount it now and at every sign-in
+#   disconnect <remote>  unmount it and leave it off; the account is kept
+#   remove <remote>    disconnect it and forget the account and its copies
+#   pin <path>...      Always keep on this device
+#   unpin <path>...    not always: the copies stay until rclone clears them
+#   free <path>...     Free up space: back to online only, unpinned
+#   mount <remote>     ExecStart of vergos-cloud@.service
+#   unmounted <remote> ExecStopPost of vergos-cloud@.service
+#   keep <remote>      vergos-cloud-keep@.service: downloads what is pinned
+#
+# Runs as the person, never as root. rclone keeps the account and its
+# tokens in its own config (~/.config/rclone/rclone.conf, mode 0600, which
+# rclone sets). Signing in happens in a config of its own, and the account
+# goes into theirs once there is one. Files' list of cloud
+# drives (folder, name and pins) is ~/.config/vergos-files/cloud-drives.json.
+#
+# Exit codes: 0 done, 2 not a valid request, 3 rclone is missing, 10 signing
+# in failed or was cancelled, 11 the drive could not be connected, 12 files
+# are still uploading, 13 a folder is in the way, 14 the service takes no
+# more sign-ins for now, 16 anything else. For a Nextcloud address: 17 not an
+# address, 18 no Nextcloud there, 19 the server can't be reached, 20 its
+# certificate is not valid, 21 it is on the local network and has no https
+# (ask, then use --plain), 22 it has no https and is not on the local network,
+# 23 it gave a sign-in page on some other server. For Google Drive: 24 it needs
+# the person's own key, 25 that is not a key, or Google doesn't know it,
+# 26 Google Drive isn't turned on for the key.
+
+import base64
+import calendar
+import ctypes
+import fcntl
+import html
+import http.client
+import ipaddress
+import json
+import os
+import re
+import shutil
+import signal
+import socket
+import ssl
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+OK, BAD, NO_RCLONE, SIGN_IN, NO_CONNECT, UPLOADING, IN_THE_WAY, LIMITED, OTHER = 0, 2, 3, 10, 11, 12, 13, 14, 16
+NO_ADDRESS, NO_NEXTCLOUD, NO_SERVER, BAD_CERTIFICATE, ONLY_PLAIN, NOT_SECURE, OTHER_SERVER = 17, 18, 19, 20, 21, 22, 23
+NEEDS_KEY, BAD_KEY, API_OFF = 24, 25, 26
+
+HOME = os.path.realpath(os.path.expanduser("~"))
+CONFIG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
+# rclone's own default --cache-dir, which the mount uses.
+CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache"), "rclone")
+LIST = os.path.join(CONFIG, "vergos-files", "cloud-drives.json")
+
+# The page the browser ends on, and the pictures in it.
+PAGE = "/usr/share/vergos-files/signed-in.html"
+LOGOS = "/usr/share/vergos-files/logos"
+APP_ICON = "/usr/share/icons/Vergos/scalable/apps/org.vergos.files.svg"
+
+# Remote names are also systemd instance names and cache folder names.
+REMOTE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,62}")
+
+# What rclone says when a service takes no more sign-ins from its shared key.
+LIMIT = re.compile(r"rate.?limit|quota.?exceeded|too many requests|\b429\b", re.IGNORECASE)
+
+KINDS = {
+    "onedrive": {"type": "onedrive", "remote": "onedrive", "params": [], "folder": "OneDrive", "logo": "onedrive.png"},
+    # Full access, as the Google Drive app for Windows has: a narrower scope
+    # would hide every file not made through rclone.
+    "drive": {"type": "drive", "remote": "gdrive", "params": ["scope=drive"], "folder": "Google Drive", "logo": "google-drive.png"},
+    "dropbox": {"type": "dropbox", "remote": "dropbox", "params": [], "folder": "Dropbox", "logo": "dropbox.png"},
+    "nextcloud": {"type": "webdav", "remote": "nextcloud", "folder": "Nextcloud"},
+}
+
+# Opened files stay on this PC for 30 days after they were last used, as
+# Windows keeps them until Storage Sense frees space; pinned files are kept
+# fresh by keep() so they never reach that age.
+CACHE_AGE = "720h"
+# The copies kept on this PC never take more than this share of the disk.
+CACHE_SHARE = 0.25
+KEEP_TOUCH_AFTER = 7 * 24 * 3600
+
+
+class Failure(Exception):
+    def __init__(self, code, why=""):
+        super().__init__(why)
+        self.code = code
+
+
+def say(**fields):
+    sys.stdout.write(json.dumps(fields) + "\n")
+    sys.stdout.flush()
+
+
+def rclone():
+    found = shutil.which("rclone")
+    if not found:
+        raise Failure(NO_RCLONE, "rclone is not installed")
+    return found
+
+
+def systemctl(*args):
+    return subprocess.run(["systemctl", "--user", *args], stdin=subprocess.DEVNULL,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+
+
+def unit(remote):
+    return "vergos-cloud@%s.service" % remote
+
+
+class Locked:
+    """Files reads the list while this changes it: writes are whole-file
+    replacements, and two helpers never change it at once."""
+
+    def __enter__(self):
+        os.makedirs(os.path.dirname(LIST), mode=0o700, exist_ok=True)
+        self.fd = os.open(LIST + ".lock", os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
+        fcntl.flock(self.fd, fcntl.LOCK_EX)
+        return self
+
+    def __exit__(self, *exc):
+        os.close(self.fd)
+
+
+def read_list():
+    try:
+        with open(LIST) as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return []
+    drives = data.get("drives") if isinstance(data, dict) else None
+    return [d for d in drives if isinstance(d, dict) and REMOTE.fullmatch(str(d.get("remote", "")))] if isinstance(drives, list) else []
+
+
+def write_list(drives):
+    tmp = LIST + ".new"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_CLOEXEC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump({"drives": drives}, f, indent=1)
+        f.write("\n")
+    os.replace(tmp, LIST)
+
+
+def find(remote):
+    if not isinstance(remote, str) or not REMOTE.fullmatch(remote):
+        raise Failure(BAD, "remote")
+    for d in read_list():
+        if d["remote"] == remote:
+            return d
+    raise Failure(BAD, "no such cloud drive")
+
+
+def update(remote, change):
+    with Locked():
+        drives = read_list()
+        for d in drives:
+            if d["remote"] == remote:
+                change(d)
+        write_list(drives)
+
+
+def mount_points():
+    """Where rclone has mounts now, from mountinfo, so a drive whose
+    connection has gone is never touched."""
+    points = set()
+    try:
+        with open("/proc/self/mountinfo", "rb") as f:
+            lines = f.read().split(b"\n")
+    except OSError:
+        return points
+    for line in lines:
+        head, sep, tail = line.partition(b" - ")
+        if not sep or not tail.startswith(b"fuse.rclone "):
+            continue
+        fields = head.split(b" ")
+        if len(fields) >= 5:
+            point = re.sub(rb"\\([0-7]{3})", lambda m: bytes([int(m.group(1), 8)]), fields[4])
+            points.add(os.fsdecode(point))
+    return points
+
+
+# What is kept on this PC: rclone's VFS cache writes, next to each copy, a
+# note of the ranges it holds and whether it still has to upload changes.
+
+def meta_path(remote, rel):
+    return os.path.join(CACHE, "vfsMeta", remote, rel)
+
+
+def data_path(remote, rel):
+    return os.path.join(CACHE, "vfs", remote, rel)
+
+
+def cached(remote, rel):
+    """None when nothing is on this PC, else {"full", "dirty", "atime"}."""
+    try:
+        with open(meta_path(remote, rel)) as f:
+            meta = json.load(f)
+    except (OSError, ValueError):
+        return None
+    size = meta.get("Size") or 0
+    have = 0
+    for r in sorted(meta.get("Rs") or [], key=lambda r: r.get("Pos", 0)):
+        pos, length = r.get("Pos", 0), r.get("Size", 0)
+        if pos > have:
+            break
+        have = max(have, pos + length)
+    atime = 0
+    stamp = meta.get("ATime") or ""
+    match = re.match(r"(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)", stamp)
+    if match:
+        atime = calendar.timegm(time.strptime(match.group(0), "%Y-%m-%dT%H:%M:%S"))
+    return {"full": have >= size and os.path.exists(data_path(remote, rel)), "dirty": bool(meta.get("Dirty")), "atime": atime}
+
+
+def dirty_count(remote, rel=""):
+    root = meta_path(remote, rel)
+    if os.path.isfile(root):
+        state = cached(remote, rel)
+        return 1 if state and state["dirty"] else 0
+    count = 0
+    for folder, _, files in os.walk(root):
+        for name in files:
+            sub = os.path.relpath(os.path.join(folder, name), os.path.join(CACHE, "vfsMeta", remote))
+            state = cached(remote, sub)
+            if state and state["dirty"]:
+                count += 1
+    return count
+
+
+def locate(path):
+    """The cloud drive a path is in, and the path inside it."""
+    path = os.path.normpath(os.path.abspath(path))
+    for d in read_list():
+        folder = d.get("folder", "")
+        if folder and (path == folder or path.startswith(folder.rstrip("/") + "/")):
+            rel = os.path.relpath(path, folder)
+            return d, "" if rel == "." else rel
+    raise Failure(BAD, "not in a cloud drive")
+
+
+def free_remote_name(base, taken):
+    for n in range(1, 100):
+        name = base if n == 1 else "%s%d" % (base, n)
+        if name not in taken:
+            return name
+    raise Failure(OTHER, "too many drives")
+
+
+def choose_folder(base):
+    taken = mount_points()
+    for n in range(1, 100):
+        folder = os.path.join(HOME, base if n == 1 else "%s (%d)" % (base, n))
+        if folder in taken or any(d.get("folder") == folder for d in read_list()):
+            continue
+        if os.path.lexists(folder):
+            if os.path.islink(folder) or not os.path.isdir(folder) or os.listdir(folder):
+                continue
+        return folder
+    raise Failure(IN_THE_WAY, "no free folder")
+
+
+# Signing in: rclone's config questions, answered as its own defaults would
+# be. OneDrive asks which kind of drive and which drive; the default is the
+# account's own drive, personal or work or school as Microsoft says it is,
+# which is what rclone picks when asked from a terminal.
+
+def data_uri(path):
+    with open(path, "rb") as f:
+        data = base64.b64encode(f.read()).decode()
+    return "data:%s;base64,%s" % ("image/svg+xml" if path.endswith(".svg") else "image/png", data)
+
+
+def write_page(kind):
+    """The page rclone shows in the browser once somebody has signed in or
+    not, with its words and pictures filled in; None leaves rclone its own.
+    Files gives the words in the person's language as VERGOS_CLOUD_PAGE."""
+    path = None
+    try:
+        service = KINDS[kind]["folder"]
+        words = {
+            "LANG": "en-GB",
+            "DIR": "ltr",
+            "OK_TITLE": "You\u2019re signed in to %s" % service,
+            "OK_TEXT": "Go back to Files, where your drive is being added. You can close this tab.",
+            "NO_TITLE": "You\u2019re not signed in to %s" % service,
+            "NO_ACCESS": "Files wasn\u2019t given access to your %s. Close this tab, then try again from Files." % service,
+            "NO_EXPIRED": "This sign-in page is out of date. Close this tab, then try again from Files.",
+        }
+        try:
+            given = json.loads(os.environ.get("VERGOS_CLOUD_PAGE") or "{}")
+        except ValueError:
+            given = {}
+        if isinstance(given, dict):
+            words.update({k: v for k, v in given.items() if k in words and isinstance(v, str) and v})
+        words["LOGO"] = data_uri(os.path.join(LOGOS, KINDS[kind]["logo"]))
+        words["APP_ICON"] = data_uri(APP_ICON)
+        with open(PAGE, encoding="utf-8") as f:
+            page = f.read()
+        # Braces would be instructions to rclone's template.
+        page = re.sub(r"@([A-Z_]+)@", lambda m: html.escape(words[m.group(1)]).replace("{", "&#123;"), page)
+        fd, path = tempfile.mkstemp(prefix="vergos-cloud-", suffix=".html", dir=os.environ["XDG_RUNTIME_DIR"])
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(page)
+        return path
+    except (OSError, KeyError, ValueError) as e:
+        print("rclone's own sign-in page is shown: %r" % e, file=sys.stderr)
+        drop(path)
+        return None
+
+
+def drop(path):
+    if path:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
+
+
+def end_with_parent():
+    """Stops this program when the one that started it ends (PR_SET_PDEATHSIG),
+    so a sign-in never waits on after Files."""
+    ctypes.CDLL(None).prctl(1, signal.SIGTERM)
+
+
+class SignIn:
+    def __init__(self, remote):
+        self.proc = None
+        self.remote = remote
+        self.page = None
+        # The account goes here until there is one, so a sign-in that ends
+        # any other way leaves nothing in the person's own rclone.conf.
+        self.dir = None
+        for place in filter(None, (os.environ.get("XDG_RUNTIME_DIR"), os.path.dirname(LIST))):
+            try:
+                self.dir = tempfile.mkdtemp(prefix="vergos-cloud-", dir=place)
+                break
+            except OSError:
+                continue
+        if not self.dir:
+            raise Failure(OTHER, "no private folder to sign in from")
+        self.config = os.path.join(self.dir, "rclone.conf")
+
+    def close(self):
+        drop(self.page)
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def run(self, cmd):
+        # rclone closes its server the moment it has the answer. With several
+        # threads that is sometimes before the page has gone out, and the
+        # browser then shows nothing at all.
+        env = dict(os.environ, GOMAXPROCS="1", RCLONE_CONFIG=self.config)
+        if self.page:
+            # rclone ignores this as a "config create" parameter.
+            env["RCLONE_CONFIG_%s_CONFIG_TEMPLATE_FILE" % self.remote.upper()] = self.page
+        self.proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                     stderr=subprocess.PIPE, text=True, env=env, preexec_fn=end_with_parent)
+        errors = []
+
+        def watch():
+            for line in self.proc.stderr:
+                found = re.search(r"go to the following link: (http://127\.0\.0\.1:\d+/auth\?state=[A-Za-z0-9_-]+)", line)
+                if found:
+                    say(step="browser", url=found.group(1))
+                elif "ERROR" in line or "Fatal" in line or "Failed" in line:
+                    errors.append(line.strip())
+
+        reader = threading.Thread(target=watch, daemon=True)
+        reader.start()
+        out = self.proc.stdout.read()
+        self.proc.wait()
+        reader.join(2)
+        self.proc = None
+        try:
+            answer = json.loads(out) if out.strip() else {}
+        except ValueError:
+            answer = {}
+        if not isinstance(answer, dict):
+            answer = {}
+        if errors and not answer.get("Error"):
+            answer["Error"] = errors[-1]
+        return answer
+
+    def cancel(self, *_):
+        # Killed outright: it has nothing of its own to put away, and must be
+        # gone before its folder is.
+        if self.proc:
+            self.proc.kill()
+            try:
+                os.waitpid(self.proc.pid, 0)
+            except ChildProcessError:
+                pass
+        self.close()
+        os._exit(SIGN_IN)
+
+
+def answer_for(option):
+    # rclone warns that its shared Google key goes away and asks whether to go
+    # on without one of our own. Its default, no, would end the sign-in.
+    if option.get("Name") == "config_shared_client_id":
+        return "true"
+    default = option.get("Default")
+    if isinstance(default, bool):
+        return "true" if default else "false"
+    if default is None:
+        return option.get("DefaultStr") or ""
+    if isinstance(default, list):
+        return ",".join(str(v) for v in default)
+    return str(default)
+
+
+def accounts(config=None):
+    """Every account rclone has, by name, from the person's config or
+    another one."""
+    env = dict(os.environ, RCLONE_CONFIG=config) if config else None
+    done = subprocess.run([rclone(), "config", "dump"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL, text=True, env=env)
+    try:
+        found = json.loads(done.stdout)
+    except ValueError:
+        return {}
+    return {k: v for k, v in found.items() if isinstance(v, dict)} if isinstance(found, dict) else {}
+
+
+def without(text, remote):
+    """rclone's config without one account."""
+    kept, inside = [], False
+    for line in text.splitlines(keepends=True):
+        head = re.match(r"\s*\[(.*)\]\s*$", line)
+        if head:
+            inside = head.group(1).strip() == remote
+        if not inside:
+            kept.append(line)
+    return "".join(kept)
+
+
+def store(signin):
+    """Adds the new account to the person's rclone.conf, after what is there,
+    or in place of the one with its name."""
+    where = subprocess.run([rclone(), "config", "file"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.DEVNULL, text=True).stdout.strip().split("\n")[-1]
+    if not os.path.isabs(where):
+        raise Failure(OTHER, "rclone has no config file")
+    path = os.path.realpath(where)
+    with open(signin.config) as f:
+        section = f.read().strip()
+    mode, old = 0o600, ""
+    try:
+        with open(path) as f:
+            old = f.read()
+        mode = os.stat(path).st_mode & 0o777
+    except FileNotFoundError:
+        os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
+    if "RCLONE_ENCRYPT_V" in old:
+        raise Failure(OTHER, "rclone's config has a password")
+    old = without(old, signin.remote)
+    if old.strip():
+        section = old.rstrip("\n") + "\n\n" + section
+    fd, new = tempfile.mkstemp(prefix=".rclone.conf-", dir=os.path.dirname(path))
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(section + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+        os.chmod(new, mode)
+        os.replace(new, path)
+    except OSError:
+        drop(new)
+        raise
+
+
+def mounted_now():
+    """The accounts something has mounted, Files or the person."""
+    found = set()
+    try:
+        with open("/proc/self/mountinfo") as f:
+            for line in f:
+                tail = line.partition(" - ")[2].split(" ")
+                if len(tail) > 1 and tail[0] == "fuse.rclone":
+                    found.add(tail[1].partition(":")[0])
+    except OSError:
+        pass
+    return found
+
+
+def forget_leftovers(kind, listed):
+    """Drops what an unfinished sign-in used to leave: an entry under our own
+    name with nothing in it but what we put there. One with a client ID, a
+    token or anything else is the person's."""
+    spec = KINDS[kind]
+    bare = {"type": spec["type"], **dict(p.split("=", 1) for p in spec["params"])}
+    for name, config in accounts().items():
+        if re.fullmatch(re.escape(spec["remote"]) + r"\d{0,2}", name) and name not in listed and config == bare:
+            subprocess.run([rclone(), "config", "delete", name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def own_account(kind, listed):
+    """An account the person made in rclone with a client ID of their own,
+    signed in and not in Files yet. Two mounts of one account would share
+    rclone's cache, which it doesn't allow, so one in use is left alone."""
+    busy = mounted_now()
+    for name, config in sorted(accounts().items()):
+        if (config.get("type") == KINDS[kind]["type"] and config.get("client_id") and name not in listed and name not in busy
+                and (config.get("token") or config.get("service_account_file") or config.get("service_account_credentials"))
+                and REMOTE.fullmatch(name)):
+            return name, config
+    return None, None
+
+
+def display_name(kind, config):
+    if kind == "onedrive":
+        # As File Explorer names them: "OneDrive - Personal", and a work or
+        # school account by its kind, as rclone cannot see the
+        # organisation's name.
+        if config.get("drive_type") == "personal":
+            return "OneDrive - Personal", "OneDrive"
+        return "OneDrive - Work or school", "OneDrive - Work or school"
+    spec = KINDS[kind]
+    return spec["folder"], spec["folder"]
+
+
+def write_account(signin, values):
+    """An account in the config signing in has to itself, for what must not
+    be on a command line."""
+    with open(signin.config, "w", encoding="utf-8", opener=lambda path, flags: os.open(path, flags, 0o600)) as f:
+        f.write("[%s]\n" % signin.remote)
+        f.writelines("%s = %s\n" % item for item in values.items())
+    # A name that would mean something else in that file comes back different.
+    if accounts(signin.config) != {signin.remote: values}:
+        raise Failure(OTHER, "rclone reads something else")
+
+
+# Google Drive only opens for a program with a key (an OAuth client ID), and
+# has limits for each. rclone's shared one is far over them and Google limits
+# it heavily from 1 April 2027, so everyone brings a free one of their own.
+
+CLIENT_ID = re.compile(r"[0-9]{5,20}(-[a-z0-9]{10,64})?\.apps\.googleusercontent\.com")
+CLIENT_SECRET = re.compile(r"[A-Za-z0-9_-]{10,100}")
+
+
+def read_key():
+    try:
+        key = json.loads(sys.stdin.read(4096))
+        key = {name: str(key[name]).strip() for name in ("client_id", "client_secret")}
+    except (ValueError, KeyError, TypeError):
+        raise Failure(BAD_KEY, "no key")
+    if not CLIENT_ID.fullmatch(key["client_id"]) or not CLIENT_SECRET.fullmatch(key["client_secret"]):
+        raise Failure(BAD_KEY, "not a key")
+    return key
+
+
+def ask(signin, exe, spec, key=None):
+    remote = signin.remote
+    if key:
+        write_account(signin, {"type": spec["type"], **key})
+        start = ["update", remote]
+    else:
+        start = ["create", remote, spec["type"]]
+    answer = signin.run([exe, "config", *start, *spec["params"], "config_is_local=true", "--non-interactive"])
+    for _ in range(12):
+        if answer.get("Error") or not answer.get("State"):
+            break
+        option = answer.get("Option")
+        result = answer_for(option) if isinstance(option, dict) else ""
+        answer = signin.run([exe, "config", "update", remote, "--continue", "--non-interactive",
+                             "--state", str(answer["State"]), "--result", result])
+    return answer
+
+
+# Nextcloud: the server is the person's own, so its address comes first. They
+# sign in on it in the browser (Login Flow v2, as Nextcloud's own apps do) and
+# it hands this PC a password of its own, listed under the person's security
+# settings there, so Files never sees the real one. rclone reads and writes the
+# files over WebDAV and keeps that password in its config like every other
+# service's tokens. It goes to rclone and openssl on their input, never on a
+# command line.
+
+ANSWER_LIMIT = 1 << 20
+# The server forgets a sign-in nobody finished after 20 minutes.
+SIGN_IN_TIME = 20 * 60
+
+
+class NoTls(Exception):
+    """Something answers there, but not in https."""
+
+
+def trust():
+    """The certificates this PC trusts, by the rules browsers and rclone go
+    by: Python's own are stricter and turn down many a home-made authority."""
+    context = ssl.create_default_context()
+    context.verify_flags &= ~ssl.VERIFY_X509_STRICT
+    return context
+
+
+class StayHere(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect only on the same server, so nothing meant for it
+    ever goes anywhere else."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        old, new = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
+        if (old.scheme, old.netloc.lower()) != (new.scheme, new.netloc.lower()):
+            return None
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+class Nextcloud:
+    def __init__(self, scheme, host, port, path):
+        self.scheme, self.host, self.port, self.path = scheme, host, port, path
+
+    @property
+    def netloc(self):
+        host = "[%s]" % self.host if ":" in self.host else self.host
+        return host if self.port is None else "%s:%d" % (host, self.port)
+
+    @property
+    def base(self):
+        return "%s://%s%s" % (self.scheme, self.netloc, self.path)
+
+    def ask(self, method, url, data=None, login=None, timeout=10):
+        """(status, body) of a request to this server; url is one of its own
+        addresses, or the part of one after the server's."""
+        if url.startswith("/"):
+            url = self.base + url
+        # The name the password gets in the person's list of devices.
+        agent = "VERGOS Files (%s)" % re.sub(r"[^\x20-\x7e]", "", socket.gethostname())
+        headers = {"User-Agent": agent, "Accept": "application/json", "OCS-APIRequest": "true"}
+        if login:
+            headers["Authorization"] = "Basic " + base64.b64encode(("%s:%s" % login).encode()).decode()
+        request = urllib.request.Request(url, data=data, headers=headers, method=method)
+        try:
+            with urllib.request.build_opener(StayHere, urllib.request.HTTPSHandler(context=trust())).open(request, timeout=timeout) as answer:
+                return answer.status, answer.read(ANSWER_LIMIT)
+        except urllib.error.HTTPError as e:
+            with e:
+                return e.code, b""
+        except (OSError, http.client.HTTPException, ValueError) as e:
+            why = getattr(e, "reason", e)
+            if isinstance(why, ssl.SSLCertVerificationError):
+                raise Failure(BAD_CERTIFICATE, str(why))
+            if isinstance(why, (ssl.SSLError, http.client.HTTPException)):
+                raise NoTls(str(why))
+            raise Failure(NO_SERVER, str(why))
+
+    def answer(self, *args, **more):
+        status, body = self.ask(*args, **more)
+        try:
+            data = json.loads(body) if status == 200 else None
+        except ValueError:
+            data = None
+        return status, data if isinstance(data, dict) else {}
+
+    def own(self, url):
+        """An address this server gave, as one of its own. One behind a
+        proxy that nobody told it about says http where people use https, so
+        the start of the address is always the one that was typed."""
+        try:
+            parts = urllib.parse.urlsplit(url if isinstance(url, str) else "")
+            host, port = plain_host(parts.hostname or ""), parts.port
+        except (ValueError, UnicodeError):
+            raise Failure(OTHER_SERVER, "not an address")
+        usual = {"http": 80, "https": 443}
+        port = port or usual.get(parts.scheme)
+        ports = [self.port or usual[self.scheme]]
+        if (parts.scheme, self.scheme) == ("http", "https"):
+            ports.append(80)
+        if parts.scheme not in ("http", self.scheme) or port not in ports or host != self.host \
+                or "@" in parts.netloc or not parts.path.startswith(self.path + "/"):
+            raise Failure(OTHER_SERVER, "%s is not at %s" % (parts.netloc.rpartition("@")[2], self.netloc))
+        return urllib.parse.urlunsplit((self.scheme, self.netloc, parts.path, parts.query, ""))
+
+    def is_local(self):
+        """Whether it is on the local network, going by its addresses now."""
+        try:
+            found = socket.getaddrinfo(self.host, None, type=socket.SOCK_STREAM)
+        except (OSError, UnicodeError):
+            raise Failure(NO_SERVER, "name not found")
+        addresses = [ipaddress.ip_address(info[4][0].partition("%")[0]) for info in found]
+        return bool(addresses) and all(a.is_private or a.is_loopback or a.is_link_local for a in addresses)
+
+
+def plain_host(host):
+    """A host name as it goes over the network: lower case, xn-- for the rest."""
+    return host.rstrip(".").encode("idna").decode().lower() if not host.isascii() else host.rstrip(".").lower()
+
+
+def typed_address(text):
+    """(scheme or "", host, port, path) of cloud.example.com, its full address,
+    or whatever page of it was copied from the browser."""
+    scheme, sep, rest = text.strip().partition("://")
+    if not sep:
+        scheme, rest = "", text.strip()
+    try:
+        parts = urllib.parse.urlsplit("//" + rest)
+        host, port = plain_host(parts.hostname or ""), parts.port
+    except (ValueError, UnicodeError):
+        raise Failure(NO_ADDRESS, "address")
+    if scheme.lower() not in ("", "http", "https") or "@" in parts.netloc or re.search(r"[\s\\\x00-\x1f]", rest) \
+            or not re.fullmatch(r"[a-z0-9_]([a-z0-9._-]*[a-z0-9_])?|[0-9a-f:.]+", host):
+        raise Failure(NO_ADDRESS, "address")
+    path = re.sub(r"/(index\.php|status\.php|remote\.php|public\.php|ocs|apps|login)(/.*)?$", "", parts.path)
+    path = urllib.parse.quote(re.sub(r"/{2,}", "/", path).rstrip("/"), safe="/%~")
+    return scheme.lower(), host, port, path
+
+
+def look(scheme, host, port, path):
+    """The Nextcloud at an address, in the usual folder when none was typed."""
+    for folder in [path] if path else ["", "/nextcloud"]:
+        server = Nextcloud(scheme, host, port, folder)
+        status, about = server.answer("GET", "/status.php")
+        if about.get("installed") is True:
+            return server
+        if status >= 500:
+            raise Failure(NO_SERVER, "status %d" % status)
+    raise Failure(NO_NEXTCLOUD, "no Nextcloud at %s" % server.netloc)
+
+
+def find_server(text, plain):
+    scheme, host, port, path = typed_address(text)
+    try:
+        return look("https", host, port, path)
+    except NoTls as e:
+        problem = Failure(NOT_SECURE, str(e))
+    except Failure as e:
+        problem = e
+    # Without https only on the local network, and only once the person has
+    # been told what that means. A certificate that is wrong is no reason to
+    # go without, unless http is what they typed.
+    if scheme != "http" and problem.code in (NO_NEXTCLOUD, BAD_CERTIFICATE):
+        raise problem
+    try:
+        server = look("http", host, port, path)
+    except NoTls:
+        raise problem if problem.code != NOT_SECURE else Failure(NO_SERVER, str(problem))
+    except Failure as e:
+        raise e if problem.code == NOT_SECURE else problem
+    if not server.is_local():
+        raise Failure(NOT_SECURE, "http only")
+    if not plain:
+        raise Failure(ONLY_PLAIN, "http only")
+    return server
+
+
+class NextcloudSignIn(SignIn):
+    def __init__(self, remote):
+        super().__init__(remote)
+        self.server = None
+        self.login = None
+        # Where to ask whether the person has signed in, and with what.
+        self.poll = None
+        # An answer on its way can hold the password, so cancelling waits for
+        # it: the server only gives it once.
+        self.asking = False
+        self.cancelled = False
+
+    def wait(self):
+        """The name and password the server gives this PC once the person has
+        signed in and allowed it."""
+        status, started = self.server.answer("POST", "/index.php/login/v2", data=b"")
+        poll = started.get("poll")
+        if status != 200 or not isinstance(poll, dict) or not isinstance(poll.get("token"), str):
+            raise Failure(NO_SERVER if status >= 500 else NO_NEXTCLOUD, "login flow answered %d" % status)
+        page, endpoint = self.server.own(started.get("login")), self.server.own(poll.get("endpoint"))
+        say(step="browser", url=page)
+        self.poll = (endpoint, urllib.parse.urlencode({"token": poll["token"]}).encode())
+        until = time.monotonic() + SIGN_IN_TIME
+        while time.monotonic() < until:
+            time.sleep(2)
+            try:
+                self.asking = True
+                status = self.fetch()
+            except NoTls:
+                continue
+            except Failure as e:
+                if e.code == BAD_CERTIFICATE:
+                    raise
+                # The network can come and go while somebody signs in.
+                continue
+            finally:
+                self.asking = False
+                if self.cancelled:
+                    self.cancel()
+            if status == 200:
+                if not all(self.login):
+                    raise Failure(OTHER, "no password in the answer")
+                return
+            if status == 429:
+                time.sleep(10)
+        raise Failure(SIGN_IN, "nobody signed in")
+
+    def fetch(self, timeout=10):
+        """Asks for the password: 404 until the person has allowed it."""
+        status, answer = self.server.answer("POST", self.poll[0], data=self.poll[1], timeout=timeout)
+        if status == 200:
+            self.login = (str(answer.get("loginName") or ""), str(answer.get("appPassword") or ""))
+            self.poll = None
+        return status
+
+    def forget(self):
+        if self.login and all(self.login):
+            revoke(self.server, self.login)
+            self.login = None
+
+    def cancel(self, *_):
+        if self.asking:
+            self.cancelled = True
+            return
+        if self.poll:
+            # Allowed in the browser a moment ago, perhaps.
+            try:
+                self.fetch(timeout=4)
+            except (Failure, NoTls):
+                pass
+        self.forget()
+        super().cancel()
+
+
+def revoke(server, login):
+    """Signs this PC out at the server. One that can't be reached keeps the
+    password on its list, where the person can remove it."""
+    try:
+        if server.scheme == "http" and not server.is_local():
+            return
+        status, _ = server.ask("DELETE", "/ocs/v2.php/core/apppassword", login=login, timeout=5)
+        if status != 200:
+            print("the server kept this PC's password: %d" % status, file=sys.stderr)
+    except (Failure, NoTls) as e:
+        print("the server kept this PC's password: %s" % e, file=sys.stderr)
+
+
+# rclone keeps passwords scrambled with a key that is part of its source
+# (fs/config/obscure): it scrambles one given on its input, but only takes one
+# to unscramble on its command line, where every program could see it.
+SCRAMBLE = "9c935b48730a554d6bfd7c63c886a92bd390198eb8128afbf4de162b8b95f638"
+
+
+def scrambled(secret):
+    done = subprocess.run([rclone(), "obscure", "-"], input=secret, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    text = done.stdout.strip()
+    if done.returncode != 0 or not re.fullmatch(r"[A-Za-z0-9_-]+", text):
+        raise Failure(OTHER, "rclone obscure")
+    return text
+
+
+def unscrambled(text):
+    try:
+        data = base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+        done = subprocess.run(["openssl", "enc", "-d", "-aes-256-ctr", "-K", SCRAMBLE, "-iv", data[:16].hex()],
+                              input=data[16:], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        return done.stdout.decode() if done.returncode == 0 else ""
+    except (OSError, ValueError):
+        return ""
+
+
+def write_login(signin, user):
+    """The account, in the config signing in has to itself. "rclone config
+    create" would need the password on its command line, so it is written
+    here."""
+    values = {
+        "type": "webdav",
+        "url": "%s/remote.php/dav/files/%s" % (signin.server.base, urllib.parse.quote(user, safe="")),
+        "vendor": "nextcloud",
+        "user": signin.login[0],
+        "pass": scrambled(signin.login[1]),
+    }
+    write_account(signin, values)
+    return values
+
+
+def saved_login(config):
+    """The server and login of an account in rclone's config, to sign out."""
+    try:
+        parts = urllib.parse.urlsplit(config["url"])
+        path = parts.path[:parts.path.index("/remote.php/")]
+        server = Nextcloud(parts.scheme, parts.hostname or "", parts.port, path)
+        login = (config["user"], unscrambled(config["pass"]))
+    except (KeyError, ValueError):
+        return None, None
+    return server, login if login[1] else None
+
+
+def add_nextcloud(address, plain):
+    end_with_parent()
+    os.makedirs(os.path.dirname(LIST), mode=0o700, exist_ok=True)
+    remote = free_remote_name(KINDS["nextcloud"]["remote"], set(accounts()) | {d["remote"] for d in read_list()})
+    signin = NextcloudSignIn(remote)
+    signal.signal(signal.SIGTERM, signin.cancel)
+    signal.signal(signal.SIGINT, signin.cancel)
+    try:
+        signin.server = find_server(address, plain)
+        signin.wait()
+        # The name somebody signs in with need not be the one their files are
+        # under: an email address does too.
+        status, answer = signin.server.answer("GET", "/ocs/v2.php/cloud/user?format=json", login=signin.login)
+        try:
+            user = str(answer["ocs"]["data"]["id"])
+        except (KeyError, TypeError):
+            raise Failure(OTHER, "who am I answered %d" % status)
+        config = write_login(signin, user)
+        # From here to the list is one step: nobody can cancel half of it.
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        settle("nextcloud", remote, config, signin=signin)
+    except NoTls as e:
+        raise Failure(NO_SERVER, str(e))
+    finally:
+        # The server's password goes back unless there is now a drive for it.
+        if remote not in accounts():
+            signin.forget()
+        signin.close()
+
+
+def sign_in(signin, kind, key):
+    """Signs in through the browser and returns the new account."""
+    signin.page = write_page(kind)
+    say(step="signin", remote=signin.remote)
+    answer = ask(signin, rclone(), KINDS[kind], key)
+    config = accounts(signin.config).get(signin.remote) or {}
+    if answer.get("Error") or answer.get("State") or not config.get("token"):
+        why = str(answer.get("Error") or "not signed in")
+        if key and re.search(r"invalid_client|unauthorized_client|deleted_client", why):
+            raise Failure(BAD_KEY, why)
+        raise Failure(LIMITED if LIMIT.search(why) else SIGN_IN, why)
+    if key:
+        # Signing in works without Google Drive turned on for the key; only
+        # the first question to Drive says so. Any other trouble here is not
+        # the key's.
+        tried = signin.run([rclone(), "about", signin.remote + ":", "--json", "--retries", "1",
+                            "--low-level-retries", "1", "--contimeout", "10s", "--timeout", "20s"])
+        if re.search(r"accessNotConfigured|SERVICE_DISABLED|has not been used in project", str(tried.get("Error", ""))):
+            raise Failure(API_OFF, "Google Drive is off for this key")
+    return config
+
+
+def add(kind, with_key=False):
+    if kind not in KINDS or kind == "nextcloud" or (with_key and kind != "drive"):
+        raise Failure(BAD, "kind")
+    key = read_key() if with_key else None
+    rclone()
+    end_with_parent()
+    os.makedirs(os.path.dirname(LIST), mode=0o700, exist_ok=True)
+    listed = {d["remote"] for d in read_list()}
+    forget_leftovers(kind, listed)
+    remote, config = own_account(kind, listed) if not key else (None, None)
+    if remote:
+        settle(kind, remote, config, own=True)
+        return
+    if kind == "drive" and not key:
+        raise Failure(NEEDS_KEY, "Google Drive needs a key")
+    remote = free_remote_name(KINDS[kind]["remote"], set(accounts()) | listed)
+
+    signin = SignIn(remote)
+    signal.signal(signal.SIGTERM, signin.cancel)
+    signal.signal(signal.SIGINT, signin.cancel)
+    try:
+        config = sign_in(signin, kind, key)
+        # From here to the list is one step: nobody can cancel half of it.
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        settle(kind, remote, config, signin=signin)
+    finally:
+        signin.close()
+
+
+def rekey(remote):
+    drive = find(remote)
+    old = accounts().get(remote) or {}
+    if drive.get("kind") != "drive" or drive.get("own") or old.get("client_id"):
+        raise Failure(BAD, "has its own key")
+    key = read_key()
+    end_with_parent()
+    signin = SignIn(remote)
+    signal.signal(signal.SIGTERM, signin.cancel)
+    signal.signal(signal.SIGINT, signin.cancel)
+    try:
+        config = sign_in(signin, "drive", key)
+        # From here on nobody can cancel half of it.
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        say(step="connecting", remote=remote, folder=drive.get("folder", ""), name=drive.get("name", remote))
+        # What isn't uploaded yet goes up with the old sign-in: the new one
+        # might be for another account.
+        if dirty_count(remote):
+            raise Failure(UPLOADING, "files are still uploading")
+        disconnect(remote)
+        try:
+            if dirty_count(remote):
+                raise Failure(UPLOADING, "files are still uploading")
+            # A shared drive or folder they chose in rclone stays chosen.
+            write_account(signin, {**old, **{name: config[name] for name in ("client_id", "client_secret", "token")}})
+            store(signin)
+        except Exception:
+            connect(remote)
+            raise
+        update(remote, lambda d: d.update(ownKey=True))
+        connect(remote)
+    finally:
+        signin.close()
+    say(step="done", remote=remote, folder=drive.get("folder", ""), name=drive.get("name", remote))
+
+
+def settle(kind, remote, config, signin=None, own=False):
+    """Puts an account that is signed in on the list and connects it."""
+    name, folder_name = display_name(kind, config)
+    with Locked():
+        folder = choose_folder(folder_name)
+        if signin:
+            store(signin)
+            signin.close()
+        os.makedirs(folder, mode=0o700, exist_ok=True)
+        drive = {"remote": remote, "kind": kind, "name": name, "folder": folder, "connected": True, "pins": []}
+        if own:
+            drive["own"] = True
+        if config.get("client_id"):
+            drive["ownKey"] = True
+        write_list(read_list() + [drive])
+    signal.signal(signal.SIGTERM, signal.SIG_DFL)
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
+    say(step="connecting", remote=remote, folder=folder, name=name)
+    connect(remote)
+    say(step="done", remote=remote, folder=folder, name=name)
+
+
+def connect(remote):
+    drive = find(remote)
+    update(remote, lambda d: d.update(connected=True))
+    systemctl("enable", unit(remote))
+    started = systemctl("start", unit(remote))
+    if started.returncode != 0:
+        if drive.get("kind") == "nextcloud":
+            why = subprocess.run(["systemctl", "--user", "show", "-P", "ExecMainStatus", unit(remote)], stdin=subprocess.DEVNULL,
+                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True).stdout.strip()
+            if why == str(SIGN_IN):
+                raise Failure(SIGN_IN, "the server no longer knows this PC")
+        raise Failure(NO_CONNECT, started.stderr.strip())
+
+
+def disconnect(remote):
+    find(remote)
+    update(remote, lambda d: d.update(connected=False))
+    stopped = systemctl("disable", "--now", unit(remote))
+    if stopped.returncode != 0:
+        raise Failure(OTHER, stopped.stderr.strip())
+
+
+def remove(remote):
+    drive = find(remote)
+    # Changes not uploaded yet live only in the cache: removing it now would
+    # lose them, so it waits until they are up.
+    if dirty_count(remote):
+        raise Failure(UPLOADING, "files are still uploading")
+    disconnect(remote)
+    server, login = saved_login(accounts().get(remote) or {}) if drive.get("kind") == "nextcloud" else (None, None)
+    # One the person made themselves stays in rclone, as they had it.
+    if not drive.get("own"):
+        subprocess.run([rclone(), "config", "delete", remote], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for part in ("vfs", "vfsMeta"):
+        shutil.rmtree(os.path.join(CACHE, part, remote), ignore_errors=True)
+    folder = drive.get("folder", "")
+    if folder and folder not in mount_points():
+        try:
+            os.rmdir(folder)
+        except OSError:
+            pass
+    with Locked():
+        write_list([d for d in read_list() if d["remote"] != remote])
+    if login:
+        revoke(server, login)
+
+
+def under(path, root):
+    return root == "" or path == root or path.startswith(root + "/")
+
+
+def pin(paths):
+    touched = set()
+    for path in paths:
+        drive, rel = locate(path)
+        remote = drive["remote"]
+
+        def add_pin(d, rel=rel):
+            pins = [p for p in d.get("pins", []) if isinstance(p, str) and not under(p, rel)]
+            if not any(under(rel, p) for p in pins):
+                pins.append(rel)
+            d["pins"] = sorted(pins)
+
+        update(remote, add_pin)
+        touched.add(remote)
+    for remote in touched:
+        systemctl("start", "--no-block", "vergos-cloud-keep@%s.service" % remote)
+
+
+def unpin(paths):
+    for path in paths:
+        drive, rel = locate(path)
+
+        def drop_pins(d, rel=rel):
+            d["pins"] = [p for p in d.get("pins", []) if isinstance(p, str) and not under(p, rel) and not under(rel, p)]
+
+        update(drive["remote"], drop_pins)
+
+
+def free(paths):
+    busy = 0
+    for path in paths:
+        drive, rel = locate(path)
+        remote = drive["remote"]
+
+        # Freeing a file in a pinned folder unpins the folder, as on
+        # Windows: the folder is no longer all on this PC.
+        def drop_pins(d, rel=rel):
+            d["pins"] = [p for p in d.get("pins", []) if isinstance(p, str) and not under(p, rel) and not under(rel, p)]
+
+        update(remote, drop_pins)
+        root = meta_path(remote, rel)
+        if os.path.isfile(root):
+            names = [rel]
+        else:
+            names = []
+            for folder, _, files in os.walk(root):
+                for name in files:
+                    names.append(os.path.relpath(os.path.join(folder, name), os.path.join(CACHE, "vfsMeta", remote)))
+        for name in names:
+            state = cached(remote, name)
+            if state and state["dirty"]:
+                busy += 1
+                continue
+            # rclone notices a copy removed from its cache and fetches the
+            # file again the next time it is opened.
+            for target in (data_path(remote, name), meta_path(remote, name)):
+                try:
+                    os.unlink(target)
+                except OSError:
+                    pass
+    say(busy=busy)
+    if busy:
+        raise Failure(UPLOADING, "files are still uploading")
+
+
+def cache_limit():
+    try:
+        st = os.statvfs(HOME)
+        return max(1 << 30, int(st.f_blocks * st.f_frsize * CACHE_SHARE))
+    except OSError:
+        return 10 << 30
+
+
+def check_nextcloud(remote):
+    """rclone would mount a Nextcloud that is away or has signed this PC out
+    and show an empty, broken folder; the other services fail to connect."""
+    server, _ = saved_login(accounts().get(remote) or {})
+    if server and server.scheme == "http" and not server.is_local():
+        raise Failure(NO_CONNECT, "not on its own network, and it has no https")
+    try:
+        seen = subprocess.run([rclone(), "lsd", remote + ":", "--retries", "1", "--low-level-retries", "1",
+                               "--contimeout", "10s", "--timeout", "20s"], stdin=subprocess.DEVNULL,
+                              stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        raise Failure(NO_CONNECT, "timed out")
+    if seen.returncode != 0:
+        refused = re.search(r"\b401\b", seen.stderr)
+        raise Failure(SIGN_IN if refused else NO_CONNECT, seen.stderr.strip()[-400:])
+
+
+def mount(remote):
+    drive = find(remote)
+    folder = drive.get("folder", "")
+    if not folder.startswith(HOME + "/"):
+        raise Failure(BAD, "folder")
+    if folder in mount_points():
+        # Left behind by a mount that did not stop cleanly.
+        subprocess.run(["fusermount3", "-uz", folder], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        os.makedirs(folder, mode=0o700, exist_ok=True)
+    except OSError as e:
+        raise Failure(IN_THE_WAY, str(e))
+    if os.path.islink(folder) or os.listdir(folder):
+        print("%s is not empty, so %s cannot be connected there" % (folder, drive.get("name", remote)), file=sys.stderr)
+        raise Failure(IN_THE_WAY, "folder in the way")
+    # One the person gave a key in rclone, which the list doesn't know about.
+    if drive.get("kind") == "drive" and not drive.get("ownKey") and (accounts().get(remote) or {}).get("client_id"):
+        update(remote, lambda d: d.update(ownKey=True))
+    # The other services say when something changes online; a Nextcloud has to
+    # be asked, so a folder opened again after a minute is read again.
+    fresh = "1h"
+    if drive.get("kind") == "nextcloud":
+        check_nextcloud(remote)
+        fresh = "1m"
+    os.execv(rclone(), [
+        "rclone", "mount", remote + ":", folder,
+        "--vfs-cache-mode", "full",
+        "--vfs-cache-max-age", CACHE_AGE,
+        "--vfs-cache-max-size", str(cache_limit()),
+        "--dir-cache-time", fresh,
+        "--umask", "077",
+        "--log-level", "NOTICE",
+    ])
+
+
+def unmounted(remote):
+    drive = find(remote)
+    folder = drive.get("folder", "")
+    if folder in mount_points():
+        subprocess.run(["fusermount3", "-uz", folder], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def keep_file(remote, folder, rel):
+    state = cached(remote, rel)
+    try:
+        with open(os.path.join(folder, rel), "rb") as f:
+            if state and state["full"]:
+                # Opening it is enough to count as used, so the copy is
+                # never old enough for rclone to clear.
+                if time.time() - state["atime"] > KEEP_TOUCH_AFTER:
+                    f.read(1)
+                return
+            while f.read(1 << 20):
+                pass
+    except OSError:
+        pass
+
+
+def keep(remote):
+    drive = find(remote)
+    folder = drive.get("folder", "")
+    pins = [p for p in drive.get("pins", []) if isinstance(p, str)]
+    if not pins or folder not in mount_points():
+        return
+    for rel in pins:
+        path = os.path.join(folder, rel)
+        if os.path.isfile(path):
+            keep_file(remote, folder, rel)
+            continue
+        for here, dirs, files in os.walk(path):
+            dirs.sort()
+            for name in sorted(files):
+                keep_file(remote, folder, os.path.relpath(os.path.join(here, name), folder))
+
+
+def main(argv):
+    if len(argv) < 2:
+        raise Failure(BAD, "usage")
+    if os.geteuid() == 0:
+        raise Failure(BAD, "runs as the person, not as root")
+    command, args = argv[1], argv[2:]
+    one = {"add": add, "connect": connect, "disconnect": disconnect, "remove": remove,
+           "mount": mount, "unmounted": unmounted, "keep": keep, "rekey": rekey}
+    many = {"pin": pin, "unpin": unpin, "free": free}
+    if command == "add" and args[:1] == ["nextcloud"] and (len(args) == 2 or args[2:] == ["--plain"]):
+        add_nextcloud(args[1], len(args) == 3)
+    elif command == "add" and args == ["drive", "--key"]:
+        add("drive", with_key=True)
+    elif command in one and len(args) == 1:
+        one[command](args[0])
+    elif command in many and args:
+        many[command](args)
+    else:
+        raise Failure(BAD, "usage")
+
+
+if __name__ == "__main__":
+    try:
+        main(sys.argv)
+    except Failure as e:
+        say(step="failed", code=e.code, message=str(e))
+        sys.exit(e.code)

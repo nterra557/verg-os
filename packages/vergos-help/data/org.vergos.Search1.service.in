@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.vergos.Search1
+Exec=@CMAKE_INSTALL_PREFIX@/libexec/vergos/vergos-search
+SystemdService=vergos-search.service

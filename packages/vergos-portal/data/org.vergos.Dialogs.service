@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.vergos.Dialogs
+Exec=/usr/libexec/vergos/vergos-portal
+SystemdService=vergos-portal.service

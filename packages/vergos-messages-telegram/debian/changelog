@@ -1,0 +1,18 @@
+vergos-messages-telegram (0.1.2) trixie; urgency=medium
+
+  * Shows your archived chats, and every chat of a very long list.
+
+ -- VERGOS Developers <dev@vergos.example>  Thu, 31 Dec 2026 00:30:00 +0000
+
+vergos-messages-telegram (0.1.1) trixie; urgency=medium
+
+  * Profile pictures, replies, reactions, editing, GIFs, stickers, voice
+    messages, link previews, and who is writing or online.
+
+ -- VERGOS Developers <dev@vergos.example>  Wed, 30 Dec 2026 22:30:00 +0000
+
+vergos-messages-telegram (0.1.0) trixie; urgency=medium
+
+  * Telegram chats in Messages.
+
+ -- VERGOS Developers <dev@vergos.example>  Wed, 30 Dec 2026 19:00:00 +0000

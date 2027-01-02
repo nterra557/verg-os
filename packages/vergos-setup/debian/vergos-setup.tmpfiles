@@ -1,0 +1,4 @@
+d /run/vergos-setup 0700 vergos-setup vergos-setup -
+d /var/lib/vergos 0755 root root -
+# The wallet key of the account that signs in automatically (vergos-wallet-keys).
+d /var/lib/vergos/wallet 0700 root root -

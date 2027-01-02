@@ -1,0 +1,39 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	dh_auto_configure -- -Wno-dev
+
+# Mono audio is a choice in Settings > Accessibility, switched on per
+# person (systemctl --user enable); debhelper would otherwise enable it for
+# every account on install.
+override_dh_installsystemduser:
+	dh_installsystemduser --no-enable
+
+# Wi-Fi and Bluetooth switching themselves off is off until chosen in
+# Advanced protection, whose hook enables the service; every other system
+# unit is on from install. The graphics driver trial counts start-ups, so an
+# update must never start it: only a start-up does.
+# vergos-auto-update is what installs this package on most PCs: stopped by its
+# own upgrade, it never noted the result or asked for the restart.
+override_dh_installsystemd:
+	dh_installsystemd --no-enable --no-start vergos-radios-idle.service
+	dh_installsystemd --no-enable --no-start --no-stop-on-upgrade vergos-apps-online.service vergos-apps-online-list.service
+	dh_installsystemd --no-start vergos-graphics-driver-trial.service
+	dh_installsystemd --no-start vergos-graphics-driver-fallback.service
+	dh_installsystemd --no-start vergos-driver-key.service
+	dh_installsystemd --no-start vergos-32bit-repair.service
+	dh_installsystemd --no-start vergos-nvidia-kernel-check.service
+	dh_installsystemd vergos-nvidia-uvm.service
+	dh_installsystemd --no-start vergos-driver-check.service
+	dh_installsystemd --no-start vergos-charge-limit.service
+	dh_installsystemd vergos-driver-check.timer
+	dh_installsystemd vergos-language.path
+	dh_installsystemd vergos-language-packs.timer
+	dh_installsystemd --no-start --no-stop-on-upgrade vergos-auto-update.service vergos-active-hours.service vergos-update-restart.service vergos-away-update.service
+	dh_installsystemd vergos-auto-update.timer vergos-active-hours.timer vergos-update-restart.timer
+	dh_installsystemd vergos-protection.service vergos-network.service vergos-usb-lock.service \
+		vergos-history.socket vergos-history@.service vergos-history.service vergos-history.timer \
+		vergos-devices.socket vergos-devices@.service

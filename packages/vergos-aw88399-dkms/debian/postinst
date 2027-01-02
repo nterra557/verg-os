@@ -1,0 +1,33 @@
+#!/bin/sh
+# Builds the driver for every kernel whose headers are installed: the one
+# running and the one that starts next. Kernels installed later get it from
+# dkms's own kernel hook (AUTOINSTALL).
+#
+# Only on the laptops the kernel lists for these amplifiers, by the sound
+# chip's subsystem. The 7.3 driver loads one settings file whatever the
+# model, the package's link names Awinic's file for these eight, and another
+# model's speakers could be damaged by it.
+set -e
+
+NAME=aw88399
+VERSION=7.3.8
+
+if [ "$1" = configure ]; then
+    if ! cat /proc/asound/card*/codec* 2>/dev/null |
+        grep -qiE '^Subsystem Id: 0x17aa39(06|07|27|28|36|37|38|39)$'; then
+        echo "vergos-aw88399-dkms: this PC doesn't have these amplifiers, nothing to build" >&2
+    else
+        if ! dkms status -m "$NAME" -v "$VERSION" 2>/dev/null | grep -q .; then
+            dkms add -m "$NAME" -v "$VERSION" || true
+        fi
+        for dir in /lib/modules/*/build; do
+            [ -e "$dir" ] || continue
+            kernel=${dir%/build}
+            kernel=${kernel##*/}
+            dkms install -m "$NAME" -v "$VERSION" -k "$kernel" || echo "vergos-aw88399-dkms: the driver did not build for $kernel" >&2
+        done
+    fi
+fi
+
+#DEBHELPER#
+exit 0

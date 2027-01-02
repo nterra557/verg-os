@@ -1,0 +1,13 @@
+[Unit]
+Description=Restart to finish updating while nobody is signed in
+Documentation=file:///usr/libexec/vergos/updates-background
+# Only with "Restart when no one is using the PC" chosen in Settings >
+# Updates, and only once an update has asked for a restart.
+ConditionPathExists=/etc/apt/apt.conf.d/52vergos-restart
+ConditionPathExists=/run/reboot-required
+ConditionKernelCommandLine=!vergos.mode=recovery
+ConditionKernelCommandLine=!vergos.snapshot
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/vergos/updates-background restart

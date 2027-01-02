@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "VERGOS project"
+            }
+        ],
+        "Id": "Vergos",
+        "License": "GPL-3.0-or-later",
+        "Name": "Tide"
+    }
+}

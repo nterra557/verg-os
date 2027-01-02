@@ -1,4 +1,0 @@
-wildos-speakertune.so usr/lib/ladspa
-data/surface-laptop-3.conf usr/share/wildos/speaker-tuning
-data/speaker-tuning usr/libexec/wildos
-data/wildos-speaker-tuning.service usr/lib/systemd/user

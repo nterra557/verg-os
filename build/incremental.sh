@@ -1,7 +1,7 @@
 # Incremental ISO builds: sourced by build.sh when it runs with --incremental.
 #
 # Two things are kept between runs:
-#   /cache/debs/<package>/<hash>/   each Wild OS package's .debs, by a hash of
+#   /cache/debs/<package>/<hash>/   each VERGOS package's .debs, by a hash of
 #                                   its sources and of the builder image, so an
 #                                   unchanged package is never built again
 #   /work/inc/                      the finished root filesystem of the last
@@ -26,9 +26,9 @@ DEB_CACHE=/cache/debs
 INC_SKIP_HOOKS="85-installer-pool.sh"
 # zstd level 19 takes several minutes over the whole image; previews trade a
 # somewhat larger ISO for a much quicker one.
-SQUASH_LEVEL=${WILDOS_SQUASH_LEVEL:-6}
+SQUASH_LEVEL=${VERGOS_SQUASH_LEVEL:-6}
 
-# What the root filesystem is built from, apart from Wild OS's own packages.
+# What the root filesystem is built from, apart from VERGOS's own packages.
 inc_base_stamp() {
     (
         cd "$SRC/build"
@@ -38,13 +38,13 @@ inc_base_stamp() {
     ) | sha256sum | cut -c1-16
 }
 
-# Builds the Wild OS packages in $WORK/pkgsrc, reusing cached .debs.
+# Builds the VERGOS packages in $WORK/pkgsrc, reusing cached .debs.
 inc_build_packages() {
     local pkg name key cached builder
     builder=$(dpkg-query -W | sha256sum | cut -c1-16)
     for pkg in "$WORK"/pkgsrc/*/; do
         [ -e "$pkg/NOT-READY" ] && continue
-        # Already in the image as published (WILDOS_PACKAGES_FROM).
+        # Already in the image as published (VERGOS_PACKAGES_FROM).
         [ -e "$pkg/PUBLISHED" ] && continue
         name=$(basename "$pkg")
         key=$( (cd "$pkg" && find . -type f -print0 | sort -z | xargs -0 sha256sum; echo "$builder") \
@@ -114,8 +114,8 @@ inc_update_rootfs() {
 
     trap 'inc_umount "$INC/rootfs"' EXIT
     inc_mount "$r"
-    mkdir -p "$r/tmp/wildos-inc"
-    cp "$WORK"/repo/* "$r/tmp/wildos-inc/"
+    mkdir -p "$r/tmp/vergos-inc"
+    cp "$WORK"/repo/* "$r/tmp/vergos-inc/"
     # Nothing in a chroot should start services.
     printf '#!/bin/sh\nexit 101\n' > "$r/usr/sbin/policy-rc.d"
     chmod 0755 "$r/usr/sbin/policy-rc.d"
@@ -123,10 +123,10 @@ inc_update_rootfs() {
     if [ ${#changed[@]} -gt 0 ]; then
         log "Installing changed packages: ${changed[*]}"
         local debs=() deb
-        for deb in "$r"/tmp/wildos-inc/*.deb; do
+        for deb in "$r"/tmp/vergos-inc/*.deb; do
             name=$(dpkg-deb -f "$deb" Package)
             case " ${changed[*]} " in
-                *" $name "*) debs+=("/tmp/wildos-inc/$(basename "$deb")") ;;
+                *" $name "*) debs+=("/tmp/vergos-inc/$(basename "$deb")") ;;
             esac
         done
         if ! chroot "$r" env DEBIAN_FRONTEND=noninteractive dpkg -i --force-confnew "${debs[@]}" \
@@ -134,11 +134,11 @@ inc_update_rootfs() {
             # A changed package needs something the image does not have yet:
             # let apt fetch it, from the image's own sources plus this repo.
             log "Resolving new dependencies"
-            echo "deb [trusted=yes] file:/tmp/wildos-inc ./" > "$r/etc/apt/sources.list.d/wildos-inc.list"
+            echo "deb [trusted=yes] file:/tmp/vergos-inc ./" > "$r/etc/apt/sources.list.d/vergos-inc.list"
             chroot "$r" apt-get update -qq
             chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq -f \
                 -o Dpkg::Options::=--force-confnew >/dev/null
-            rm -f "$r/etc/apt/sources.list.d/wildos-inc.list"
+            rm -f "$r/etc/apt/sources.list.d/vergos-inc.list"
         fi
     else
         log "No package changed"
@@ -153,7 +153,7 @@ inc_update_rootfs() {
     bash "$SRC/build/run-hooks.sh" "$r" "$hooks"
 
     rm -f "$r/usr/sbin/policy-rc.d"
-    rm -rf "$r/tmp/wildos-inc" "$hooks"
+    rm -rf "$r/tmp/vergos-inc" "$hooks"
     inc_umount "$r"
     trap - EXIT
     cp -a "$INC/pool" "$r/live-pool"

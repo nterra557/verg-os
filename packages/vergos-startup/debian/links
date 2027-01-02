@@ -1,0 +1,4 @@
+# Links rather than files in /etc/grub.d, as vergos-base does, so the
+# scripts are not configuration files and updates replace them.
+usr/lib/vergos/grub.d/14_vergos_startup etc/grub.d/14_vergos_startup
+usr/lib/vergos/grub.d/16_vergos_startup etc/grub.d/16_vergos_startup

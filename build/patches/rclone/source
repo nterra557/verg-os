@@ -1,3 +1,3 @@
-# Upstream release Wild OS ships: tag, address of the maker's own package,
+# Upstream release VERGOS ships: tag, address of the maker's own package,
 # SHA-256 of it, from the release's signed SHA256SUMS.
 v1.76.1 https://github.com/rclone/rclone/releases/download/v1.76.1/rclone-v1.76.1-linux-amd64.deb 4518e2fe43af85d241153f03e85e0fc16f52d89c07425fc500cfa23b8b59d108

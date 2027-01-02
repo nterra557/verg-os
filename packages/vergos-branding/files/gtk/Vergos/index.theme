@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=VERGOS
+Comment=VERGOS controls and window buttons for GTK apps
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Vergos
+IconTheme=Vergos
+CursorTheme=Breeze_Light

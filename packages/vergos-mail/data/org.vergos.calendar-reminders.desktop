@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Calendar reminders
+Comment=Shows reminders for your events
+Exec=vergos-calendar --reminders
+Icon=org.vergos.calendar
+Terminal=false
+NoDisplay=true
+X-KDE-autostart-phase=2
+X-GNOME-Autostart-Delay=5

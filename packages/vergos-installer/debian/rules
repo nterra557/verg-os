@@ -1,0 +1,13 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ --buildsystem=cmake --sourcedirectory=plugin
+
+# dh_fixperms would otherwise leave the helpers non-executable, because the
+# build normalises every source file to 0644.
+execute_after_dh_fixperms:
+	chmod 0755 debian/vergos-installer/usr/bin/install-vergos
+	chmod 0755 debian/vergos-installer/usr/libexec/vergos-installer/*
+	chmod 0755 debian/vergos-installer/usr/share/vergos-installer/modules/vergosrecovery/main.py
+	chmod 0755 debian/vergos-installer/usr/share/vergos-installer/modules/vergoslicence/main.py
+	chmod 0755 debian/vergos-installer/usr/share/vergos-installer/modules/vergossetup/main.py

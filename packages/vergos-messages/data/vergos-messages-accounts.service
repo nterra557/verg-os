@@ -1,0 +1,15 @@
+[Unit]
+Description=Messengers connected to VERGOS Messages
+PartOf=graphical-session.target
+After=graphical-session.target vergos-link.service
+
+[Service]
+Type=dbus
+BusName=org.vergos.Messages.Accounts
+ExecStart=/usr/libexec/vergos/vergos-messages-accounts
+Restart=on-failure
+RestartSec=3
+Slice=background.slice
+
+[Install]
+WantedBy=graphical-session.target

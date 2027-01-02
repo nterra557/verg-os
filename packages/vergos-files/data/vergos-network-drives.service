@@ -1,0 +1,11 @@
+[Unit]
+Description=Reconnect mapped network drives
+Documentation=file:/usr/libexec/vergos/network-drive
+# Started by NetworkManager each time a connection comes up (see
+# network-drives-dispatcher), so start-up never waits for a NAS.
+ConditionDirectoryNotEmpty=/var/lib/vergos/network-drives
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/vergos/network-drive reconnect
+TimeoutStartSec=3min

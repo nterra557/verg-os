@@ -1,0 +1,13 @@
+files/90-vergos-live.conf etc/sddm.conf.d/
+files/90-vergos-live etc/sudoers.d/
+files/dracut/90vergos-check usr/lib/dracut/modules.d/
+files/session/vergos-live.desktop usr/share/wayland-sessions/
+files/session/live-session usr/libexec/vergos-live/
+files/dev/vergos-dev-only.conf usr/lib/systemd/system/qemu-guest-agent.service.d/
+files/systemd/vergos-live.conf etc/systemd/system/sddm.service.d/
+files/session/live-language usr/libexec/vergos-live/
+files/languages usr/share/vergos-live/
+files/polkit/40-vergos-live-keyboard.rules usr/share/polkit-1/rules.d/
+files/systemd/vergos-live-language.service usr/lib/systemd/system/
+files/systemd/vergos-live-messages.service usr/lib/systemd/system/
+files/systemd/user-kwin/vergos-live-locale1.conf usr/lib/systemd/user/plasma-kwin_wayland.service.d/

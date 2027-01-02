@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "dev@vergos.example",
+                "Name": "VERGOS"
+            }
+        ],
+        "Description": "Moves a window that opens partly off the screen back onto it",
+        "EnabledByDefault": true,
+        "Id": "org.vergos.onscreen",
+        "License": "GPL-3.0-or-later",
+        "Name": "Windows open on the screen",
+        "Version": "0.1.0",
+        "Website": "https://vergos.example"
+    },
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}

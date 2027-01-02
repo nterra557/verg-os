@@ -1,0 +1,32 @@
+#!/usr/bin/make -f
+
+TDLIB := tdlib-1.8.70.tar.gz
+COMMIT := 23383aef218a3123f02b744bfa91bde21056a814
+SHA256 := 322517e8b7ab6b7035a998f52890d6f13c7a06909b879e30484cf806140929cc
+SMALL := -ffunction-sections -fdata-sections
+
+%:
+	dh $@ --buildsystem=cmake --builddirectory=build/engine
+
+# The tarball is GitHub's archive of the commit, checked before it is used.
+# Outside a clone TDLib would take the revision of whatever repository it
+# sits in, so it is told its own.
+override_dh_auto_configure:
+	echo "$(SHA256)  $(TDLIB)" | sha256sum -c -
+	rm -rf build && mkdir -p build/td
+	tar -xzf $(TDLIB) -C build/td --strip-components=1
+	grep -q 'get_git_head_revision(TD_GIT_REFSPEC TD_GIT_COMMIT_HASH)' build/td/CMakeLists.txt
+	sed -i 's/get_git_head_revision(TD_GIT_REFSPEC TD_GIT_COMMIT_HASH)/set(TD_GIT_COMMIT_HASH "$(COMMIT)")/' build/td/CMakeLists.txt
+	cmake -S build/td -B build/td-build -DCMAKE_BUILD_TYPE=MinSizeRel \
+		-DCMAKE_INSTALL_PREFIX=$(CURDIR)/build/tdlib -DCMAKE_INSTALL_LIBDIR=lib \
+		-DCMAKE_C_FLAGS="$(SMALL)" -DCMAKE_CXX_FLAGS="$(SMALL)" \
+		-DTD_INSTALL_SHARED_LIBRARIES=OFF -DTD_INSTALL_STATIC_LIBRARIES=ON -DTD_ENABLE_JNI=OFF -DBUILD_TESTING=OFF
+
+# Configured here, because it looks for the library just installed.
+override_dh_auto_build:
+	cmake --build build/td-build --target install -j$(or $(patsubst parallel=%,%,$(filter parallel=%,$(DEB_BUILD_OPTIONS))),4)
+	dh_auto_configure -- -Wno-dev -DCMAKE_BUILD_TYPE=Release -DTDLIB_PREFIX=$(CURDIR)/build/tdlib -DVERGOS_TELEGRAM_TESTS=ON
+	dh_auto_build
+
+override_dh_auto_clean:
+	rm -rf build

@@ -1,9 +1,9 @@
 Description: The processor's power shows without the right to read its counter
  Linux lets only root read the energy counter of Intel's processors, and of
- AMD's where their own sensor is missing, so the overlay said 0 W. Wild OS
+ AMD's where their own sensor is missing, so the overlay said 0 W. VERGOS
  has a small service that reads it and sends whole watts once a second to
- whoever asks (wildos-proton, wildos-cpu-power.socket).
-Author: Wild OS Developers <dev@wildos.io>
+ whoever asks (vergos-proton, vergos-cpu-power.socket).
+Author: VERGOS Developers <dev@vergos.example>
 ---
 --- a/src/cpu.cpp
 +++ b/src/cpu.cpp
@@ -26,7 +26,7 @@ Author: Wild OS Developers <dev@wildos.io>
 +    int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
 +    if (fd < 0)
 +        return -1;
-+    static const char name[] = "wildos-cpu-power";
++    static const char name[] = "vergos-cpu-power";
 +    sockaddr_un address {};
 +    address.sun_family = AF_UNIX;
 +    memcpy(address.sun_path + 1, name, sizeof(name) - 1);
@@ -101,7 +101,7 @@ Author: Wild OS Developers <dev@wildos.io>
     };
  
     FILE* energyCounterFile {nullptr};
-+   // Without the right to read the counter: Wild OS's service, which sends
++   // Without the right to read the counter: VERGOS's service, which sends
 +   // the watts once a second.
 +   int service {-1};
 +   float serviceWatts {0};

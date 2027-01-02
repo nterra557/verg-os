@@ -1,0 +1,9 @@
+files/apt/80vergos-restore-points etc/apt/apt.conf.d/
+files/kernel/zz-vergos-restore-points etc/kernel/postrm.d/
+files/polkit/org.vergos.recovery.policy files/polkit/org.vergos.rewind.policy usr/share/polkit-1/actions/
+files/systemd/*.service files/systemd/*.timer usr/lib/systemd/system/
+files/systemd/swap-file-creator.service.d files/systemd/docker.service.d files/systemd/containerd.service.d usr/lib/systemd/system/
+files/dracut/91vergos-restore usr/lib/dracut/modules.d/
+files/grub/15_vergos_recovery usr/lib/vergos/grub.d/
+files/generator/vergos-safe-mode usr/lib/systemd/user-generators/
+files/autostart/vergos-restore-preview.desktop etc/xdg/autostart/

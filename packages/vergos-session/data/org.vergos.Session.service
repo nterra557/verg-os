@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.vergos.Session
+Exec=/usr/bin/vergos-session
+SystemdService=vergos-session.service

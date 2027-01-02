@@ -1,0 +1,221 @@
+#!/bin/sh
+# Where the battery stops charging, for laptops that can hold it below full.
+# Runs as root through pkexec (org.vergos.settings.charge-limit).
+#
+#   60 | 70 | 80 | 90   stop there, and remember it
+#   off                 charge to full again
+#   restore             put the remembered limit back, from
+#                       vergos-charge-limit.service
+#
+# These are the kernel's own files, the ones KDE's power settings write
+# through powerdevil's chargethresholdhelper. Dell laptops whose charge
+# settings live only in the BIOS expose them through dell-wmi-sysman instead;
+# those are written as its Custom start and stop values. That helper forgets:
+# many laptops go back to full at a restart and some after sleep, so the
+# choice is kept here. A laptop may refuse a value (some only know 80), which
+# only shows by trying, so a refused value is undone and noted, and Settings
+# leaves it out from then on.
+#
+# Exit codes: 3 no battery here takes a limit, 4 the laptop refused it.
+
+set -eu
+
+SUPPLIES=/sys/class/power_supply
+FIRMWARE=/sys/class/firmware-attributes/dell-wmi-sysman/attributes
+DELL_CFG=$FIRMWARE/PrimaryBattChargeCfg/current_value
+DELL_START=$FIRMWARE/CustomChargeStart/current_value
+DELL_STOP=$FIRMWARE/CustomChargeStop/current_value
+SAVED=/var/lib/vergos/charge-limit
+REFUSED=/var/lib/vergos/charge-limit-refused
+
+batteries() {
+    for dir in "$SUPPLIES"/*; do
+        [ "$(cat "$dir/type" 2>/dev/null || true)" = Battery ] || continue
+        [ -e "$dir/charge_control_end_threshold" ] || continue
+        echo "$dir"
+    done
+}
+
+has_battery() {
+    for dir in "$SUPPLIES"/*; do
+        [ "$(cat "$dir/type" 2>/dev/null || true)" = Battery ] || continue
+        # A mouse's own battery is not the laptop's.
+        [ "$(cat "$dir/scope" 2>/dev/null || true)" != Device ] || continue
+        return 0
+    done
+    return 1
+}
+
+dell_supported() {
+    [ -r "$FIRMWARE/PrimaryBattChargeCfg/possible_values" ] || return 1
+    grep -q Custom "$FIRMWARE/PrimaryBattChargeCfg/possible_values" || return 1
+    [ -e "$DELL_CFG" ] && [ -e "$DELL_START" ] && [ -e "$DELL_STOP" ]
+}
+
+put() {
+    (echo "$2" > "$1") 2>/dev/null
+}
+
+number() {
+    value=$(cat "$1" 2>/dev/null || true)
+    case "$value" in
+    '' | *[!0-9]*) echo "$2" ;;
+    *) echo "$value" ;;
+    esac
+}
+
+# Charging starts again five below the limit where that can be set, so a
+# laptop left plugged in is not topped up all day. The kernel wants the start
+# below the end at every moment, hence the order.
+limit() {
+    end=$1/charge_control_end_threshold
+    start=$1/charge_control_start_threshold
+    was=$(number "$start" 0)
+    from=0
+    [ "$2" -ge 100 ] || from=$(($2 - 5))
+    if [ -e "$start" ] && [ "$was" -ge "$2" ]; then
+        put "$start" "$from" || true
+    fi
+    if ! put "$end" "$2"; then
+        [ ! -e "$start" ] || put "$start" "$was" || true
+        return 1
+    fi
+    [ ! -e "$start" ] || put "$start" "$from" || true
+    # Dell laptops only follow the two values in their Custom way of charging.
+    if [ -e "$1/charge_types" ]; then
+        type=Custom
+        [ "$2" -lt 100 ] || type=Standard
+        ! grep -q "$type" "$1/charge_types" || put "$1/charge_types" "$type" || true
+    fi
+    [ "$(number "$end" 0)" -eq "$2" ]
+}
+
+# The firmware wants the start below the stop at every moment, so write them
+# in whichever order keeps that true while moving from the old pair.
+dell_pair() {
+    start=$1
+    stop=$2
+    if [ "$start" -ge "$(number "$DELL_STOP" 0)" ]; then
+        put "$DELL_STOP" "$stop" && put "$DELL_START" "$start"
+    else
+        put "$DELL_START" "$start" && put "$DELL_STOP" "$stop"
+    fi
+}
+
+# Dell's BIOS has a Custom way of charging with a start and a stop, and a
+# Standard way that charges to full. It wants a gap wider than five points:
+# on the XPS 13 9310 a 75-80 range is ignored and it charges to full, while
+# 70-80 works. The current values are root-only, so remember what was there
+# to put it back if the BIOS refuses a value.
+dell_limit() {
+    want=$1
+    from=$((want - 10))
+    was_mode=$(cat "$DELL_CFG" 2>/dev/null || true)
+    was_start=$(number "$DELL_START" 0)
+    was_stop=$(number "$DELL_STOP" 0)
+    if ! dell_pair "$from" "$want"; then
+        dell_pair "$was_start" "$was_stop" || true
+        return 1
+    fi
+    if ! put "$DELL_CFG" Custom; then
+        dell_pair "$was_start" "$was_stop" || true
+        [ -z "$was_mode" ] || put "$DELL_CFG" "$was_mode" || true
+        return 1
+    fi
+    if [ "$(cat "$DELL_CFG" 2>/dev/null || true)" != Custom ] ||
+        [ "$(number "$DELL_START" 0)" -ne "$from" ] ||
+        [ "$(number "$DELL_STOP" 0)" -ne "$want" ]; then
+        dell_pair "$was_start" "$was_stop" || true
+        [ -z "$was_mode" ] || put "$DELL_CFG" "$was_mode" || true
+        return 1
+    fi
+}
+
+dell_off() {
+    was_mode=$(cat "$DELL_CFG" 2>/dev/null || true)
+    type=Standard
+    grep -q Standard "$FIRMWARE/PrimaryBattChargeCfg/possible_values" || type=Adaptive
+    if ! put "$DELL_CFG" "$type"; then
+        return 1
+    fi
+    if [ "$(cat "$DELL_CFG" 2>/dev/null || true)" != "$type" ]; then
+        [ -z "$was_mode" ] || put "$DELL_CFG" "$was_mode" || true
+        return 1
+    fi
+}
+
+list=$(batteries)
+
+case "${1:-}" in
+60 | 70 | 80 | 90 | off)
+    if [ -z "$list" ]; then
+        if ! dell_supported || ! has_battery; then
+            exit 3
+        fi
+    fi
+    want=$1
+    [ "$want" != off ] || want=100
+    if [ -n "$list" ]; then
+        before=$(for dir in $list; do number "$dir/charge_control_end_threshold" 100; done)
+        for dir in $list; do
+            limit "$dir" "$want" && continue
+            set -- $before
+            for undo in $list; do
+                [ "$1" -gt 0 ] || { shift; set -- 100 "$@"; }
+                limit "$undo" "$1" || true
+                shift
+            done
+            if [ "$want" -lt 100 ] && ! grep -qx "$want" "$REFUSED" 2>/dev/null; then
+                mkdir -p "${REFUSED%/*}"
+                echo "$want" >> "$REFUSED"
+                chmod 0644 "$REFUSED"
+            fi
+            exit 4
+        done
+    elif [ "$want" -ge 100 ]; then
+        dell_off || exit 4
+    else
+        if ! dell_limit "$want"; then
+            if ! grep -qx "$want" "$REFUSED" 2>/dev/null; then
+                mkdir -p "${REFUSED%/*}"
+                echo "$want" >> "$REFUSED"
+                chmod 0644 "$REFUSED"
+            fi
+            exit 4
+        fi
+    fi
+    if [ "$want" -ge 100 ]; then
+        rm -f "$SAVED"
+    else
+        mkdir -p "${SAVED%/*}"
+        echo "$want" > "$SAVED"
+        chmod 0644 "$SAVED"
+    fi
+    ;;
+restore)
+    want=$(number "$SAVED" 0)
+    [ "$want" -ge 1 ] && [ "$want" -lt 100 ] || exit 0
+    # The laptop's own driver can load a little after start-up.
+    tries=0
+    while [ -z "$list" ] && ! dell_supported && [ "$tries" -lt 15 ]; do
+        sleep 2
+        tries=$((tries + 1))
+        list=$(batteries)
+    done
+    if [ -n "$list" ]; then
+        for dir in $list; do
+            [ "$(number "$dir/charge_control_end_threshold" 100)" -eq "$want" ] || limit "$dir" "$want" || true
+        done
+    elif dell_supported && has_battery; then
+        if [ "$(cat "$DELL_CFG" 2>/dev/null || true)" != Custom ] ||
+            [ "$(number "$DELL_START" 0)" -ne "$((want - 10))" ] ||
+            [ "$(number "$DELL_STOP" 0)" -ne "$want" ]; then
+            dell_limit "$want" || true
+        fi
+    fi
+    ;;
+*)
+    echo "usage: $0 60|70|80|90|off|restore" >&2
+    exit 2
+    ;;
+esac

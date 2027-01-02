@@ -1,0 +1,113 @@
+Description: Scrolling a document costs far less work
+ Every step of scrolling moved the window's picture, and the picture kept of
+ what lies behind the selection, by copying the whole of each into a new one
+ and back again. The pixels are now moved where they are. Qt was also told
+ the window's colours are not multiplied by their alpha when they are, so it
+ converted all of them on the way to the screen.
+Author: VERGOS Developers <dev@vergos.example>
+Forwarded: not-needed
+
+--- a/vcl/headless/CairoCommon.cxx
++++ b/vcl/headless/CairoCommon.cxx
+@@ -1546,9 +1546,73 @@
+     copyWithOperator(rTR, source, CAIRO_OPERATOR_SOURCE, bAntiAlias);
+ }
+ 
++// Scrolling moves a picture within itself. Cairo cannot do that, so it takes a
++// copy of the whole area and a second one back, for the window and again for
++// what lies behind the selection. The pixels can simply be moved.
++bool CairoCommon::moveWithin(const SalTwoRect& rTR, bool bAntiAlias)
++{
++    if (rTR.mnSrcWidth != rTR.mnDestWidth || rTR.mnSrcHeight != rTR.mnDestHeight || m_fScale != 1.0
++        || cairo_surface_get_type(m_pSurface) != CAIRO_SURFACE_TYPE_IMAGE)
++        return false;
++
++    const cairo_format_t eFormat = cairo_image_surface_get_format(m_pSurface);
++    if (eFormat != CAIRO_FORMAT_ARGB32 && eFormat != CAIRO_FORMAT_RGB24)
++        return false;
++
++    const tools::Rectangle aSurface(Point(), Size(cairo_image_surface_get_width(m_pSurface),
++                                                  cairo_image_surface_get_height(m_pSurface)));
++    const tools::Rectangle aSource(Point(rTR.mnSrcX, rTR.mnSrcY),
++                                   Size(rTR.mnSrcWidth, rTR.mnSrcHeight));
++    if (aSource.IsEmpty() || !aSurface.Contains(aSource))
++        return false;
++
++    tools::Rectangle aDest(Point(rTR.mnDestX, rTR.mnDestY), aSource.GetSize());
++    aDest.Intersection(aSurface);
++    // No rectangles means nothing is clipped, as in clipRegion().
++    RectangleVector aClip;
++    if (!m_aClipRegion.IsEmpty())
++        m_aClipRegion.GetRegionRectangles(aClip);
++    if (aClip.size() > 1 || (aClip.size() == 1 && aClip[0].IsEmpty()))
++        return false;
++    if (aClip.size() == 1)
++        aDest.Intersection(aClip[0]);
++    if (aDest.IsEmpty())
++        return true;
++
++    cairo_surface_flush(m_pSurface);
++    unsigned char* pData = cairo_image_surface_get_data(m_pSurface);
++    if (!pData)
++        return false;
++
++    const sal_Int64 nStride = cairo_image_surface_get_stride(m_pSurface);
++    const sal_Int64 nRows = aDest.GetHeight();
++    const size_t nBytes = aDest.GetWidth() * 4;
++    unsigned char* pDest = pData + aDest.Top() * nStride + aDest.Left() * 4;
++    const unsigned char* pSource = pData + (aDest.Top() - rTR.mnDestY + rTR.mnSrcY) * nStride
++                                   + (aDest.Left() - rTR.mnDestX + rTR.mnSrcX) * 4;
++    // Start at the end the pixels move towards, so none is written over
++    // before it has been moved.
++    const bool bDown = pDest > pSource;
++    for (sal_Int64 i = 0; i < nRows; ++i)
++    {
++        const sal_Int64 nOffset = (bDown ? nRows - 1 - i : i) * nStride;
++        memmove(pDest + nOffset, pSource + nOffset, nBytes);
++    }
++    cairo_surface_mark_dirty_rectangle(m_pSurface, aDest.Left(), aDest.Top(), aDest.GetWidth(),
++                                       aDest.GetHeight());
++
++    releaseCairoContext(getCairoContext(false, bAntiAlias), false,
++                        basegfx::B2DRange(aDest.Left(), aDest.Top(), aDest.Left() + aDest.GetWidth(),
++                                          aDest.Top() + aDest.GetHeight()));
++    return true;
++}
++
+ void CairoCommon::copyBitsCairo(const SalTwoRect& rTR, cairo_surface_t* pSourceSurface,
+                                 bool bAntiAlias)
+ {
++    if (pSourceSurface == getSurface() && moveWithin(rTR, bAntiAlias))
++        return;
++
+     SalTwoRect aTR(rTR);
+ 
+     cairo_surface_t* pCopy = nullptr;
+--- a/vcl/inc/headless/CairoCommon.hxx
++++ b/vcl/inc/headless/CairoCommon.hxx
+@@ -207,6 +207,11 @@
+ 
+     void copyBitsCairo(const SalTwoRect& rTR, cairo_surface_t* pSourceSurface, bool bAntiAlias);
+ 
++private:
++    bool moveWithin(const SalTwoRect& rTR, bool bAntiAlias);
++
++public:
++
+     void invert(const basegfx::B2DPolygon& rPoly, SalInvert nFlags, bool bAntiAlias);
+ 
+     void invert(tools::Long nX, tools::Long nY, tools::Long nWidth, tools::Long nHeight,
+--- a/vcl/qt5/QtSvpSalFrame.cxx
++++ b/vcl/qt5/QtSvpSalFrame.cxx
+@@ -48,8 +48,10 @@
+     cairo_surface_t* pSurface = m_pSurface.get();
+     cairo_surface_flush(pSurface);
+ 
++    // Cairo keeps its colours multiplied by their alpha. Told otherwise, Qt
++    // converts every pixel of the window on the way to the screen.
+     return QImage(cairo_image_surface_get_data(pSurface), cairo_image_surface_get_width(pSurface),
+-                  cairo_image_surface_get_height(pSurface), Qt_DefaultFormat32);
++                  cairo_image_surface_get_height(pSurface), QImage::Format_ARGB32_Premultiplied);
+ }
+ 
+ SalGraphics* QtSvpSalFrame::DoAcquireGraphics(const QSize& rSize)

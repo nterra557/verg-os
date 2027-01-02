@@ -1,0 +1,31 @@
+Source: vergos-android
+Section: misc
+Priority: optional
+Maintainer: VERGOS Developers <dev@vergos.example>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: vergos-android
+Architecture: all
+Depends:
+ ${misc:Depends},
+ python3,
+ python3-gi,
+ gir1.2-gtk-3.0,
+ pkexec,
+ polkitd,
+ kdialog,
+ libnotify-bin,
+ waydroid,
+ nftables,
+ pciutils,
+ util-linux,
+ systemd,
+ vergos-base,
+Description: Optional Android apps (APK) support through Waydroid
+ Runs Android apps in a Waydroid container. Off until turned on in
+ Settings > Apps > Android apps or from Quick settings. The first time it
+ is turned on it downloads a LineageOS-based image without Google apps.
+ .
+ Double-clicking an .apk installs it. Google Play is not included.

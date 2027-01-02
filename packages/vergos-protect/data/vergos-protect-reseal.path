@@ -1,0 +1,13 @@
+[Unit]
+Description=Watch the start-up files for a TPM key that needs no PIN (Protect this PC)
+
+[Path]
+PathChanged=/boot
+PathChanged=/boot/grub
+PathChanged=/boot/grub/grubenv
+PathChanged=/boot/efi/EFI/vergos
+PathChanged=/boot/efi/EFI/boot
+Unit=vergos-protect-reseal.service
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,25 @@
+Source: vergos-wine
+Section: misc
+Priority: optional
+Maintainer: VERGOS Developers <dev@vergos.example>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: vergos-wine
+Architecture: all
+Depends:
+ ${misc:Depends},
+ python3,
+ wine,
+ wine64,
+ wine32,
+Recommends:
+ fonts-wine,
+ winbind,
+ kdialog,
+Description: VERGOS launcher for Windows programs
+ Opens .exe and .msi files with Wine. This is the default handler for
+ those file types. VERGOS Windows mode stays available as an alternative
+ when it is set up. wine32 is required so 32-bit Windows programs and
+ Wine's own setup can start.

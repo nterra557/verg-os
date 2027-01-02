@@ -1,0 +1,12 @@
+[Unit]
+Description=KDE's permission prompt, while the VERGOS one cannot run
+PartOf=graphical-session.target
+Conflicts=vergos-dialogs.service
+StartLimitIntervalSec=0
+
+[Service]
+# The folder is named after the processor.
+ExecStart=/bin/sh -c 'exec /usr/lib/*/libexec/polkit-kde-authentication-agent-1'
+Slice=background.slice
+TimeoutStopSec=5sec
+Restart=on-failure

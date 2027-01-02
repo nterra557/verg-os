@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Description": "Evens out how far a two-finger scroll moves in different apps",
+        "EnabledByDefault": true,
+        "License": "GPL",
+        "Name": "VERGOS touchpad scrolling"
+    }
+}

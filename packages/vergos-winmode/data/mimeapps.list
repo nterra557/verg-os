@@ -1,0 +1,23 @@
+# The file types Windows apps open by default when "Open Windows files in
+# Windows apps" is on (brief 5.7). vergos-winmode copies the lines for apps
+# that are installed into the person's own mimeapps.list.
+[Default Applications]
+application/vnd.openxmlformats-officedocument.wordprocessingml.document=vergos-winmode-word.desktop
+application/msword=vergos-winmode-word.desktop
+application/vnd.ms-word.document.macroEnabled.12=vergos-winmode-word.desktop
+application/vnd.openxmlformats-officedocument.wordprocessingml.template=vergos-winmode-word.desktop
+application/vnd.openxmlformats-officedocument.spreadsheetml.sheet=vergos-winmode-excel.desktop
+application/vnd.ms-excel=vergos-winmode-excel.desktop
+application/vnd.ms-excel.sheet.macroEnabled.12=vergos-winmode-excel.desktop
+application/vnd.openxmlformats-officedocument.spreadsheetml.template=vergos-winmode-excel.desktop
+application/vnd.openxmlformats-officedocument.presentationml.presentation=vergos-winmode-powerpoint.desktop
+application/vnd.ms-powerpoint=vergos-winmode-powerpoint.desktop
+application/vnd.openxmlformats-officedocument.presentationml.slideshow=vergos-winmode-powerpoint.desktop
+application/vnd.ms-powerpoint.presentation.macroEnabled.12=vergos-winmode-powerpoint.desktop
+application/vnd.ms-outlook=vergos-winmode-outlook.desktop
+application/onenote=vergos-winmode-onenote.desktop
+application/vnd.ms-access=vergos-winmode-access.desktop
+application/x-msaccess=vergos-winmode-access.desktop
+application/x-mspublisher=vergos-winmode-publisher.desktop
+application/vnd.visio=vergos-winmode-visio.desktop
+application/vnd.ms-visio.drawing=vergos-winmode-visio.desktop

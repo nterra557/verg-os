@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.vergos.Messages.Accounts
+Exec=/usr/libexec/vergos/vergos-messages-accounts
+SystemdService=vergos-messages-accounts.service

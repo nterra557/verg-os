@@ -1,0 +1,34 @@
+Source: vergos-live
+Section: misc
+Priority: optional
+Maintainer: VERGOS Developers <dev@vergos.example>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: vergos-live
+Architecture: all
+Depends:
+ ${misc:Depends},
+ vergos-desktop,
+ vergos-installer,
+ dracut-live,
+ isomd5sum,
+ x11-xserver-utils,
+ x11-xkb-utils,
+ xauth,
+ xserver-xorg-core,
+ xserver-xorg-video-fbdev,
+ passwd,
+ sudo,
+ kwin-wayland,
+ qemu-guest-agent,
+Description: VERGOS live session
+ Configuration that only belongs on the live ISO: a passwordless live user
+ that logs straight into the desktop, and the installer launcher. The
+ installer removes this package from the installed system, which also removes
+ the live user.
+ .
+ With vergos.dev=1 on the boot command line, which only the developer
+ tools pass, it also starts the QEMU guest agent so they can install
+ rebuilt packages into a test machine.

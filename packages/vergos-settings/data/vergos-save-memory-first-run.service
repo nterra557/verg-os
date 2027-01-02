@@ -1,0 +1,8 @@
+[Unit]
+Description=Choose or offer Save memory once for this account
+ConditionPathExists=!%S/vergos/save-memory-asked
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/vergos/vergos-save-memory-first-run

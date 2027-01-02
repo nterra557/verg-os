@@ -1,4 +1,0 @@
-[D-BUS Service]
-Name=org.wildos.Messages.Accounts
-Exec=/usr/libexec/wildos/wildos-messages-accounts
-SystemdService=wildos-messages-accounts.service

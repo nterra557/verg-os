@@ -1,0 +1,3 @@
+# Terminal starts with the VERGOS profile from /usr/share/vergos/konsole.
+[Desktop Entry]
+DefaultProfile=Vergos.profile

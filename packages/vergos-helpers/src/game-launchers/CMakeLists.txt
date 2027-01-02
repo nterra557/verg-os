@@ -1,0 +1,5 @@
+qt_add_executable(vergos-game-launchers main.cpp)
+target_link_libraries(vergos-game-launchers PRIVATE Qt6::Core Qt6::DBus)
+target_compile_options(vergos-game-launchers PRIVATE -Wall -Wextra)
+target_compile_definitions(vergos-game-launchers PRIVATE QT_NO_CAST_FROM_ASCII)
+install(TARGETS vergos-game-launchers RUNTIME DESTINATION ${CMAKE_INSTALL_LIBEXECDIR}/vergos)

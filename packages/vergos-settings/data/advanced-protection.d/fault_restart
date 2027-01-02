@@ -1,0 +1,27 @@
+#!/bin/sh
+# Advanced protection's "Restart at the first fault in the system": the
+# limits Kicksecure sets, which 996-vergos-faults.conf (vergos-base) undoes.
+# panic-on-oops.service loads both again late in the start.
+set -eu
+
+ours=/usr/lib/sysctl.d/996-vergos-faults.conf
+strict=/etc/sysctl.d/997-vergos-fault-restart.conf
+
+case "${1:-}" in
+    on)
+        mkdir -p /etc/sysctl.d
+        cat > "$strict" <<'CONF'
+# Written by VERGOS Settings: restart at the first fault in the kernel.
+kernel.panic = -1
+kernel.oops_limit = 1
+CONF
+        sysctl -q --load="$strict"
+        ;;
+    off)
+        rm -f "$strict"
+        [ ! -f "$ours" ] || sysctl -q --load="$ours"
+        ;;
+    *)
+        exit 2
+        ;;
+esac

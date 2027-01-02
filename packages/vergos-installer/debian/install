@@ -1,0 +1,4 @@
+files/calamares/* etc/calamares/
+files/install-vergos usr/bin/
+files/libexec/* usr/libexec/vergos-installer/
+files/modules/* usr/share/vergos-installer/modules/

@@ -5,9 +5,9 @@ Description: Asking for a restart twice still restarts
  request carried on regardless, so clicking Restart more than once signed
  out to the sign-in screen and the PC never restarted. A request made while
  one is under way now only changes what happens at the end.
-Author: Wild OS Developers <dev@wildos.io>
+Author: VERGOS Developers <dev@vergos.example>
 Forwarded: no
-Bug: https://github.com/wildorigins/wildos/issues/620
+Bug: https://github.com/vergos/vergos/issues/620
 
 --- a/startkde/plasma-shutdown/shutdown.cpp
 +++ b/startkde/plasma-shutdown/shutdown.cpp

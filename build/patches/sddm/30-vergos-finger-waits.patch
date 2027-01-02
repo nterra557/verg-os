@@ -1,0 +1,500 @@
+Description: A typed password takes over from an attempt waiting for a finger
+ An empty password sends the sign-in to the fingerprint reader (VERGOS's
+ vergos-fingerprint PAM profile), and SDDM refused anything else until the
+ reader gave up. The daemon now ends an attempt that waits for a finger when
+ a password or another account comes from the greeter, and tells the greeter
+ so with the FingerWaits capability, so the sign-in screen can listen for a
+ finger from the moment it appears. The reader is let go while another
+ terminal is on show, so that session's lock screen can use it. An attempt
+ no finger came to is not written to btmp as a failed sign-in.
+Forwarded: no
+--- a/src/auth/Auth.cpp
++++ b/src/auth/Auth.cpp
+@@ -384,6 +384,11 @@
+         d->child->start(QStringLiteral("%1/sddm-helper").arg(QStringLiteral(LIBEXEC_INSTALL_DIR)), args);
+     }
+ 
++    void Auth::interrupt() {
++        // PAM modules keep SIGTERM waiting, and there is nothing to save.
++        d->child->kill();
++    }
++
+     void Auth::stop() {
+         if (d->child->state() == QProcess::NotRunning) {
+             return;
+--- a/src/auth/Auth.h
++++ b/src/auth/Auth.h
+@@ -173,6 +173,11 @@
+          */
+         void stop();
+ 
++        /**
++         * Ends an attempt that has not signed anyone in yet, without waiting.
++         */
++        void interrupt();
++
+     Q_SIGNALS:
+         void autologinChanged();
+         void greeterChanged();
+--- a/src/common/Messages.h
++++ b/src/common/Messages.h
+@@ -47,7 +47,9 @@
+         Reboot = 0x0002,
+         Suspend = 0x0004,
+         Hibernate = 0x0008,
+-        HybridSleep = 0x0010
++        HybridSleep = 0x0010,
++        // A typed password takes over from an attempt still waiting for a finger.
++        FingerWaits = 0x0100
+     };
+ 
+     Q_DECLARE_FLAGS(Capabilities, Capability)
+--- a/src/daemon/Display.cpp
++++ b/src/daemon/Display.cpp
+@@ -33,6 +33,7 @@
+ 
+ #include <QDebug>
+ #include <QFile>
++#include <QSocketNotifier>
+ #include <QTimer>
+ #include <QLocalSocket>
+ 
+@@ -328,6 +329,8 @@
+ 
+         // reset flag
+         m_started = false;
++        m_waiting = Waiting();
++        m_interrupted = false;
+ 
+         // emit signal
+         emit stopped();
+@@ -336,19 +339,112 @@
+     void Display::login(QLocalSocket *socket,
+                         const QString &user, const QString &password,
+                         const Session &session) {
+-        m_socket = socket;
+-
+         //the SDDM user has special privileges that skip password checking so that we can load the greeter
+         //block ever trying to log in as the SDDM user
+         if (user == QLatin1String("sddm")) {
+-            emit loginFailed(m_socket);
++            emit loginFailed(socket);
+             return;
+         }
+ 
++        // An empty password waits for a finger. The greeter asks for that by
++        // itself, so what is typed meanwhile takes its place, and it only
++        // holds the reader while this screen is the one on show: another
++        // session's lock screen needs the reader too.
++        const bool finger = password.isEmpty();
++        if (m_auth->isActive() && !m_auth->autologin()) {
++            const bool waitsForFinger = m_passPhrase.isEmpty() && !m_attemptOver && !m_interrupted;
++            if (waitsForFinger && !m_fingerRefused && finger && user == m_auth->user()
++                && session.fileName() == m_attemptSession.fileName())
++                return;
++            // Anything else has its turn when the helper is gone. After a
++            // finger that didn't match, PAM holds the helper for a few
++            // seconds; the next touch needn't wait for that.
++            m_waiting = { true, socket, user, password, session };
++            if (waitsForFinger)
++                interruptAttempt();
++            return;
++        }
++        if (finger && !onShow()) {
++            m_waiting = { true, socket, user, password, session };
++            return;
++        }
++        m_waiting = Waiting();
++
+         // authenticate
++        m_socket = socket;
+         startAuth(user, password, session);
+     }
+ 
++    bool Display::onShow() const {
++        if (m_terminalId <= 0)
++            return true;
++        QFile active(QStringLiteral("/sys/class/tty/tty0/active"));
++        if (!active.open(QIODevice::ReadOnly))
++            return true;
++        return active.readAll().trimmed() == "tty" + QByteArray::number(m_terminalId);
++    }
++
++    void Display::watchTerminal() {
++        if (m_terminalNotifier || m_terminalId <= 0)
++            return;
++        m_activeTerminal.setFileName(QStringLiteral("/sys/class/tty/tty0/active"));
++        if (!m_activeTerminal.open(QIODevice::ReadOnly | QIODevice::Unbuffered))
++            return;
++        m_activeTerminal.readAll();
++        // sysfs announces a change as an exceptional condition.
++        m_terminalNotifier = new QSocketNotifier(m_activeTerminal.handle(), QSocketNotifier::Exception, this);
++        connect(m_terminalNotifier, &QSocketNotifier::activated, this, &Display::slotTerminalChanged);
++    }
++
++    void Display::slotTerminalChanged() {
++        m_activeTerminal.seek(0);
++        m_activeTerminal.readAll();
++
++        if (!m_started)
++            return;
++        if (onShow()) {
++            if (m_waiting.set && !m_auth->isActive())
++                startWaiting();
++        } else if (m_auth->isActive() && !m_auth->autologin() && !m_interrupted
++                   && !m_attemptOver && m_passPhrase.isEmpty() && m_socket) {
++            m_waiting = { true, m_socket, m_auth->user(), QString(), m_attemptSession };
++            interruptAttempt();
++        }
++    }
++
++    // The helper holds no session yet, and fprintd lets go of the reader
++    // when it goes. Nothing it still says is about the attempt that follows.
++    void Display::interruptAttempt() {
++        qDebug() << "Interrupting an attempt that waits for a finger";
++        m_interrupted = true;
++        m_socket = nullptr;
++        m_auth->interrupt();
++    }
++
++    void Display::refreshAttempt() {
++        if (!m_reuseSessionId.isEmpty()) {
++            OrgFreedesktopLogin1ManagerInterface manager(Logind::serviceName(), Logind::managerPath(), QDBusConnection::systemBus());
++            auto reply = manager.GetSession(m_reuseSessionId);
++            reply.waitForFinished();
++            // Gone: the greeter comes up again instead of nothing at all.
++            if (reply.isError())
++                m_reuseSessionId = QString();
++        } else if (m_sessionTerminalId > 0 && m_sessionTerminalId != m_terminalId && seat()->canTTY()) {
++            m_sessionTerminalId = VirtualTerminal::setUpNewVt();
++            if (m_sessionTerminalId > 0)
++                m_auth->insertEnvironment(QStringLiteral("XDG_VTNR"), QString::number(m_sessionTerminalId));
++        }
++    }
++
++    void Display::startWaiting() {
++        if (!m_waiting.set || !m_started)
++            return;
++        const Waiting next = m_waiting;
++        m_waiting = Waiting();
++        if (next.socket)
++            login(next.socket, next.user, next.password, next.session);
++    }
++
+     QString Display::findGreeterTheme() const {
+         QString themeName = mainConfig.Theme.Current.get();
+ 
+@@ -398,6 +494,10 @@
+         }
+ 
+         m_passPhrase = password;
++        m_attemptSession = session;
++        m_attemptOver = false;
++        m_fingerRefused = false;
++        watchTerminal();
+ 
+         // sanity check
+         if (!session.isValid()) {
+@@ -486,6 +586,15 @@
+     }
+ 
+     void Display::slotAuthenticationFinished(const QString &user, bool success) {
++        if (m_interrupted)
++            return;
++        m_attemptOver = true;
++
++        // A finger can take its time. What was free or running when the
++        // attempt began is looked at again.
++        if (success && m_passPhrase.isEmpty() && !m_auth->autologin())
++            refreshAttempt();
++
+         if (m_auth->autologin() && !success) {
+             handleAutologinFailure();
+             return;
+@@ -526,7 +635,7 @@
+     void Display::slotAuthInfo(const QString &message, Auth::Info info) {
+         qWarning() << "Authentication information:" << info << message;
+ 
+-        if (!m_socket)
++        if (!m_socket || m_interrupted)
+             return;
+ 
+         m_socketServer->informationMessage(m_socket, message);
+@@ -535,15 +644,28 @@
+     void Display::slotAuthError(const QString &message, Auth::Error error) {
+         qWarning() << "Authentication error:" << error << message;
+ 
+-        if (!m_socket)
++        if (!m_socket || m_interrupted)
+             return;
+ 
+         m_socketServer->informationMessage(m_socket, message);
+-        if (error == Auth::ERROR_AUTHENTICATION)
++        if (error == Auth::ERROR_AUTHENTICATION) {
++            m_fingerRefused = m_passPhrase.isEmpty();
+             emit loginFailed(m_socket);
++        }
+     }
+ 
+     void Display::slotHelperFinished(Auth::HelperExitStatus status) {
++        if (m_interrupted) {
++            // After whatever the helper had already sent has been read.
++            QTimer::singleShot(0, this, [this] {
++                m_interrupted = false;
++                startWaiting();
++            });
++            return;
++        }
++        if (status == Auth::HELPER_AUTH_ERROR && m_waiting.set)
++            QTimer::singleShot(0, this, &Display::startWaiting);
++
+         // Don't restart greeter and display server unless sddm-helper exited
+         // with an internal error or the user session finished successfully,
+         // we want to avoid greeter from restarting when an authentication
+--- a/src/daemon/Display.h
++++ b/src/daemon/Display.h
+@@ -22,6 +22,7 @@
+ #ifndef SDDM_DISPLAY_H
+ #define SDDM_DISPLAY_H
+ 
++#include <QFile>
+ #include <QObject>
+ #include <QPointer>
+ #include <QDir>
+@@ -30,6 +31,7 @@
+ #include "Session.h"
+ 
+ class QLocalSocket;
++class QSocketNotifier;
+ 
+ namespace SDDM {
+     class Authenticator;
+@@ -91,6 +93,22 @@
+         void startSocketServerAndGreeter();
+         bool handleAutologinFailure();
+ 
++        // One attempt that has to wait for the running one to end, or for
++        // this screen to be the one on show.
++        struct Waiting {
++            bool set { false };
++            QPointer<QLocalSocket> socket;
++            QString user;
++            QString password;
++            Session session;
++        };
++
++        bool onShow() const;
++        void interruptAttempt();
++        void startWaiting();
++        void refreshAttempt();
++        void watchTerminal();
++
+         DisplayServerType m_displayServerType = X11DisplayServerType;
+ 
+         bool m_started { false };
+@@ -98,6 +116,14 @@
+         int m_terminalId = -1;
+         int m_sessionTerminalId = 0;
+ 
++        Waiting m_waiting;
++        Session m_attemptSession;
++        bool m_interrupted { false };
++        bool m_attemptOver { false };
++        bool m_fingerRefused { false };
++        QFile m_activeTerminal;
++        QSocketNotifier *m_terminalNotifier { nullptr };
++
+         QString m_passPhrase;
+         QString m_sessionName;
+         QString m_reuseSessionId;
+@@ -118,6 +144,7 @@
+         void slotHelperFinished(Auth::HelperExitStatus status);
+         void slotAuthInfo(const QString &message, Auth::Info info);
+         void slotAuthError(const QString &message, Auth::Error error);
++        void slotTerminalChanged();
+     };
+ }
+ 
+--- a/src/daemon/SocketServer.cpp
++++ b/src/daemon/SocketServer.cpp
+@@ -122,7 +122,7 @@
+                     qDebug() << "Message received from greeter: Connect";
+ 
+                     // send capabilities
+-                    SocketWriter(socket) << quint32(DaemonMessages::Capabilities) << quint32(daemonApp->powerManager()->capabilities());
++                    SocketWriter(socket) << quint32(DaemonMessages::Capabilities) << quint32(daemonApp->powerManager()->capabilities() | Capability::FingerWaits);
+ 
+                     // send host name
+                     SocketWriter(socket) << quint32(DaemonMessages::HostName) << daemonApp->hostName();
+--- a/src/greeter/GreeterProxy.cpp
++++ b/src/greeter/GreeterProxy.cpp
+@@ -38,6 +38,7 @@
+         bool canSuspend { false };
+         bool canHibernate { false };
+         bool canHybridSleep { false };
++        bool fingerWaits { false };
+     };
+ 
+     GreeterProxy::GreeterProxy(const QString &socket, QObject *parent) : QObject(parent), d(new GreeterProxyPrivate()) {
+@@ -84,6 +85,10 @@
+         return d->canHybridSleep;
+     }
+ 
++    bool GreeterProxy::fingerWaits() const {
++        return d->fingerWaits;
++    }
++
+     bool GreeterProxy::isConnected() const {
+         return d->socket->state() == QLocalSocket::ConnectedState;
+     }
+@@ -170,6 +175,7 @@
+                     d->canSuspend = capabilities & Capability::Suspend;
+                     d->canHibernate = capabilities & Capability::Hibernate;
+                     d->canHybridSleep = capabilities & Capability::HybridSleep;
++                    d->fingerWaits = capabilities & Capability::FingerWaits;
+ 
+                     // emit signals
+                     emit canPowerOffChanged(d->canPowerOff);
+@@ -177,6 +183,7 @@
+                     emit canSuspendChanged(d->canSuspend);
+                     emit canHibernateChanged(d->canHibernate);
+                     emit canHybridSleepChanged(d->canHybridSleep);
++                    emit fingerWaitsChanged(d->fingerWaits);
+                 }
+                 break;
+                 case DaemonMessages::HostName: {
+--- a/src/greeter/GreeterProxy.h
++++ b/src/greeter/GreeterProxy.h
+@@ -38,6 +38,7 @@
+         Q_PROPERTY(bool     canSuspend      READ canSuspend     NOTIFY canSuspendChanged)
+         Q_PROPERTY(bool     canHibernate    READ canHibernate   NOTIFY canHibernateChanged)
+         Q_PROPERTY(bool     canHybridSleep  READ canHybridSleep NOTIFY canHybridSleepChanged)
++        Q_PROPERTY(bool     fingerWaits     READ fingerWaits    NOTIFY fingerWaitsChanged)
+ 
+     public:
+         explicit GreeterProxy(const QString &socket, QObject *parent = 0);
+@@ -50,6 +51,7 @@
+         bool canSuspend() const;
+         bool canHibernate() const;
+         bool canHybridSleep() const;
++        bool fingerWaits() const;
+ 
+         bool isConnected() const;
+ 
+@@ -78,6 +80,7 @@
+         void canSuspendChanged(bool canSuspend);
+         void canHibernateChanged(bool canHibernate);
+         void canHybridSleepChanged(bool canHybridSleep);
++        void fingerWaitsChanged(bool fingerWaits);
+ 
+         void socketDisconnected();
+         void loginFailed();
+--- a/src/helper/backend/PamBackend.cpp
++++ b/src/helper/backend/PamBackend.cpp
+@@ -30,6 +30,7 @@
+ #include <QtCore/QRegularExpression>
+ 
+ #include <stdlib.h>
++#include <unistd.h>
+ 
+ namespace SDDM {
+     static Request loginRequest {
+@@ -214,6 +215,17 @@
+         delete m_pam;
+     }
+ 
++    bool PamBackend::unanswered() const {
++        return m_app->unanswered();
++    }
++
++    // PAM's pause after a failure slows guessing down. When no finger came
++    // nobody guessed, and the reader should be listening again.
++    static void failDelay(int result, unsigned usec, void *backend) {
++        if (result != PAM_SUCCESS && usec > 0 && !static_cast<PamBackend *>(backend)->unanswered())
++            usleep(usec);
++    }
++
+     bool PamBackend::start(const QString &user) {
+         bool result;
+ 
+@@ -227,6 +239,8 @@
+ 
+         if (!result)
+             m_app->error(m_pam->errorString(), Auth::ERROR_INTERNAL);
++        else
++            m_pam->setItem(PAM_FAIL_DELAY, reinterpret_cast<const void *>(&failDelay));
+ 
+         return result;
+     }
+@@ -310,6 +324,7 @@
+                     newRequest = m_data->insertPrompt(msg[i], n == 1);
+                     break;
+                 case PAM_ERROR_MSG:
++                    m_app->setUnanswered(false);
+                     m_app->error(QString::fromLocal8Bit(msg[i]->msg), Auth::ERROR_AUTHENTICATION);
+                     break;
+                 case PAM_TEXT_INFO:
+@@ -342,6 +357,8 @@
+ 
+         for (int i = 0; i < n; i++) {
+             QByteArray response = m_data->getResponse(msg[i]);
++            if (msg[i]->msg_style == PAM_PROMPT_ECHO_OFF)
++                m_app->setUnanswered(response.isEmpty());
+ 
+             resp[i]->resp = (char *) malloc(response.length() + 1);
+             // on error, get rid of everything
+--- a/src/helper/backend/PamBackend.h
++++ b/src/helper/backend/PamBackend.h
+@@ -61,6 +61,7 @@
+         explicit PamBackend(HelperApp *parent);
+         virtual ~PamBackend();
+         int converse(int n, const struct pam_message **msg, struct pam_response **resp);
++        bool unanswered() const;
+ 
+     public slots:
+         virtual bool start(const QString &user = QString());
+--- a/src/helper/HelperApp.cpp
++++ b/src/helper/HelperApp.cpp
+@@ -158,7 +158,8 @@
+             const QProcessEnvironment env = m_session->processEnvironment();
+             const QString displayId = env.value(QStringLiteral("DISPLAY"));
+             const QString vt = env.value(QStringLiteral("XDG_VTNR"));
+-            utmpLogin(vt, displayId, m_user, 0, false);
++            if (!m_unanswered)
++                utmpLogin(vt, displayId, m_user, 0, false);
+ 
+             exit(Auth::HELPER_AUTH_ERROR);
+             return;
+@@ -193,6 +194,10 @@
+         return;
+     }
+ 
++    void HelperApp::setUnanswered(bool unanswered) {
++        m_unanswered = unanswered;
++    }
++
+     void HelperApp::sessionFinished(int status) {
+         exit(status);
+     }
+--- a/src/helper/HelperApp.h
++++ b/src/helper/HelperApp.h
+@@ -42,6 +42,11 @@
+         const QString &user() const;
+         const QByteArray &cookie() const;
+ 
++        // An empty password and no error from PAM: no finger came to the
++        // reader, so there is no failed sign-in to write down.
++        void setUnanswered(bool unanswered);
++        bool unanswered() const { return m_unanswered; }
++
+     public slots:
+         Request request(const Request &request);
+         void info(const QString &message, Auth::Info type);
+@@ -62,6 +67,7 @@
+         UserSession *m_session { nullptr };
+         QLocalSocket *m_socket { nullptr };
+         QString m_user { };
++        bool m_unanswered { false };
+         // TODO: get rid of this in a nice clean way along the way with moving to user session X server
+         QByteArray m_cookie { };
+ 
