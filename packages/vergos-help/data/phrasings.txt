@@ -617,6 +617,13 @@ can i connect my samsung
 is there an android app
 does it work with iphone
 phone link for android
+vergos link app
+install vergos link on my phone
+samsung galaxy phone link
+связать телефон
+приложение vergos link
+установить vergos link
+телефон samsung на том же wifi
 
 [page:mirroredfolders]
 keep a folder identical on laptop and desktop
@@ -1513,6 +1520,42 @@ optional android support
 double click an apk
 arm only android app
 nvidia android apps slow
+android tile in quick settings
+where is the android switch
+turn on waydroid from quick settings
+включить приложения android
+установить apk
+где плитка android
+быстрые настройки android
+приложения android выключены
+
+[page:firstrun]
+first run setup
+open the first run wizard
+set up drivers for this pc
+install graphics drivers
+nvidia driver for this computer
+wifi firmware
+bluetooth firmware
+printer drivers
+install libreoffice
+install codecs
+install chrome
+install opera
+welcome wizard again
+run setup again from settings
+мастер первого запуска
+настройка при первом входе
+установить драйверы
+драйвер видеокарты
+прошивка wifi
+драйверы принтера
+установить libreoffice
+установить кодеки
+установить chrome
+установить opera
+снова открыть мастер настройки
+проверка оборудования
 
 [page:windowsapps]
 run a windows program
@@ -2345,6 +2388,13 @@ active hours never
 shut down after updating instead of restarting
 it says there are updates but nothing installs
 update won't download
+why is an update held back
+libreoffice update is not ready
+updates kept back
+почему обновление отложено
+обновление libreoffice не ставится
+отложенные обновления
+обновление удалит документы таблицы презентации
 
 [page:updatehistory]
 update history
