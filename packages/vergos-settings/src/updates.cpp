@@ -1300,7 +1300,7 @@ void Updates::readUpdates(bool quiet)
             setState(QStringLiteral("error"), errorText(error, false));
         }
     });
-    connect(list, &Transaction::finished, this, [this, collected, ids, removals, quiet](Transaction::Exit status, uint) {
+    connect(list, &Transaction::finished, this, [this, collected, ids, removals, heldOffice, quiet](Transaction::Exit status, uint) {
         if (quiet && status != Transaction::ExitSuccess) {
             return;
         }
@@ -1327,6 +1327,8 @@ void Updates::readUpdates(bool quiet)
         if (!heldOffice->isEmpty()) {
             m_keptBack = tr("LibreOffice from Debian Backports is held back. VERGOS keeps its own LibreOffice 26.8.3 so Write, Tables and Slides stay installed. These updates are not ready to install: %1.")
                              .arg(heldOffice->join(QStringLiteral(", ")));
+        } else {
+            m_keptBack.clear();
         }
         m_pendingBuild = 0;
         for (const QVariant &update : std::as_const(m_updates)) {

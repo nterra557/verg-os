@@ -1,3 +1,10 @@
+vergos-settings (0.2.0) trixie; urgency=medium
+
+  * The Updates list builds again, and names the LibreOffice packages held
+    back from Debian Backports.
+
+ -- VERGOS Developers <dev@vergos.example>  Sat, 02 Jan 2027 13:20:00 +0000
+
 vergos-settings (0.1.413) trixie; urgency=medium
 
   * Apps > Android apps turns optional Waydroid support on or off. It is
