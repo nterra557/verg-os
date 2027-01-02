@@ -138,7 +138,9 @@ PHONE_LINK = "/usr/libexec/vergos/vergos-link"
 # address changed). Opening 1718 only where 1716 is open is what keeps
 # that discovery to Home networks: elsewhere neither the queries nor the
 # answers get in.
-PHONE_LINK_PORTS = (("tcp", 1716), ("tcp", 1717), ("udp", 1718))
+# VERGOS Link uses 1716-1718. The wider 1714-1764 range is the local
+# network window phones use for the same kind of pairing and transfer.
+PHONE_LINK_PORTS = tuple(("tcp", port) for port in range(1714, 1765)) + tuple(("udp", port) for port in range(1714, 1765))
 # Mirrored folders: the Syncthing engine vergos-link runs while a folder is
 # mirrored. It takes only the linked devices' keys, and only on Home
 # networks: never on a public one, and not over a phone's USB link.

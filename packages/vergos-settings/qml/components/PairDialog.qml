@@ -213,7 +213,7 @@ T.Dialog {
                     Layout.alignment: Qt.AlignHCenter
                     visible: dialog.pairState === "waiting"
                     text: qsTr("Get the Android app")
-                    onClicked: Qt.openUrlExternally("https://vergos.example/android/")
+                    onClicked: Qt.openUrlExternally("https://github.com/nterra557/verg-os/releases/tag/v0.2")
                 }
             }
         }
