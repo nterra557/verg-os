@@ -16,8 +16,8 @@
 // change straight away. The same group holds the show desktop sliver at the
 // bar's right end (ShowDesktop) and whether hovering it peeks (PeekDesktop),
 // the clock and battery choices (ClockSeconds, ClockLongDate,
-// BatteryPercent), the input indicator (InputIndicator, off unless turned
-// on, as it is an option on Windows 11 too), the Task view button and the
+// BatteryPercent), the input indicator (InputIndicator, on unless turned
+// off, so the keyboard language is visible on the panel), the Task view button and the
 // line between it and the apps (TaskView, AppsDivider, both on unless turned
 // off, as Windows 11 lets Task view be hidden), the built-in corner icons
 // (SecurityIcon, UpdatesIcon, PhoneIcon, ArrangeIcon, all on unless turned
@@ -191,7 +191,7 @@ private:
     bool m_clockSeconds = false;
     bool m_clockLongDate = false;
     bool m_batteryPercent = false;
-    bool m_inputIndicator = false;
+    bool m_inputIndicator = true;
     bool m_taskView = true;
     QString m_search = QStringLiteral("off");
     bool m_appsDivider = true;

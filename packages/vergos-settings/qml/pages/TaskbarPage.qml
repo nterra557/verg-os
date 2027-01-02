@@ -74,8 +74,8 @@ PageScroll {
             description: System.taskbarSize < 46 ? qsTr("A taskbar this small only has room for the time")
                                                  : qsTr("The day of the week and the month written out") },
         { key: "BatteryPercent", title: qsTr("Show battery percentage"), description: qsTr("Beside the battery icon, on computers with a battery") },
-        // Off unless turned on, and like on Windows 11 only there with more
-        // than one keyboard or typing method.
+        // On unless turned off. It shows when more than one keyboard or
+        // typing method is set, so Alt+Shift has a visible language label.
         { key: "InputIndicator", title: qsTr("Show the input indicator"), description: qsTr("The keyboard language beside Wi-Fi and sound, when you have more than one") }
     ]
 

@@ -91,7 +91,7 @@ void TaskbarStyle::read()
     const bool seconds = taskbar.readEntry("ClockSeconds", false);
     const bool longDate = taskbar.readEntry("ClockLongDate", false);
     const bool battery = taskbar.readEntry("BatteryPercent", false);
-    const bool input = taskbar.readEntry("InputIndicator", false);
+    const bool input = taskbar.readEntry("InputIndicator", true);
     const bool taskView = taskbar.readEntry("TaskView", true);
     QString search = taskbar.readEntry("Search", QStringLiteral("off"));
     if (search != QLatin1String("icon") && search != QLatin1String("box")) {
