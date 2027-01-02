@@ -65,7 +65,6 @@ var tasks = bar.addWidget("org.vergos.tasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", [
     "applications:rustyfiles.desktop",
-    "applications:brave-browser.desktop",
     "applications:org.vergos.mail.desktop",
     "applications:org.vergos.store.desktop",
     "applications:org.vergos.settings.desktop"
